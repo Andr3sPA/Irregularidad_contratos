@@ -1,0 +1,60 @@
+# Plan maestro de contratación pública de Colombia
+
+25 de noviembre de 2026 · Fase 0 en validación, pendiente de aprobación.
+
+## Objetivo y alcance
+
+Construir un portal público colombiano, en español, para consultar contratos, entidades, proveedores y proyectos vinculados por identificadores oficiales. Ingerir exclusivamente información oficial para los registros contractuales, preservar la procedencia y explicar señales verificables de riesgo. Las noticias serán contexto secundario con enlace y confianza de vinculación.
+
+El piloto propuesto abarca contratos SECOP II firmados en Antioquia durante enero de 2026, con tope operativo inicial de 5.000 contratos. El filtro usa la ubicación de la entidad según el dataset y debe etiquetarse así. Si se alcanza el tope, publicar el corte y señalar cobertura parcial. SECOP I se incorpora después de validar el piloto, con una ventana equivalente y reconciliación explícita. La ampliación será por ventanas y territorio, medida con consumo real.
+
+## Requisitos
+
+- Buscador público con número, entidad, proveedor, objeto, departamento, municipio, fecha, valor, modalidad, estado y sector, con orden y paginación reproducibles.
+- Fichas indexables con enlace oficial, fechas, estado, modalidad, objeto, valores, adiciones, prórrogas, documentos e historial disponibles. Identificar dato original, derivado o ausente. Directorios, perfiles y estadísticas para consultar volumen, evolución, distribución, concentración y relaciones contractuales.
+- Portada, contratos, entidades, proveedores, estadísticas, riesgos, metodología y fuentes accesibles sin cuenta. Login, perfil, favoritos, búsquedas guardadas, listas, preferencias y administración en fase posterior, con roles USER y ADMIN. Escrituras oficiales y analíticas reservadas a servicios internos.
+- Interfaz responsive, sobria y accesible a teclado, fechas es-CO y moneda original con COP cuando corresponda. Toda métrica publica periodo, universo, fuentes, denominador y corte. Sectores UNSPSC y sector institucional se muestran por separado.
+- Costo externo de 0 COP, componentes sustituibles, degradación ante caída externa, privacidad por diseño, consultas acotadas y trazabilidad reproducible.
+
+## Diseño
+
+Un proyecto Next.js App Router en TypeScript estricto, React, Tailwind y componentes shadcn/ui según uso. Vercel ejecuta Node.js y Neon sirve PostgreSQL mediante repositorios Drizzle. Zod valida entradas, fuente y entorno. Recharts y TanStack Table se incorporan cuando sus pantallas los requieran. Vitest, ESLint y Playwright cubren la entrega. Véanse [arquitectura](docs/ARCHITECTURE.md), [datos](docs/DATABASE.md), [fuentes](docs/DATA_SOURCES.md), [entorno](docs/ENVIRONMENT.md), [metodología](docs/RISK_METHODOLOGY.md) y [despliegue](docs/DEPLOYMENT.md).
+
+Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de instalar se verificarán versiones publicadas, soporte Node LTS en Windows, CI y Vercel, engines y peer dependencies de Next, React, Tailwind, Drizzle, Neon, Zod, Vitest y Playwright. Se fijará un runtime común y se versionará package-lock.json. [Next.js](https://nextjs.org/docs/app/getting-started/installation) · [Drizzle y Neon](https://orm.drizzle.team/docs/connect-neon).
+
+## Fases y criterios de aceptación
+
+| ID | Depende de | Estado | Tarea y comprobación |
+|---|---|---|---|
+| 0.1 | — | COMPLETADO | Inventario Git, archivos, entorno y herramientas sin imprimir valores. |
+| 0.2 | 0.1 | COMPLETADO | Catálogo, solicitudes reales de lectura, límites gratuitos, compatibilidad documental y pendientes registrados. |
+| 0.3 | 0.2 | EN VALIDACIÓN | Revisar y aprobar arquitectura, piloto, presupuesto y fases con el usuario. |
+| 1.1 | 0.3 | PENDIENTE | Verificar matriz de versiones, fijar Node, inicializar Next, TypeScript, Tailwind y ESLint. npm ci reproduce el entorno. |
+| 1.2 | 1.1 | PENDIENTE | Crear navegación, inicio, rutas base públicas y estados vacíos responsive sin cifras ficticias. Playwright valida acceso público y navegación móvil. |
+| 1.3 | 1.1 | PENDIENTE | Configurar Drizzle, Zod y entorno por capacidad. Build sin credenciales, error explícito cuando un proceso con DB carece de configuración y conexión de prueba Free si está disponible. |
+| 1.4 | 1.2, 1.3 | PENDIENTE | Configurar Vitest, Playwright y scripts de calidad. Ejecutar todos los controles. |
+| 2.1 | 1.4 | PENDIENTE | Perfilar claves, joins, nulos, moneda, semántica y marcas de cambio con lecturas acotadas; validar licencia y matriz de mapeo. |
+| 2.2 | 2.1 | PENDIENTE | Migrar esquema del piloto y crear adaptadores SECOP II contratos y procesos, validación y lotes. Repetir lote y comprobar conteos y procedencia. |
+| 2.3 | 2.2 | PENDIENTE | Importar piloto, medir cobertura y consumo. Integrar SECOP I en ventana equivalente y verificar duplicados, cancelaciones y joins ambiguos. |
+| 2.4 | 2.3 | PENDIENTE | Evaluar y agregar por disponibilidad adiciones, ejecución, PAA y referencias a documentos. Validar cardinalidad y reportar campos faltantes. |
+| 3.1 | 2.2 | PENDIENTE | Buscador con filtros, orden y cursor. E2E prueba URLs compartibles, filtros combinados, errores y límites de página. |
+| 3.2 | 3.1 | PENDIENTE | Fichas y directorios con procedencia, historial, enlaces, indexación y prueba de exposición de campos. |
+| 4.1 | 3.2, 2.4 | PENDIENTE | Calibrar reglas, versionar umbrales y ejecutar casos positivos, negativos, límite y faltantes. |
+| 4.2 | 4.1 | PENDIENTE | Explorador y metodología pública. Cada hallazgo reproduce su cálculo y enlaza evidencia autorizada. |
+| 5.1 | 4.2 | PENDIENTE | Dashboard con agregados, periodos, cobertura y agrupaciones. Conciliar frente a SQL del universo cargado. |
+| 5.2 | 5.1 | PENDIENTE | Relaciones entidad-proveedor y comparaciones por cohorte. Evaluar grafo accesible y fuentes territoriales. |
+| 5.3 | 5.1 | PENDIENTE | Evaluar noticias por separado: licencia, precisión en muestra revisada y carga. Sin dependencia para lanzamiento. |
+| 6.1 | 3.2, 0.3 | PENDIENTE | Evaluar Auth.js/Google y alternativa gratuita. Probar inicio, cierre y rechazo de acceso por rol. |
+| 6.2 | 6.1 | PENDIENTE | Perfil, favoritos, búsquedas, listas, preferencias y panel operativo. Probar propiedad y rechazo de mutaciones de datos oficiales. |
+| 7.1 | 2.3 | PENDIENTE | Automatizar lotes con checkpoint, bloqueo concurrente, reintentos y conciliación. Probar 429, timeout, caída, reanudación y reejecución. |
+| 7.2 | 7.1 | PENDIENTE | Medir cuotas, incorporar corte de ingesta, registrar fallos operativos y probar ejecución manual/schedule. |
+| 8.1 | 5.2, 6.2, 7.2 | PENDIENTE | Confirmar elegibilidad y presupuestos, validar seguridad, desplegar y probar producción con Neon Free. |
+| 8.2 | 8.1 | PENDIENTE | Simular rollback de aplicación y restauración en entorno aislado, verificar cobertura y actualizar seguimiento. |
+
+Estados válidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEADO. Una dependencia pendiente mantiene la tarea PENDIENTE hasta que resulte ejecutable. Las ampliaciones de cobertura requieren verificación de consumo y calidad.
+
+## Pruebas y seguimiento
+
+Después de cada tarea relevante ejecutar pruebas correspondientes, lint y typecheck. Al cerrar cada fase de código ejecutar `npm run test`, `npm run lint`, `npm run typecheck`, `npm run build` y Playwright para los flujos afectados. Cubrir precisión decimal, identidad, deduplicación, campos nulos, cursor con empates, concurrencia, autorización, SSRF, XSS, accesibilidad y caída/reanudación. Usar fixtures identificadas exclusivamente en pruebas y comprobar la integración con lecturas reales acotadas. Corregir fallos antes de avanzar; registrar bloqueos externos y continuar tareas independientes autorizadas.
+
+En cada sesión leer PLAN, PROGRESS, DECISIONS y documentación relevante, revisar Git y comprobar criterios. Tras cada entrega actualizar PROGRESS y estados, registrar decisiones y hacer commit y push. La aprobación expresa de 0.3 habilita la fase 1.
