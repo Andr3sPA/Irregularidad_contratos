@@ -1,6 +1,6 @@
 # Plan maestro de contratación pública de Colombia
 
-26 de noviembre de 2026 · Fase 1 completada. Adaptadores y migración inicial de SECOP II verificados con 100 contratos.
+26 de noviembre de 2026 · Fase 1 completada. Piloto cargado y verificado en Neon.
 
 ## Objetivo y alcance
 
@@ -35,7 +35,7 @@ Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de inst
 | 1.4 | 1.2, 1.3 | COMPLETADO | Configurar Vitest, Playwright y scripts de calidad. Ejecutar todos los controles. |
 | 2.1 | 1.4 | COMPLETADO | Perfilar claves, joins, nulos, moneda, semántica y marcas de cambio con lecturas acotadas; validar licencia y matriz de mapeo. |
 | 2.2 | 2.1 | COMPLETADO | Migrar esquema del piloto y crear adaptadores SECOP II contratos y procesos, validación y lotes. Repetir lote y comprobar conteos y procedencia. |
-| 2.3 | 2.2 | PENDIENTE | Importar piloto, medir cobertura y consumo. Integrar SECOP I en ventana equivalente y verificar duplicados, cancelaciones y joins ambiguos. |
+| 2.3 | 2.2 | COMPLETADO | Importar piloto, medir cobertura y consumo. Integrar SECOP I en ventana equivalente y verificar duplicados, cancelaciones y joins ambiguos. |
 | 2.4 | 2.3 | PENDIENTE | Evaluar y agregar por disponibilidad adiciones, ejecución, PAA y referencias a documentos. Validar cardinalidad y reportar campos faltantes. |
 | 3.1 | 2.2 | PENDIENTE | Buscador con filtros, orden y cursor. E2E prueba URLs compartibles, filtros combinados, errores y límites de página. |
 | 3.2 | 3.1 | PENDIENTE | Fichas y directorios con procedencia, historial, enlaces, indexación y prueba de exposición de campos. |

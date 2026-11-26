@@ -42,3 +42,5 @@ npm run secop:pilot -- --limit 100 --apply
 ```
 
 Cada ejecución consulta hasta 5.000 contratos del piloto, ordenados por fecha e ID en lotes de 100. Al repetir el mismo corte, PostgreSQL actualiza registros por clave oficial. Las escrituras de procesos y contratos de cada lote se confirman juntas. Si un lote falla, se puede repetir la corrida desde el inicio. Ejecutar una corrida a la vez mientras se incorpora el bloqueo de sincronización. La lectura pública está pendiente de conectarse al esquema.
+
+El piloto equivalente de SECOP I conserva las filas de origen para conciliación. Para consultar sin escritura, ejecuta `npm run secop:i -- --limit 25`. Para cargar la ventana, aplica las migraciones y ejecuta `npm run secop:i -- --limit 5000 --apply`.

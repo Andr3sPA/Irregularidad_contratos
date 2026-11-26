@@ -32,3 +32,11 @@
 - Migración Drizzle aplicada en Neon. La vista previa consultó 250 contratos sin escritura. Dos ejecuciones de escritura procesaron el mismo lote de 100 usando las credenciales locales. Tras cada ejecución, PostgreSQL reportó 100 contratos distintos, 100 enlaces de origen y 3 procesos vinculados.
 - Pasaron Vitest (6 pruebas), lint, typecheck, build y Playwright (4 pruebas). El portal muestra que la publicación de los datos del piloto está pendiente.
 - Sin variables nuevas ni despliegue. La corrida completa, el contraste con SECOP I y la publicación de datos corresponden a las tareas siguientes.
+
+### Tarea 2.3 · Carga del piloto
+
+- SECOP II: 5.000 contratos distintos, 43 vínculos a procesos, 5.000 enlaces oficiales. Corte el 9 de enero de 2026 a las 14:51:43.504.
+- SECOP I: 4.117 filas de origen y 3.884 UID. La reejecución de 100 filas conservó el recuento. Las referencias compartidas entre plataformas quedan como diagnóstico; no se fusionaron registros.
+- Tablas e índices del piloto: aproximadamente 5,42 MiB en Neon. Seguimiento de cancelaciones pendiente de una fuente accesible. Detalle en docs/SECOP_PILOT_PROFILE.md.
+- La tarea 2.3 deja los datos en Neon. Permanecen pendientes su publicación en el buscador y la revisión previa de Vercel. No se añadieron variables.
+- Pasaron Vitest (6 pruebas), lint, typecheck, build y Playwright (4 pruebas).

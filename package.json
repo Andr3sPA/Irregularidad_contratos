@@ -17,7 +17,8 @@
     "db:check": "node --env-file-if-exists=.env --experimental-strip-types scripts/check-database.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "secop:pilot": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-secop-pilot.ts"
+    "secop:pilot": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-secop-pilot.ts",
+    "secop:i": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-secop-i.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.1",

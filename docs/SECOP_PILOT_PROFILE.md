@@ -34,3 +34,16 @@ Estos son resultados de muestras iniciales ordenadas por fecha. Mantener como op
 | `objeto_del_contrato`, `descripcion_del_proceso`, `modalidad_de_contratacion`, `estado_contrato`, `codigo_de_categoria_principal` | Objeto, texto del proceso, modalidad, estado y código UNSPSC. Validar y renderizar texto de forma segura. |
 | Procesos `id_del_proceso`, `id_contrato`, `codigo_entidad`, `referencia_del_proceso` | Candidatos de identidad, unión por contrato y comprobación de entidad. Resolver multiplicidad antes de consolidar. |
 | Adiciones `identificador`, `id_contrato`, `tipo`, `fecharegistro` | Eventos de modificación enlazados por ID de contrato cuando coincida. El importe no aparece estructurado. |
+
+## Carga confirmada en Neon
+
+| Conjunto | Cobertura de la carga | Recuento verificado | Espacio de tablas e índices |
+|---|---|---|---|
+| SECOP II | Sede de la entidad en Antioquia; del 1 de enero de 2026 a las 00:09:03.676 al 9 de enero a las 14:51:43.504; 10,2 % de los 48.965 observados | 5.000 IDs distintos y enlaces oficiales, 43 contratos vinculados a proceso | 4.112.384 bytes |
+| SECOP I | Misma sede declarada; firmas del 1 al 31 de enero de 2026 | 4.117 filas con ID físico y enlace oficial, 3.884 UID distintos | 1.572.864 bytes |
+
+La suma de las relaciones ocupa aproximadamente 5,42 MiB. Esta medición incluye índices de estas tablas; el consumo de cómputo y transferencia necesita medición en la consola de Neon. Se repitieron 100 filas de SECOP I y el recuento se mantuvo en 4.117. Las 233 filas adicionales con UID repetido se distribuyen en 147 UID. Se preservan como filas de origen, a la espera de una regla de consolidación sustentada. Los importes de SECOP I conservan la moneda reportada; todas las filas indicaron «Peso Colombiano».
+
+Entre los datos cargados se encontraron 312 referencias textuales compartidas después de recortar espacios y normalizar mayúsculas. En 212 referencias había más de un contrato de SECOP II o UID de SECOP I. Los cruces por texto se mantienen como diagnóstico y no se vinculan registros entre fuentes.
+
+Ninguna fila cargada tenía estado con la cadena «cancel». En SECOP II hubo 609 con estado «terminado». El [catálogo de CCE](https://operaciones.colombiacompra.gov.co/transparencia/conjuntos-de-datos-abiertos) referencia el conjunto 8uyg-q2s6, pero su ficha de metadatos y endpoint JSON devolvieron HTTP 404. La cobertura de cancelaciones sigue sin confirmar; conservar estados originales y evitar inferir cancelación o borrado.

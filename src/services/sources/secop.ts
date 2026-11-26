@@ -50,7 +50,7 @@ export type PilotCursor = { signedAt: string; id: string };
 const contractFields = Object.keys(contractRow.shape).join(",");
 const processFields = Object.keys(processRow.shape).join(",");
 
-async function query(source: typeof contractSource | typeof processSource, params: Record<string, string>) {
+export async function querySecop(source: typeof contractSource | typeof processSource | "f789-7hwg", params: Record<string, string>) {
   const url = new URL(`/resource/${source}.json`, "https://www.datos.gov.co");
   url.search = new URLSearchParams(params).toString();
   const headers = new Headers({ Accept: "application/json" });
@@ -90,7 +90,7 @@ export async function readPilotPage(limit: number, cursor?: PilotCursor) {
     const id = identifier.parse(cursor.id);
     where += ` AND (fecha_de_firma > '${date}' OR (fecha_de_firma = '${date}' AND id_contrato > '${id}'))`;
   }
-  const result = z.array(contractRow).safeParse(await query(contractSource, {
+  const result = z.array(contractRow).safeParse(await querySecop(contractSource, {
     $where: where, $select: contractFields, $order: "fecha_de_firma,id_contrato", $limit: String(pageSize),
   }));
   if (!result.success) throw new Error("Socrata devolvió contratos con una estructura inesperada.");
@@ -103,7 +103,7 @@ export async function readPilotPage(limit: number, cursor?: PilotCursor) {
 export async function readMatchingProcesses(contracts: Contract[]) {
   if (!contracts.length) return [];
   const ids = contracts.map(({ id_contrato }) => `'${identifier.parse(id_contrato)}'`).join(",");
-  const response = z.array(z.unknown()).safeParse(await query(processSource, {
+  const response = z.array(z.unknown()).safeParse(await querySecop(processSource, {
     $where: `id_contrato in (${ids})`, $select: processFields, $limit: "1000",
   }));
   if (!response.success || response.data.length >= 1000) throw new Error("Respuesta de procesos incompleta.");

@@ -26,3 +26,18 @@ export const secopContracts = pgTable("secop_ii_contracts", {
   sourceUpdatedAt: timestamp("source_updated_at", { mode: "string", precision: 3 }),
   sourceUrl: text("source_url").notNull(),
 }, (table) => [index("secop_ii_contracts_pilot_cursor").on(table.department, table.signedAt, table.id)]);
+
+export const secopOneRows = pgTable("secop_i_pilot_rows", {
+  rowId: text("row_id").primaryKey(),
+  uid: text("uid").notNull(),
+  awardId: text("award_id"),
+  notice: text("notice"),
+  reference: text("reference"),
+  status: text("status"),
+  currency: text("currency"),
+  initialValue: numeric("initial_value"),
+  additionsValue: numeric("additions_value"),
+  totalValue: numeric("total_value"),
+  signedAt: timestamp("signed_at", { mode: "string", precision: 3 }).notNull(),
+  sourceUrl: text("source_url"),
+}, (table) => [index("secop_i_pilot_rows_uid").on(table.uid)]);
