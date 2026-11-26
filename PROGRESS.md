@@ -21,3 +21,8 @@
 - Validaciones ejecutadas: npm run test (3 pruebas), npm run lint (sin hallazgos), npm run typecheck, npm run build con variables de servicio vacías y npm run test:e2e (4 pruebas de navegación en escritorio y móvil). Se repitió Playwright tras ampliar el tiempo de espera de navegación.
 - Vercel queda pendiente de la revisión de variables antes del primer despliegue.
 - Instalación reproducible confirmada con npm ci en una carpeta temporal vacía con Node 22. La fase 1 está COMPLETADA. La tarea siguiente del plan es 2.1.
+
+## Fase 2 · Perfilado inicial
+
+- Tarea 2.1 completada con consultas reales de solo lectura. Se observaron 48.965 contratos distintos en la ventana. La relación con procesos quedó opcional y el cursor por firma e ID pasó la comprobación de dos páginas.
+- Se documentaron campos, procedencia, cobertura parcial y pendientes en docs/SECOP_PILOT_PROFILE.md. Tarea siguiente 2.2. Este cambio es documental y no modifica código, infraestructura o datos.

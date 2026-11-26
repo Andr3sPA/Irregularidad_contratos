@@ -33,3 +33,5 @@ SODA permite parámetros SoQL, proyección y paginación; `$limit` por defecto 1
 | [Portal SECOP II](https://www.colombiacompra.gov.co/base-conocimiento/ciudadanos-secop-ii) y portales de entidades | Consulta pública de expedientes, documentos de ejecución, versiones y exportaciones PAA en Excel/CSV. | Validar enlaces estables, formato, licencia, autenticación y vigencia por portal. Priorizar archivos abiertos y conservar enlace a ficha oficial. |
 
 Cuando el canal complementario es un catálogo, su identificador, endpoint, formato final, cuotas, autenticación, frecuencia, licencia y cobertura se registrarán al elegir el archivo o conjunto. Las descargas y vínculos complementarios permanecen fuera de la ingestión del piloto.
+
+Consulta el [perfilado del piloto SECOP II](SECOP_PILOT_PROFILE.md) para ver la cobertura observada, las pruebas de paginación y los cruces entre conjuntos.

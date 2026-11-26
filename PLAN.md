@@ -1,6 +1,6 @@
 # Plan maestro de contratación pública de Colombia
 
-26 de noviembre de 2026 · Fase 1 completada. La fase 2 comienza con el perfilado de SECOP.
+26 de noviembre de 2026 · Fase 1 completada. Perfilado de SECOP II completado; queda pendiente implementar los adaptadores.
 
 ## Objetivo y alcance
 
@@ -33,7 +33,7 @@ Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de inst
 | 1.2 | 1.1 | COMPLETADO | Crear navegación, inicio, rutas base públicas y estados vacíos responsive sin cifras ficticias. Playwright valida acceso público y navegación móvil. |
 | 1.3 | 1.1 | COMPLETADO | Configurar Drizzle, Zod y entorno por capacidad. Build sin credenciales, error explícito cuando un proceso con DB carece de configuración y conexión de prueba Free si está disponible. |
 | 1.4 | 1.2, 1.3 | COMPLETADO | Configurar Vitest, Playwright y scripts de calidad. Ejecutar todos los controles. |
-| 2.1 | 1.4 | PENDIENTE | Perfilar claves, joins, nulos, moneda, semántica y marcas de cambio con lecturas acotadas; validar licencia y matriz de mapeo. |
+| 2.1 | 1.4 | COMPLETADO | Perfilar claves, joins, nulos, moneda, semántica y marcas de cambio con lecturas acotadas; validar licencia y matriz de mapeo. |
 | 2.2 | 2.1 | PENDIENTE | Migrar esquema del piloto y crear adaptadores SECOP II contratos y procesos, validación y lotes. Repetir lote y comprobar conteos y procedencia. |
 | 2.3 | 2.2 | PENDIENTE | Importar piloto, medir cobertura y consumo. Integrar SECOP I en ventana equivalente y verificar duplicados, cancelaciones y joins ambiguos. |
 | 2.4 | 2.3 | PENDIENTE | Evaluar y agregar por disponibilidad adiciones, ejecución, PAA y referencias a documentos. Validar cardinalidad y reportar campos faltantes. |
