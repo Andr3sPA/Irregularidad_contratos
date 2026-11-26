@@ -18,3 +18,7 @@ Importes preliminares `numeric(22,4)` con moneda explícita y aritmética decima
 Índices iniciales sobre claves externas, FKs consultadas, fecha y orden estable, columnas territoriales y GIN para búsqueda textual en español cuando EXPLAIN lo justifique. Distinguir sede de entidad, proveedor y ejecución. Usar DIVIPOLA con versión, conservar grafía original y poner un estado explícito para ubicaciones ambiguas. Clasificar mediante UNSPSC cuando exista; no inferir actividad del proveedor por nombre.
 
 SECOP II usa id_contrato como candidato, mientras SECOP I requiere comprobar la granularidad de uid, adjudicación y constancia. Referencias humanas pueden repetirse. SECOP Integrado sirve para contraste. Mantener identidad interna y enlaces probados; una coincidencia de texto nunca basta para una fusión.
+
+## Migración inicial aplicada
+
+`drizzle/0000_workable_tinkerer.sql` crea `secop_ii_contracts` y `secop_ii_processes`. La clave primaria es el identificador oficial de la fuente, la relación a proceso es opcional y el índice del piloto sigue departamento, firma e ID. Se conserva el decimal originario y las fechas de calendario sin conversión de zona. La importación usa campos permitidos, sin documentos personales ni datos bancarios. El alcance persistido de validación fue 100 contratos, con 3 procesos vinculados y 100 enlaces oficiales.

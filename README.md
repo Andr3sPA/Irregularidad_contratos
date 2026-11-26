@@ -25,3 +25,20 @@ npm run test:e2e
 ```
 
 Playwright usa el build de producción. La comprobación opcional de Neon es `npm run db:check` con `DATABASE_URL` en .env. Consulta [la configuración de entorno](docs/ENVIRONMENT.md) y [el plan maestro](PLAN.md).
+
+## Piloto SECOP II
+
+Con Node 22, el comando siguiente valida un lote desde Datos Abiertos sin escribir en Neon.
+
+```sh
+npm run secop:pilot -- --limit 25
+```
+
+Para importar en la base configurada en .env, aplicar la migración versionada y confirmar la escritura explícitamente.
+
+```sh
+npm run db:migrate
+npm run secop:pilot -- --limit 100 --apply
+```
+
+Cada ejecución consulta hasta 5.000 contratos del piloto, ordenados por fecha e ID en lotes de 100. Al repetir el mismo corte, PostgreSQL actualiza registros por clave oficial. Las escrituras de procesos y contratos de cada lote se confirman juntas. Si un lote falla, se puede repetir la corrida desde el inicio. Ejecutar una corrida a la vez mientras se incorpora el bloqueo de sincronización. La lectura pública está pendiente de conectarse al esquema.

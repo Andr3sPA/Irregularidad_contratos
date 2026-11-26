@@ -26,3 +26,9 @@
 
 - Tarea 2.1 completada con consultas reales de solo lectura. Se observaron 48.965 contratos distintos en la ventana. La relación con procesos quedó opcional y el cursor por firma e ID pasó la comprobación de dos páginas.
 - Se documentaron campos, procedencia, cobertura parcial y pendientes en docs/SECOP_PILOT_PROFILE.md. Tarea siguiente 2.2. Este cambio es documental y no modifica código, infraestructura o datos.
+
+### Tarea 2.2 · Adaptadores y migración
+
+- Migración Drizzle aplicada en Neon. La vista previa consultó 250 contratos sin escritura. Dos ejecuciones de escritura procesaron el mismo lote de 100 usando las credenciales locales. Tras cada ejecución, PostgreSQL reportó 100 contratos distintos, 100 enlaces de origen y 3 procesos vinculados.
+- Pasaron Vitest (6 pruebas), lint, typecheck, build y Playwright (4 pruebas). El portal muestra que la publicación de los datos del piloto está pendiente.
+- Sin variables nuevas ni despliegue. La corrida completa, el contraste con SECOP I y la publicación de datos corresponden a las tareas siguientes.

@@ -5,7 +5,7 @@ test("permite consultar el estado de contratos y llegar a las fuentes sin sesió
   await expect(page.getByRole("heading", { name: "Consulta la contratación pública colombiana" })).toBeVisible();
   await page.getByRole("link", { name: "Consultar contratos", exact: true }).click();
   await expect(page).toHaveURL(/\/contratos$/);
-  await expect(page.getByText("Todavía no hay contratos importados.")).toBeVisible();
+  await expect(page.getByText("Todavía no hay contratos publicados en el portal.")).toBeVisible();
   await page.getByRole("link", { name: "Consultar fuentes oficiales" }).click();
   await expect(page.getByRole("heading", { name: "Fuentes oficiales" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Contratos electrónicos/ }))

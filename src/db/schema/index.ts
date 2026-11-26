@@ -1,2 +1,28 @@
-// El esquema del piloto se definirá a partir del perfilado de SECOP en la fase 2.
-export {};
+import { index, numeric, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+
+export const secopProcesses = pgTable("secop_ii_processes", {
+  id: text("id").primaryKey(),
+  entityCode: text("entity_code").notNull(),
+  reference: text("reference"),
+  sourceUrl: text("source_url"),
+});
+
+export const secopContracts = pgTable("secop_ii_contracts", {
+  id: text("id").primaryKey(),
+  reference: text("reference"),
+  sourceProcessReference: text("source_process_reference"),
+  processId: text("process_id").references(() => secopProcesses.id),
+  entityCode: text("entity_code").notNull(),
+  entityName: text("entity_name"),
+  supplierCode: text("supplier_code"),
+  department: text("department").notNull(),
+  municipality: text("municipality"),
+  subject: text("subject"),
+  status: text("status"),
+  modality: text("modality"),
+  category: text("category"),
+  publishedValue: numeric("published_value"),
+  signedAt: timestamp("signed_at", { mode: "string", precision: 3 }).notNull(),
+  sourceUpdatedAt: timestamp("source_updated_at", { mode: "string", precision: 3 }),
+  sourceUrl: text("source_url").notNull(),
+}, (table) => [index("secop_ii_contracts_pilot_cursor").on(table.department, table.signedAt, table.id)]);

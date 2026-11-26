@@ -15,7 +15,7 @@ export default function SourcesPage() {
       <ul className="space-y-3">
         {sources.map(({ title, href }) => <li key={href}><a href={href} className="font-semibold underline">{title}</a></li>)}
       </ul>
-      <p className="mt-6 text-slate-700">Cobertura del portal: primera importación pendiente.</p>
+      <p className="mt-6 text-slate-700">Cobertura del portal: publicación del piloto pendiente.</p>
     </>
   );
 }
