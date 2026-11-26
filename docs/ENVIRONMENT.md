@@ -21,3 +21,7 @@ En fase 6, si se elige Google, crear proyecto en [Google Auth Platform](https://
 Si se observan 429 recurrentes en fase 2, crear cuenta y una aplicación desde el perfil de Datos Abiertos y guardar el token como `SOCRATA_APP_TOKEN`. Alternativa gratuita: lotes menores y menor frecuencia sin token. [Socrata](https://dev.socrata.com/docs/app-tokens).
 
 En fase 7, generar `CRON_SECRET` aleatoriamente en local si se elige una ruta HTTP. Configurarlo en Vercel y, si Actions la invoca, en Actions Secrets. La alternativa es el CLI del mismo proyecto en Linux con credenciales DB de escritura limitadas y sin endpoint público. Las credenciales se agregan al .env o a los gestores del proveedor, nunca al chat.
+
+## Comprobación local de la fase 1
+
+Ejecutar `npm run db:check` con Node 22 para verificar Neon con Drizzle mediante una consulta de solo lectura. El adaptador actual usa HTTP de Neon. Para usar un servidor PostgreSQL local en tiempo de ejecución habrá que incorporar el adaptador TCP correspondiente. La aplicación genera las páginas públicas iniciales sin conexión.

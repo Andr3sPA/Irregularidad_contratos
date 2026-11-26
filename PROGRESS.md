@@ -13,3 +13,11 @@
 - Configuración local: se creó .env a partir de la plantilla sin secretos. Se comprobó que Git ignora .env y versiona .env.example y .gitignore.
 
 - Validación de .env actualizado: Neon devolvió SELECT 1 correctamente; Datos Abiertos confirmó identidad y devolvió una fila de SECOP II con las claves configuradas. Se documentaron los nombres sin valores, Google quedó diferido y el primer despliegue requiere revisión de variables con el usuario.
+
+## 26 de noviembre de 2026 · Esqueleto público
+
+- La solicitud de continuar se tomó como aprobación de la fase 0. Se implementaron ocho páginas públicas en Next.js 16.4.6, React 19.3.1, TypeScript estricto y Tailwind CSS, con estados vacíos y enlaces oficiales. La importación de contratos corresponde a la fase 2.
+- Se verificó Node.js 22.23.5 y se fijaron versiones mediante package-lock.json. Drizzle y Zod quedaron configurados para conectar Neon a demanda. La comprobación de solo lectura confirmó SELECT 1. El .env sigue ignorado por Git. La fase no requiere credenciales adicionales.
+- Validaciones ejecutadas: npm run test (3 pruebas), npm run lint (sin hallazgos), npm run typecheck, npm run build con variables de servicio vacías y npm run test:e2e (4 pruebas de navegación en escritorio y móvil). Se repitió Playwright tras ampliar el tiempo de espera de navegación.
+- Vercel queda pendiente de la revisión de variables antes del primer despliegue.
+- Instalación reproducible confirmada con npm ci en una carpeta temporal vacía con Node 22. La fase 1 está COMPLETADA. La tarea siguiente del plan es 2.1.
