@@ -9,3 +9,5 @@
 - Estado actual: **EN VALIDACIÓN**. La próxima tarea es aprobar 0.3 antes de implementar.
 
 - Publicación: el primer push HTTPS a origin/main falló porque Git no pudo obtener una credencial de GitHub en esta sesión. Si el remoto sigue detrás, iniciar sesión con Git Credential Manager o gh en una terminal interactiva y reintentar.
+
+- Configuración local: se creó .env a partir de la plantilla sin secretos. Se comprobó que Git ignora .env y versiona .env.example y .gitignore.
