@@ -11,3 +11,5 @@
 - Publicación: el primer push HTTPS a origin/main falló porque Git no pudo obtener una credencial de GitHub en esta sesión. Si el remoto sigue detrás, iniciar sesión con Git Credential Manager o gh en una terminal interactiva y reintentar.
 
 - Configuración local: se creó .env a partir de la plantilla sin secretos. Se comprobó que Git ignora .env y versiona .env.example y .gitignore.
+
+- Validación de .env actualizado: Neon devolvió SELECT 1 correctamente; Datos Abiertos confirmó identidad y devolvió una fila de SECOP II con las claves configuradas. Se documentaron los nombres sin valores, Google quedó diferido y el primer despliegue requiere revisión de variables con el usuario.
