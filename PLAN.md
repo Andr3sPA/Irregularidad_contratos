@@ -46,7 +46,7 @@ Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de inst
 | 5.3 | 5.1 | PENDIENTE | Evaluar noticias por separado: licencia, precisión en muestra revisada y carga. Sin dependencia para lanzamiento. |
 | 6.1 | 3.2, 0.3 | PENDIENTE | Fase opcional. Si se aprueban cuentas, evaluar autenticación gratuita con Google como opción diferida. Probar inicio, cierre y rechazo de acceso por rol. |
 | 6.2 | 6.1 | PENDIENTE | Perfil, favoritos, búsquedas, listas, preferencias y panel operativo. Probar propiedad y rechazo de mutaciones de datos oficiales. |
-| 7.1 | 2.3 | PENDIENTE | Automatizar lotes con checkpoint, bloqueo concurrente, reintentos y conciliación. Probar 429, timeout, caída, reanudación y reejecución. |
+| 7.1 | 2.3 | COMPLETADO | Automatizar lotes con checkpoint, bloqueo concurrente, reintentos y conciliación. Probar 429, timeout, caída, reanudación y reejecución. |
 | 7.2 | 7.1 | PENDIENTE | Medir cuotas, incorporar corte de ingesta, registrar fallos operativos y probar ejecución manual/schedule. |
 | 8.1 | 5.2, 7.2 | PENDIENTE | Confirmar elegibilidad y presupuestos, validar seguridad, desplegar y probar producción con Neon Free. |
 | 8.2 | 8.1 | PENDIENTE | Simular rollback de aplicación y restauración en entorno aislado, verificar cobertura y actualizar seguimiento. |

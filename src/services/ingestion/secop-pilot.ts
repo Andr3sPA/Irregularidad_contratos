@@ -1,22 +1,38 @@
 import { sql } from "drizzle-orm";
 import { connectDatabase } from "../../db/client.ts";
 import { secopContracts, secopProcesses } from "../../db/schema/index.ts";
-import { readMatchingProcesses, readPilotPage } from "../sources/secop.ts";
+import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
+import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
 
 const batchSize = 100;
 export const pilotLimit = 5000;
 
-export async function importPilot(limit: number, apply: boolean) {
+export async function importPilot(limit: number, apply: boolean, { restart = false, batches = 50 } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > pilotLimit) {
     throw new Error(`El límite debe estar entre 1 y ${pilotLimit}.`);
   }
+  if (!Number.isSafeInteger(batches) || batches < 1 || batches > 50 || (restart && !apply)) {
+    throw new Error("Opciones de sincronización no válidas.");
+  }
   const db = apply ? connectDatabase() : undefined;
+  let checkpoint = db ? await getCheckpoint(db, restart) : undefined;
+  let read = checkpoint?.rowsRead ?? 0;
+  let linked = checkpoint?.rowsLinked ?? 0;
+  let cursor: PilotCursor | undefined = checkpoint?.signedAt && checkpoint.contractId
+    ? { signedAt: checkpoint.signedAt, id: checkpoint.contractId }
+    : undefined;
+  let exhausted = checkpoint?.exhausted ?? false;
+  let completedBatches = 0;
   const seen = new Set<string>();
-  let cursor;
-  let linked = 0;
-  while (seen.size < limit) {
-    const rows = await readPilotPage(Math.min(batchSize, limit - seen.size), cursor);
-    if (!rows.length) break;
+  while (read < limit && completedBatches < batches && !exhausted) {
+    const rows = await readPilotPage(Math.min(batchSize, limit - read), cursor);
+    if (!rows.length) {
+      if (db && checkpoint) await advanceCheckpoint(db, checkpoint, cursor, 0, 0, true);
+      exhausted = true;
+      break;
+    }
+    const last = rows[rows.length - 1];
+    const nextCursor = { signedAt: last.fecha_de_firma, id: last.id_contrato };
     const matches = await readMatchingProcesses(rows);
     const matchByContract = new Map(matches.map((row) => [row.id_contrato, row.id_del_proceso]));
     const processes = new Map(matches.map((row) => [row.id_del_proceso, {
@@ -48,7 +64,8 @@ export async function importPilot(limit: number, apply: boolean) {
         sourceUrl: row.urlproceso,
       };
     });
-    if (db) {
+    if (db && checkpoint) {
+      const advance = advanceCheckpoint(db, checkpoint, nextCursor, rows.length, matches.length);
       const contractWrite = db.insert(secopContracts).values(contracts).onConflictDoUpdate({
         target: secopContracts.id,
         set: {
@@ -79,14 +96,16 @@ export async function importPilot(limit: number, apply: boolean) {
             sourceUrl: sql`excluded.source_url`,
           },
         });
-        await db.batch([processWrite, contractWrite]);
+        await db.batch([advance, processWrite, contractWrite]);
       } else {
-        await contractWrite;
+        await db.batch([advance, contractWrite]);
       }
     }
+    read += rows.length;
     linked += matches.length;
-    const last = rows[rows.length - 1];
-    cursor = { signedAt: last.fecha_de_firma, id: last.id_contrato };
+    cursor = nextCursor;
+    completedBatches++;
+    if (checkpoint) checkpoint = { ...checkpoint, revision: checkpoint.revision + 1, rowsRead: read, rowsLinked: linked };
   }
-  return { read: seen.size, linked, cutoff: cursor?.signedAt ?? null, wrote: apply };
+  return { read, linked, completedBatches, exhausted, cutoff: cursor?.signedAt ?? null, wrote: apply && completedBatches > 0 };
 }

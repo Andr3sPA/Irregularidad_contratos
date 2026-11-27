@@ -79,3 +79,9 @@
 - Consultas SQL independientes confirmaron el primer vínculo, 4 de 41 contratos, y el alcance del primer proveedor, 4 entidades. Los resultados se limitan al piloto SECOP II.
 - Para el piloto se eligieron listas navegables y legibles sin depender de un grafo visual. Un grafo interactivo queda sujeto a una pregunta de análisis y a acceso equivalente por teclado y texto. DIVIPOLA se reserva para homologar ubicaciones con claves territoriales verificadas antes de ampliar la cobertura. [DANE](https://www.dane.gov.co/index.php/sistema-estadistico-nacional-sen/normas-y-estandares/nomenclaturas-y-clasificaciones/nomenclaturas/codificacion-de-la-division-politica-administrativa-de-colombia-divipola).
 - Pasaron 10 pruebas unitarias, ESLint, TypeScript, build y las 20 pruebas Playwright. Para la suite completa se usaron copias locales de los archivos de OneDrive en una carpeta ignorada, porque el descubrimiento predeterminado omitía los archivos con atributo ReparsePoint. Sin nuevas variables ni despliegue. Sigue la sincronización del piloto.
+
+## Fase 7 · Sincronización reanudable
+
+- Migración 0003 aplicada en Neon. El CLI confirma cursor y escrituras en la misma transacción y compara la revisión para rechazar escrituras simultáneas desde un cursor obsoleto. Admite límites por lote, vista previa y reinicio explícito de la lectura para conciliación.
+- En Neon se hizo una corrida de 100 filas y se reanudó hasta 200. Una tercera ejecución no escribió contratos. Una prueba de rollback preservó la revisión; de dos avances concurrentes sobre la misma revisión solo uno se confirmó. Se mantuvieron 5.000 contratos distintos.
+- Pasaron 12 pruebas unitarias, incluidas respuestas 429, timeout y caída 503 simuladas, ESLint, TypeScript, build y 20 pruebas Playwright. Sigue 7.2, programación y control de consumo. Sin variables adicionales ni despliegue.

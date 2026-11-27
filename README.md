@@ -66,3 +66,14 @@ Los resultados abren una ficha de contrato. Los directorios de entidades y prove
 `/estadisticas` muestra el corte real de la base, el número de contratos, la suma de valores reportados, barras por fecha y modalidad, el departamento de las entidades, las diez entidades con más contratos y los eventos y señales del piloto. Los totales corresponden a SECOP II. La fuente carece de moneda por fila y la suma conserva los valores de origen sin conversión.
 
 El tablero incluye hasta diez vínculos con dos o más contratos, ordenados por recuento, y hasta diez proveedores presentes en más de una entidad. Cada proporción usa como denominador todos los contratos cargados de esa entidad, incluidos los que no tienen código de proveedor. Consulta los perfiles mediante enlaces por código SECOP.
+
+## Sincronización reanudable
+
+Con `--apply`, el CLI de SECOP II guarda el último cursor en Neon. El límite se aplica al acumulado de la corrida y `--batches` acota los lotes de cada ejecución (1–50).
+
+```sh
+npm run db:migrate
+npm run secop:pilot -- --limit 5000 --apply --batches 5
+```
+
+Repite el comando hasta completar el límite. Sin `--apply`, se obtiene una vista previa desde el inicio sin modificar el checkpoint. Para conciliar cambios de origen, `--restart --apply` reinicia solo el cursor y los contadores. Las filas existentes se actualizan por su ID oficial. Un registro ausente en una relectura se conserva hasta disponer de evidencia de cancelación o retiro. El programador automático se configura en la siguiente tarea.

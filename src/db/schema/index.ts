@@ -1,4 +1,4 @@
-import { index, numeric, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, numeric, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const secopProcesses = pgTable("secop_ii_processes", {
   id: text("id").primaryKey(),
@@ -59,3 +59,13 @@ export const secopExecution = pgTable("secop_ii_execution_rows", {
   expectedProgress: numeric("expected_progress"),
   reportedProgress: numeric("reported_progress"),
 }, (table) => [index("secop_ii_execution_contract").on(table.contractId)]);
+
+export const secopPilotCheckpoint = pgTable("secop_ii_pilot_checkpoint", {
+  scope: text("scope").primaryKey(),
+  revision: integer("revision").notNull().default(0),
+  rowsRead: integer("rows_read").notNull().default(0),
+  rowsLinked: integer("rows_linked").notNull().default(0),
+  signedAt: text("signed_at"),
+  contractId: text("contract_id"),
+  exhausted: boolean("exhausted").notNull().default(false),
+});
