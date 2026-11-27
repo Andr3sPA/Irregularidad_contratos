@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("permite consultar el estado de contratos y llegar a las fuentes sin sesión", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "El contrato tiene historia." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Busca un contrato público" })).toBeVisible();
   await page.getByRole("link", { name: "Consultar contratos", exact: true }).click();
   await expect(page).toHaveURL(/\/contratos$/);
   await expect(page.getByRole("region", { name: "Cobertura del piloto" })).toBeVisible();
@@ -34,11 +34,9 @@ test("aplica cabeceras de navegación defensivas en el portal público", async (
   expect(headers["permissions-policy"]).toContain("camera=()");
 });
 
-test("la portada permite buscar y carga su imagen en la ventana disponible", async ({ page }) => {
+test("la portada permite buscar sin desbordamiento horizontal", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "El contrato tiene historia." })).toBeVisible();
-  await expect(page.getByRole("img", { name: /obra vial/ })).toBeVisible();
-  await expect.poll(() => page.getByRole("img", { name: /obra vial/ }).evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { name: "Busca un contrato público" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByLabel("Buscar por número, entidad u objeto").fill("mantenimiento vial");
   await page.getByRole("button", { name: "Buscar" }).click();

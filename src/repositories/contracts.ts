@@ -28,6 +28,7 @@ export async function searchContracts(filters: ContractSearch) {
   const q = contains(filters.q);
   const where = and(
     filters.q ? or(ilike(contracts.id, q), ilike(contracts.reference, q), ilike(contracts.entityName, q), ilike(contracts.subject, q)) : undefined,
+    filters.codigoEntidad ? eq(contracts.entityCode, filters.codigoEntidad) : undefined,
     filters.entidad ? ilike(contracts.entityName, contains(filters.entidad)) : undefined,
     filters.proveedor ? eq(contracts.supplierCode, filters.proveedor) : undefined,
     filters.departamento ? ilike(contracts.department, contains(filters.departamento)) : undefined,

@@ -69,6 +69,32 @@ export async function ProcurementProfile({ kind, id }: { kind: DirectoryKind; id
         <>
           <p className="mb-5">Contratos en la muestra: {profile.summary.total}. {profile.summary.first && profile.summary.last
             ? `Firmas del ${dateLabel(profile.summary.first)} al ${dateLabel(profile.summary.last)}.` : ""}</p>
+          <div className="mb-8 grid gap-5 lg:grid-cols-2">
+            <section aria-labelledby="perfil-modalidades" className="border-t-2 border-stone-700 bg-white p-4">
+              <h2 id="perfil-modalidades" className="font-semibold">Modalidades en la muestra</h2>
+              <ul className="mt-2 divide-y divide-stone-200 text-sm">
+                {profile.modalities.map(({ label, total }) => (
+                  <li key={label ?? ""} className="flex justify-between gap-3 py-2">
+                    <span>{label || "Sin modalidad registrada"}</span><strong>{total}</strong>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="perfil-contrapartes" className="border-t-2 border-stone-700 bg-white p-4">
+              <h2 id="perfil-contrapartes" className="font-semibold">{entities ? "Proveedores con más contratos" : "Entidades con más contratos"}</h2>
+              <p className="mt-1 text-sm text-stone-700">Hasta cinco contrapartes en este perfil; proporción sobre todos sus contratos cargados.</p>
+              {profile.peers.length === 0 && <p className="mt-2 text-sm">Sin códigos de contraparte disponibles.</p>}
+              <ul className="mt-2 divide-y divide-stone-200 text-sm">
+                {profile.peers.map(({ code, label, total }) => (
+                  <li key={code} className="flex flex-wrap justify-between gap-2 py-2">
+                    {code && isPublicCode(code) ? <Link className="break-all underline" href={`/${entities ? "proveedores" : "entidades"}/${encodeURIComponent(code)}`}>{label || code}</Link> : <span>{label || code}</span>}
+                    <strong>{total} de {profile.summary.total}</strong>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+          <Link className="mb-5 inline-block font-semibold underline" href={"/contratos?" + new URLSearchParams({ [entities ? "codigoEntidad" : "proveedor"]: id }).toString()}>Consultar todos los contratos de este perfil</Link>
           <section aria-labelledby="recientes">
             <h2 id="recientes" className="mb-3 text-xl font-semibold">Contratos recientes</h2>
             <ul className="divide-y divide-slate-200 rounded border border-slate-300 bg-white">

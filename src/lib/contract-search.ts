@@ -5,7 +5,7 @@ const date = z.iso.date().or(z.literal("")).optional().default("");
 const amount = z.string().regex(/^\d{1,18}(?:\.\d{1,6})?$/).or(z.literal("")).optional().default("");
 const cursor = z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,3})?\|[A-Za-z0-9_.-]{1,100}$/).optional();
 const searchSchema = z.object({
-  q: text, entidad: text, proveedor: text, departamento: text, municipio: text,
+  q: text, entidad: text, codigoEntidad: text, proveedor: text, departamento: text, municipio: text,
   modalidad: text, estado: text, categoria: text,
   desde: date, hasta: date, minimo: amount, maximo: amount,
   orden: z.enum(["recientes", "antiguos"]).optional().default("recientes"),

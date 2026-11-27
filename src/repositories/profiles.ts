@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, min, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, min, ne, or } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopExecution, secopModifications } from "../db/schema";
 
@@ -22,13 +22,19 @@ export async function readProfile(kind: DirectoryKind, id: string) {
   const db = connectDatabase();
   const entities = kind === "entidades";
   const filter = eq(entities ? contracts.entityCode : contracts.supplierCode, id);
-  const [summary, records] = await db.batch([
+  const peerCode = entities ? contracts.supplierCode : contracts.entityCode;
+  const [summary, records, modalities, peers] = await db.batch([
     db.select({ total: count(), first: min(contracts.signedAt), last: max(contracts.signedAt), ...(entities ? { name: max(contracts.entityName) } : {}) })
       .from(contracts).where(filter),
     db.select({ id: contracts.id, reference: contracts.reference, signedAt: contracts.signedAt, entity: contracts.entityName })
       .from(contracts).where(filter).orderBy(desc(contracts.signedAt), desc(contracts.id)).limit(20),
+    db.select({ label: contracts.modality, total: count() }).from(contracts).where(filter)
+      .groupBy(contracts.modality).orderBy(desc(count()), asc(contracts.modality)),
+    db.select({ code: peerCode, ...(entities ? {} : { label: max(contracts.entityName) }), total: count() })
+      .from(contracts).where(and(filter, isNotNull(peerCode), ne(peerCode, "")))
+      .groupBy(peerCode).orderBy(desc(count()), asc(peerCode)).limit(5),
   ]);
-  return { summary: summary[0], records };
+  return { summary: summary[0], records, modalities, peers };
 }
 
 export async function readContract(id: string) {

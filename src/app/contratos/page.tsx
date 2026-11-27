@@ -7,7 +7,7 @@ import { searchContracts } from "@/repositories/contracts";
 export const metadata = { title: "Contratos" };
 
 const fields = [
-  ["entidad", "Entidad", "text"], ["proveedor", "Código SECOP del proveedor", "text"],
+  ["entidad", "Entidad", "text"], ["codigoEntidad", "Código SECOP de la entidad", "text"], ["proveedor", "Código SECOP del proveedor", "text"],
   ["departamento", "Departamento de la entidad", "text"], ["municipio", "Municipio de la entidad", "text"],
   ["modalidad", "Modalidad", "text"], ["estado", "Estado", "text"], ["categoria", "Categoría UNSPSC", "text"],
   ["desde", "Firma desde", "date"], ["hasta", "Firma hasta", "date"],
@@ -75,7 +75,13 @@ export default async function Page({ searchParams }: {
       {search && search.results.length === 0 ? <p role="status">No hay contratos para estos filtros.</p> : null}
       {search && search.results.length > 0 && (
         <section aria-labelledby="resultados">
-          <h2 id="resultados" className="mb-3 text-xl font-semibold">Resultados</h2>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="resultados" className="text-xl font-semibold">Resultados</h2>
+            {parsed.success && <a className="text-sm underline" href={"/contratos/descargar?" + new URLSearchParams(
+              Object.entries(parsed.data).filter((entry): entry is [string, string] => Boolean(entry[1]),
+              ),
+            ).toString()}>Descargar esta página (CSV)</a>}
+          </div>
           <ul className="divide-y divide-slate-200 rounded border border-slate-300 bg-white">
             {search.results.map((record) => {
               const source = safeSource(record.sourceUrl);

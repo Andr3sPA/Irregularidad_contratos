@@ -1,57 +1,49 @@
-import Image from "next/image";
 import Link from "next/link";
-import { publicSections } from "@/lib/public-sections";
+
+const approaches = [
+  { href: "/entidades", title: "Revisar una alcaldía o entidad", description: "Consulta cuántos contratos aparecen en el piloto y cómo se distribuyen por modalidad." },
+  { href: "/proveedores", title: "Seguir un proveedor", description: "Busca por código SECOP y revisa las entidades y contratos vinculados en la muestra." },
+  { href: "/riesgos", title: "Comprobar una señal", description: "Revisa el criterio, los eventos registrados y su fuente antes de sacar conclusiones." },
+];
 
 export default function HomePage() {
   return (
     <div className="front-page">
       <section className="front-cover" aria-labelledby="front-title">
         <div className="front-copy">
-          <p className="editorial-label">Contratación pública de Colombia</p>
-          <h1 id="front-title">El contrato tiene <em>historia.</em></h1>
-          <p className="front-intro">Sigue el rastro de lo que se contrata con recursos públicos. Consulta quién contrató, qué se pactó y qué cambios quedaron registrados.</p>
+          <p className="editorial-label">Consulta de contratación pública · Colombia</p>
+          <h1 id="front-title">Busca un contrato público</h1>
+          <p className="front-intro">Consulta qué contrató una entidad, con quién y qué cambios fueron registrados en SECOP II.</p>
           <form action="/contratos" className="front-search">
             <label htmlFor="home-search">Buscar por número, entidad u objeto</label>
             <div>
               <input id="home-search" name="q" maxLength={120} placeholder="Ej. mantenimiento vial" />
-              <button type="submit">Buscar <span aria-hidden="true">→</span></button>
+              <button type="submit">Buscar</button>
             </div>
           </form>
           <div className="front-actions">
             <Link href="/contratos">Consultar contratos</Link>
-            <Link href="/riesgos">Explorar señales de riesgo <span aria-hidden="true">→</span></Link>
+            <Link href="/riesgos">Explorar señales de riesgo</Link>
           </div>
         </div>
-        <figure className="front-photo">
-          <Image
-            src="/images/obra-vial-andina.webp" alt="Escena ilustrativa de una obra vial en un poblado andino"
-            width={1280} height={960} sizes="(max-width: 820px) 100vw, 52vw" preload
-          />
-          <figcaption>Obra vial en paisaje andino · Imagen ilustrativa generada</figcaption>
-        </figure>
+        <aside className="front-scope" aria-labelledby="pilot-coverage">
+          <h2 id="pilot-coverage">Qué datos hay</h2>
+          <dl>
+            <div><dt>Fuente</dt><dd>SECOP II</dd></div>
+            <div><dt>Sede de las entidades</dt><dd>Antioquia</dd></div>
+            <div><dt>Periodo del piloto</dt><dd>Enero de 2026 · cobertura parcial</dd></div>
+          </dl>
+          <Link href="/estadisticas">Ver cifras y fechas de la muestra →</Link>
+          <Link href="/fuentes">Consultar las fuentes →</Link>
+        </aside>
       </section>
-
-      <section aria-labelledby="pilot-coverage" className="pilot-strip">
-        <h2 id="pilot-coverage">El alcance del piloto</h2>
-        <p>Entidades con sede en <strong>Antioquia</strong>. Cobertura parcial de contratos firmados en enero de 2026.</p>
-        <Link href="/fuentes">Ver fuentes y cobertura <span aria-hidden="true">→</span></Link>
-      </section>
-
-      <section aria-labelledby="explore-title" className="front-index">
-        <div>
-          <p className="editorial-label">Guía de consulta</p>
-          <h2 id="explore-title">Del registro<br />a la evidencia</h2>
-          <p>Una señal de riesgo orienta la revisión. La evidencia está en el registro y su expediente oficial.</p>
-          <Link href="/metodologia" className="underline underline-offset-4">Cómo se calculan las señales</Link>
-        </div>
+      <section aria-labelledby="explore-title" className="front-guide">
+        <h2 id="explore-title">¿Qué quieres comprobar?</h2>
         <ul>
-          {publicSections.slice(1).map(({ path, title, description }) => (
-            <li key={path}>
-              <Link href={path}>
-                <span className="front-index-title">{title}</span>
-                <span>{description}</span>
-                <span className="front-index-arrow" aria-hidden="true">→</span>
-              </Link>
+          {approaches.map(({ href, title, description }) => (
+            <li key={href}>
+              <Link href={href}>{title} <span aria-hidden="true">→</span></Link>
+              <p>{description}</p>
             </li>
           ))}
         </ul>
