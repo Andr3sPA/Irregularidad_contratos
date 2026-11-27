@@ -1,34 +1,61 @@
+import Image from "next/image";
 import Link from "next/link";
-import { PageHeading } from "@/components/ui/page-heading";
 import { publicSections } from "@/lib/public-sections";
 
 export default function HomePage() {
   return (
-    <>
-      <PageHeading title="Consulta la contratación pública colombiana">
-        Explora contratos, entidades y proveedores a partir de los registros oficiales del SECOP.
-      </PageHeading>
-      <div className="mb-12 flex flex-wrap items-center gap-5">
-        <Link href="/contratos" className="rounded-md bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-950">Consultar contratos</Link>
-        <Link href="/fuentes" className="font-semibold underline">Ver fuentes y cobertura</Link>
-      </div>
-      <section aria-labelledby="estado" className="mb-12 border-l-4 border-teal-700 bg-white px-5 py-4">
-        <h2 id="estado" className="font-semibold">Estado de los datos</h2>
-        <p className="mt-1 text-slate-700">El buscador ofrece una cobertura parcial de SECOP II para entidades de Antioquia. Consulta allí las fechas de los contratos disponibles.</p>
+    <div className="front-page">
+      <section className="front-cover" aria-labelledby="front-title">
+        <div className="front-copy">
+          <p className="editorial-label">Contratación pública de Colombia</p>
+          <h1 id="front-title">El contrato tiene <em>historia.</em></h1>
+          <p className="front-intro">Sigue el rastro de lo que se contrata con recursos públicos. Consulta quién contrató, qué se pactó y qué cambios quedaron registrados.</p>
+          <form action="/contratos" className="front-search">
+            <label htmlFor="home-search">Buscar por número, entidad u objeto</label>
+            <div>
+              <input id="home-search" name="q" maxLength={120} placeholder="Ej. mantenimiento vial" />
+              <button type="submit">Buscar <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+          <div className="front-actions">
+            <Link href="/contratos">Consultar contratos</Link>
+            <Link href="/riesgos">Explorar señales de riesgo <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+        <figure className="front-photo">
+          <Image
+            src="/images/obra-vial-andina.webp" alt="Escena ilustrativa de una obra vial en un poblado andino"
+            width={1280} height={960} sizes="(max-width: 820px) 100vw, 52vw" preload
+          />
+          <figcaption>Obra vial en paisaje andino · Imagen ilustrativa generada</figcaption>
+        </figure>
       </section>
-      <section aria-labelledby="explorar">
-        <h2 id="explorar" className="mb-4 font-serif text-2xl font-semibold">Explorar el portal</h2>
-        <ul className="grid gap-px overflow-hidden rounded-lg border border-slate-300 bg-slate-300 sm:grid-cols-2">
+
+      <section aria-labelledby="pilot-coverage" className="pilot-strip">
+        <h2 id="pilot-coverage">El alcance del piloto</h2>
+        <p>Entidades con sede en <strong>Antioquia</strong>. Cobertura parcial de contratos firmados en enero de 2026.</p>
+        <Link href="/fuentes">Ver fuentes y cobertura <span aria-hidden="true">↗</span></Link>
+      </section>
+
+      <section aria-labelledby="explore-title" className="front-index">
+        <div>
+          <p className="editorial-label">Guía de consulta</p>
+          <h2 id="explore-title">Del registro<br />a la evidencia</h2>
+          <p>Una señal de riesgo orienta la revisión. La evidencia está en el registro y su expediente oficial.</p>
+          <Link href="/metodologia" className="underline underline-offset-4">Cómo se calculan las señales</Link>
+        </div>
+        <ul>
           {publicSections.slice(1).map(({ path, title, description }) => (
-            <li key={path} className="bg-white">
-              <Link href={path} className="block h-full p-5 hover:bg-teal-50">
-                <span className="block font-semibold underline">{title}</span>
-                <span className="mt-1 block text-sm leading-relaxed text-slate-700">{description}</span>
+            <li key={path}>
+              <Link href={path}>
+                <span className="front-index-title">{title}</span>
+                <span>{description}</span>
+                <span className="front-index-arrow" aria-hidden="true">↗</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
-    </>
+    </div>
   );
 }

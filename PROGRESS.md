@@ -114,3 +114,10 @@
 - El usuario realizará el primer despliegue en Vercel. Inventario cerrado para esta versión: DATABASE_URL de solo lectura en Production. El .env local queda intacto. GitHub Actions es una configuración separada.
 - Se compiló la revisión 2de82d4 en un checkout temporal y se verificaron cinco rutas en esa revisión y en el build actual contra Neon de solo lectura. Se restauró una copia PGlite en memoria con los cuatro conjuntos públicos y coincidieron los recuentos y la suma decimal. Neon no recibió escrituras.
 - No se modificó código de aplicación en este avance. Quedan la comprobación del primer despliegue, el ensayo de historial en Neon y la validación remota de Actions.
+
+### Identidad editorial del portal
+
+- Se incorporó el nombre de presentación Rastro Público, una portada con búsqueda directa y una jerarquía visual que da prioridad a la cobertura, las fuentes y las señales verificables. Cabecera, pie y encabezados interiores comparten el tratamiento editorial.
+- La imagen de portada se generó con la herramienta integrada ImageGen y se guardó optimizada en public/images/obra-vial-andina.webp. Se identifica como imagen generada para distinguirla de evidencia contractual.
+- Prompt de la imagen: Use case: photorealistic-natural. Asset type: editorial image for a Colombian civic procurement portal. A fictional small road improvement site in the Colombian Andes, viewed at shoulder height, with a freshly poured concrete retaining structure in the foreground, one scuffed orange traffic cone and aging yellow caution tape, a modest brick-and-plaster hillside settlement and misty green folds of mountain beyond. Authentic observational photojournalism, subdued olive and clay palette, cloudy daylight, unposed, with fine film grain and physically plausible detail. Landscape 4:3 composition with the main structure visible at center. No readable lettering, faces, logos, location markers, political material, dramatic destruction or suggestion of wrongdoing.
+- Este cambio de interfaz no requiere ajustes de .env, migraciones o despliegue desde la sesión.
