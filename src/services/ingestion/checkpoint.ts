@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { connectDatabase } from "../../db/client.ts";
 import { secopPilotCheckpoint } from "../../db/schema/index.ts";
 import type { PilotCursor } from "../sources/secop.ts";
@@ -7,17 +7,18 @@ type Database = ReturnType<typeof connectDatabase>;
 type Checkpoint = typeof secopPilotCheckpoint.$inferSelect;
 const scope = "secop-ii-antioquia-2026-01-v1";
 
-export async function getCheckpoint(db: Database, restart: boolean) {
+export async function getCheckpoint(db: Database, restart: boolean, cycleLimit?: number) {
   await db.insert(secopPilotCheckpoint).values({ scope }).onConflictDoNothing();
-  if (restart) {
+  const [current] = await db.select().from(secopPilotCheckpoint).where(eq(secopPilotCheckpoint.scope, scope));
+  if (restart || (cycleLimit !== undefined && (current.rowsRead >= cycleLimit || current.exhausted))) {
     const [row] = await db.update(secopPilotCheckpoint).set({
       revision: sql`${secopPilotCheckpoint.revision} + 1`, rowsRead: 0, rowsLinked: 0,
       signedAt: null, contractId: null, exhausted: false,
-    }).where(eq(secopPilotCheckpoint.scope, scope)).returning();
+    }).where(and(eq(secopPilotCheckpoint.scope, scope), eq(secopPilotCheckpoint.revision, current.revision))).returning();
+    if (!row) throw new Error("El cursor cambió durante el reinicio; vuelve a ejecutar la sincronización.");
     return row;
   }
-  const [row] = await db.select().from(secopPilotCheckpoint).where(eq(secopPilotCheckpoint.scope, scope));
-  return row;
+  return current;
 }
 
 export function advanceCheckpoint(db: Database, previous: Checkpoint, cursor: PilotCursor | undefined, read: number, linked: number, exhausted = false) {

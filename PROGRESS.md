@@ -85,3 +85,9 @@
 - Migración 0003 aplicada en Neon. El CLI confirma cursor y escrituras en la misma transacción y compara la revisión para rechazar escrituras simultáneas desde un cursor obsoleto. Admite límites por lote, vista previa y reinicio explícito de la lectura para conciliación.
 - En Neon se hizo una corrida de 100 filas y se reanudó hasta 200. Una tercera ejecución no escribió contratos. Una prueba de rollback preservó la revisión; de dos avances concurrentes sobre la misma revisión solo uno se confirmó. Se mantuvieron 5.000 contratos distintos.
 - Pasaron 12 pruebas unitarias, incluidas respuestas 429, timeout y caída 503 simuladas, ESLint, TypeScript, build y 20 pruebas Playwright. Sigue 7.2, programación y control de consumo. Sin variables adicionales ni despliegue.
+
+### Tarea 7.2 · Programación y control de consumo
+
+- Workflow diario y manual preparado para la rama predeterminada, con máximo de cinco lotes, 12 minutos por corrida y salida resumida. Las escrituras requieren configurar DATABASE_URL como secreto de Actions. No se modificó .env.
+- El corte preventivo de PostgreSQL está en 800.000.000 bytes. La corrida local reprodujo el comando del workflow sin claves Socrata, avanzó de 200 a 700 filas del ciclo y mantuvo los 5.000 contratos únicos. El tamaño medido antes de esa corrida fue 14.352.384 bytes. El uso facturado de Neon y los minutos disponibles en GitHub requieren revisión de las consolas.
+- Pasaron la validación YAML, 15 pruebas unitarias, ESLint, TypeScript, build y 20 Playwright. Tarea EN VALIDACIÓN hasta verificar ejecución manual y programada en GitHub. El primer despliegue sigue sujeto a la revisión final de variables y a la autorización del usuario.

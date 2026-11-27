@@ -1,21 +1,23 @@
 import { sql } from "drizzle-orm";
 import { connectDatabase } from "../../db/client.ts";
 import { secopContracts, secopProcesses } from "../../db/schema/index.ts";
+import { checkStorageBudget } from "./storage-budget.ts";
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
 
 const batchSize = 100;
 export const pilotLimit = 5000;
 
-export async function importPilot(limit: number, apply: boolean, { restart = false, batches = 50 } = {}) {
+export async function importPilot(limit: number, apply: boolean, { restart = false, batches = 50, cycle = false } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > pilotLimit) {
     throw new Error(`El límite debe estar entre 1 y ${pilotLimit}.`);
   }
-  if (!Number.isSafeInteger(batches) || batches < 1 || batches > 50 || (restart && !apply)) {
+  if (!Number.isSafeInteger(batches) || batches < 1 || batches > 50 || ((restart || cycle) && !apply)) {
     throw new Error("Opciones de sincronización no válidas.");
   }
   const db = apply ? connectDatabase() : undefined;
-  let checkpoint = db ? await getCheckpoint(db, restart) : undefined;
+  const databaseBytes = db ? await checkStorageBudget(db) : null;
+  let checkpoint = db ? await getCheckpoint(db, restart, cycle ? limit : undefined) : undefined;
   let read = checkpoint?.rowsRead ?? 0;
   let linked = checkpoint?.rowsLinked ?? 0;
   let cursor: PilotCursor | undefined = checkpoint?.signedAt && checkpoint.contractId
@@ -107,5 +109,5 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
     completedBatches++;
     if (checkpoint) checkpoint = { ...checkpoint, revision: checkpoint.revision + 1, rowsRead: read, rowsLinked: linked };
   }
-  return { read, linked, completedBatches, exhausted, cutoff: cursor?.signedAt ?? null, wrote: apply && completedBatches > 0 };
+  return { read, linked, completedBatches, exhausted, databaseBytes, cutoff: cursor?.signedAt ?? null, wrote: apply && completedBatches > 0 };
 }
