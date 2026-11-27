@@ -55,3 +55,17 @@ Quedan pendientes la verificación de presupuestos y elegibilidad de la cuenta, 
 El rol SQL `portal_reader` ya existe en Neon. Una conexión real con ese rol leyó las cuatro tablas autorizadas y los 5.000 contratos. Se comprobó la ausencia de INSERT, UPDATE, DELETE, TRUNCATE y CREATE en el esquema público, además de la falta de acceso de lectura al checkpoint. Pasaron 22 casos de Playwright con esa conexión como única variable de servicio.
 
 La cadena se guardó fuera del repositorio y de OneDrive en `%LOCALAPPDATA%\IrregularidadContratos\vercel-production.env`. Al aprobar el despliegue, usar el valor de DATABASE_URL de ese archivo en el entorno Production de Vercel. El .env del proyecto conserva las credenciales de desarrollo e ingesta.
+
+## Entrega del piloto para despliegue manual
+
+El usuario realiza el despliegue. La validación local queda lista. El portal público requiere `DATABASE_URL` como única variable en Vercel Production. Usar el valor de solo lectura del archivo privado `%LOCALAPPDATA%\IrregularidadContratos\vercel-production.env`. El .env de desarrollo e ingesta no requiere cambios. Actions se configura y verifica por separado.
+
+1. Importar el repositorio desde la cuenta personal Hobby si el uso cumple sus términos. Seleccionar `main`, el preset Next.js y Node 22. Comprobar que se seleccionó el último commit que se quiere publicar.
+2. Registrar `DATABASE_URL` solo del lado servidor en Production. Si se configura Preview, usar una conexión de lectura al entorno de pruebas. Desplegar y comprobar Inicio, Contratos, Estadísticas, Riesgos y Metodología. Confirmar cobertura de 5.000 contratos y firmas del 1 al 9 de enero de 2026.
+3. Verificar la configuración del límite HTTP en el panel del proyecto y revisar los presupuestos de Vercel y Neon. Registrar el commit, fecha y URL del despliegue para que pueda verificarse desde fuera. [Integración Git](https://vercel.com/docs/git/vercel-for-github) · [Variables](https://vercel.com/docs/environment-variables).
+
+## Ensayo de recuperación
+
+El build actual y una copia limpia del código de la revisión 2de82d4 sirvieron las mismas cinco rutas esperadas contra Neon usando el rol de lectura. La revisión anterior se compiló en una carpeta temporal, con el lockfile comprobado. El ensayo no cambió la rama ni el despliegue. Vercel Hobby admite volver al despliegue inmediatamente anterior. Revisar el entorno asociado al despliegue anterior antes de confirmar el rollback. [Instant Rollback](https://vercel.com/docs/instant-rollback).
+
+Se realizó un ensayo independiente de restauración en PostgreSQL embebido con PGlite, en memoria. Se aplicaron las cuatro migraciones y se leyó una copia consistente de las cuatro tablas públicas de Neon mediante una transacción de solo lectura. El snapshot local restauró 5.000 contratos, 43 procesos, 104 modificaciones y 704 filas de ejecución. Coincidió también la suma decimal de los valores reportados. La prueba cubre la copia de datos del portal y deja pendiente el ensayo de restauración desde el historial de una rama de Neon. Para ese ensayo, crear una rama aislada desde un punto disponible y comparar recuentos antes de utilizar sus datos. La compatibilidad del snapshot utilizado se limita a PGlite. [PGlite](https://pglite.dev/docs/api) · [Recuperación en Neon](https://neon.com/blog/database-recovery-strategies-to-help-you-sleep-at-night).

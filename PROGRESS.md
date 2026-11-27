@@ -108,3 +108,9 @@
 
 - Antes de este registro, main y la referencia local origin/main coincidían en 4739b10. La API de GitHub sin autenticación devolvió 404 y no permitió verificar el estado de Actions.
 - La credencial local de solo lectura sigue disponible. La sesión no tiene CLI autenticado, proyecto Vercel vinculado ni VERCEL_TOKEN. La consulta de sesiones del navegador caducó. Falta acceso autenticado para comprobar el plan de la cuenta, configurar DATABASE_URL y verificar un despliegue. No se publicó el portal.
+
+### Entrega manual y recuperación local
+
+- El usuario realizará el primer despliegue en Vercel. Inventario cerrado para esta versión: DATABASE_URL de solo lectura en Production. El .env local queda intacto. GitHub Actions es una configuración separada.
+- Se compiló la revisión 2de82d4 en un checkout temporal y se verificaron cinco rutas en esa revisión y en el build actual contra Neon de solo lectura. Se restauró una copia PGlite en memoria con los cuatro conjuntos públicos y coincidieron los recuentos y la suma decimal. Neon no recibió escrituras.
+- No se modificó código de aplicación en este avance. Quedan la comprobación del primer despliegue, el ensayo de historial en Neon y la validación remota de Actions.

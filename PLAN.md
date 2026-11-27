@@ -49,7 +49,7 @@ Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de inst
 | 7.1 | 2.3 | COMPLETADO | Automatizar lotes con checkpoint, bloqueo concurrente, reintentos y conciliación. Probar 429, timeout, caída, reanudación y reejecución. |
 | 7.2 | 7.1 | EN VALIDACIÓN | Medir cuotas, incorporar corte de ingesta, registrar fallos operativos y probar ejecución manual/schedule. |
 | 8.1 | 5.2, 7.2 | EN VALIDACIÓN | Confirmar elegibilidad y presupuestos, validar seguridad, desplegar y probar producción con Neon Free. |
-| 8.2 | 8.1 | PENDIENTE | Simular rollback de aplicación y restauración en entorno aislado, verificar cobertura y actualizar seguimiento. |
+| 8.2 | 8.1 | EN VALIDACIÓN | Simular rollback de aplicación y restauración en entorno aislado, verificar cobertura y actualizar seguimiento. |
 
 Estados válidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEADO. Una dependencia pendiente mantiene la tarea PENDIENTE hasta que resulte ejecutable. Las ampliaciones de cobertura requieren verificación de consumo y calidad.
 
