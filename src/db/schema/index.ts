@@ -41,3 +41,21 @@ export const secopOneRows = pgTable("secop_i_pilot_rows", {
   signedAt: timestamp("signed_at", { mode: "string", precision: 3 }).notNull(),
   sourceUrl: text("source_url"),
 }, (table) => [index("secop_i_pilot_rows_uid").on(table.uid)]);
+
+export const secopModifications = pgTable("secop_ii_modifications", {
+  id: text("id").primaryKey(),
+  contractId: text("contract_id").notNull().references(() => secopContracts.id),
+  kind: text("kind"),
+  registeredAt: timestamp("registered_at", { mode: "string", precision: 3 }),
+}, (table) => [index("secop_ii_modifications_contract").on(table.contractId)]);
+
+export const secopExecution = pgTable("secop_ii_execution_rows", {
+  id: text("id").primaryKey(),
+  contractId: text("contract_id").notNull().references(() => secopContracts.id),
+  kind: text("kind"),
+  createdAt: timestamp("created_at", { mode: "string", precision: 3 }),
+  expectedAt: timestamp("expected_at", { mode: "string", precision: 3 }),
+  deliveredAt: timestamp("delivered_at", { mode: "string", precision: 3 }),
+  expectedProgress: numeric("expected_progress"),
+  reportedProgress: numeric("reported_progress"),
+}, (table) => [index("secop_ii_execution_contract").on(table.contractId)]);

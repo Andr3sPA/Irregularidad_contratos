@@ -40,3 +40,10 @@
 - Tablas e índices del piloto: aproximadamente 5,42 MiB en Neon. Seguimiento de cancelaciones pendiente de una fuente accesible. Detalle en docs/SECOP_PILOT_PROFILE.md.
 - La tarea 2.3 deja los datos en Neon. Permanecen pendientes su publicación en el buscador y la revisión previa de Vercel. No se añadieron variables.
 - Pasaron Vitest (6 pruebas), lint, typecheck, build y Playwright (4 pruebas).
+
+### Tarea 2.4 · Evidencia complementaria
+
+- Se verificaron cuatro fuentes en una muestra de 100 contratos. En Neon se guardaron 104 modificaciones de 66 contratos y 704 filas de ejecución de 78 contratos. La reejecución sobre 25 contratos mantuvo ambos totales. Las tablas e índices nuevos reportaron 286.720 bytes.
+- Se documentaron seis PAA y 4.934 referencias a documentos. Los PAA quedan como contexto de entidad y año; los documentos como referencias al catálogo oficial. Los registros de ejecución se conservan por fila y no se agregan a un porcentaje contractual.
+- La fase 2 deja el piloto listo para desarrollar el buscador con datos de Neon. Sin variables adicionales ni despliegue.
+- Pasaron Vitest (6 pruebas), ESLint, TypeScript, el build de producción y Playwright (4 pruebas).

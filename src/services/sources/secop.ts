@@ -50,7 +50,7 @@ export type PilotCursor = { signedAt: string; id: string };
 const contractFields = Object.keys(contractRow.shape).join(",");
 const processFields = Object.keys(processRow.shape).join(",");
 
-export async function querySecop(source: typeof contractSource | typeof processSource | "f789-7hwg", params: Record<string, string>) {
+export async function querySecop(source: typeof contractSource | typeof processSource | "f789-7hwg" | "cb9c-h8sn" | "mfmm-jqmq", params: Record<string, string>) {
   const url = new URL(`/resource/${source}.json`, "https://www.datos.gov.co");
   url.search = new URLSearchParams(params).toString();
   const headers = new Headers({ Accept: "application/json" });

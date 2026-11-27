@@ -22,3 +22,5 @@ SECOP II usa id_contrato como candidato, mientras SECOP I requiere comprobar la 
 ## Migración inicial aplicada
 
 `drizzle/0000_workable_tinkerer.sql` crea `secop_ii_contracts` y `secop_ii_processes`. La clave primaria es el identificador oficial de la fuente, la relación a proceso es opcional y el índice del piloto sigue departamento, firma e ID. Se conserva el decimal originario y las fechas de calendario sin conversión de zona. La importación usa campos permitidos, sin documentos personales ni datos bancarios. El alcance persistido de validación fue 100 contratos, con 3 procesos vinculados y 100 enlaces oficiales.
+
+La migración `0002_chubby_solo.sql` incorpora `secop_ii_modifications` (ID oficial de evento) y `secop_ii_execution_rows` (ID físico de fila en Socrata). Ambas tienen clave foránea a contratos de SECOP II e índice por contrato. Guardan campos estructurados, con procedencia por conjunto y tipo y fechas de origen. La ejecución conserva el valor de progreso de cada fila en decimal. El piloto dejó 104 modificaciones y 704 filas de ejecución. Los índices de documentos y PAA se mantienen como fuentes de consulta.

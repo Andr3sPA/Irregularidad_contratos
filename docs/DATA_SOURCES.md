@@ -35,3 +35,16 @@ SODA permite parámetros SoQL, proyección y paginación; `$limit` por defecto 1
 Cuando el canal complementario es un catálogo, su identificador, endpoint, formato final, cuotas, autenticación, frecuencia, licencia y cobertura se registrarán al elegir el archivo o conjunto. Las descargas y vínculos complementarios permanecen fuera de la ingestión del piloto.
 
 Consulta el [perfilado del piloto SECOP II](SECOP_PILOT_PROFILE.md) para ver la cobertura observada, las pruebas de paginación y los cruces entre conjuntos.
+
+## Evidencia complementaria del piloto SECOP II
+
+Validación del 26 de noviembre de 2026 sobre los primeros 100 contratos del piloto y sus seis entidades. Los recuentos se obtuvieron en SoQL y se refieren solo a esa muestra.
+
+| Fuente | Cobertura observada | Uso inicial |
+|---|---|---|
+| Adiciones, cb9c-h8sn | 104 eventos, 104 identificadores distintos y 66 contratos asociados. Los 104 eventos tenían tipo y fecha. | Guardar ID, contrato, tipo y fecha. El contrato puede tener varios eventos. El dataset carece de importe estructurado de la modificación. |
+| Ejecución, mfmm-jqmq | 704 filas con identificador físico distinto en 78 contratos. Las 704 tenían fecha de creación y campo de progreso real. | Guardar el tipo y los avances y fechas reportados por fila. El progreso de una fila puede corresponder a una entrega o un artículo. Las filas no se convierten directamente en un porcentaje global por contrato. |
+| PAA de SECOP II, b6m4-qgqv | Seis planes del año 2026 para seis códigos de entidad. | Referencia de planeación por entidad y año. Mantener versiones y evitar inferir relaciones a contratos por coincidencia de entidad. No conservar contactos. |
+| Archivos históricos 2026, dmgg-8hin | 4.934 filas y 4.934 IDs de documento distintos. Coincidieron los 100 IDs de contrato de la muestra con `n_mero_de_contrato`. El cruce por la referencia visible del contrato devolvió cero filas. | Referenciar el catálogo oficial por ID de contrato. Se verificó el índice de documentos, sin abrir ni descargar los archivos. |
+
+CCE enlaza dmgg-8hin desde su página «Archivos Descarga Desde 2025». Datos Abiertos devuelve el título «SECOP II - Archivos Descarga Histórico 2026». Los metadatos y el endpoint JSON de la ficha contestaron HTTP 200. El esquema incluye `n_mero_de_contrato`, `id_documento`, `proceso`, `nombre_archivo`, `fecha_carga` y `url_descarga_documento`. La ficha de CCE declara actualización diaria y los metadatos Socrata reportan CC BY-SA 4.0. El periodo de publicación observado y la disponibilidad real de cada descarga quedan por verificar. [CCE](https://www.colombiacompra.gov.co/archivos/conjunto-datos-abier/secop-ii-archivos-descarga-desde-2025) · [Metadatos](https://www.datos.gov.co/api/views/dmgg-8hin) · [Endpoint JSON probado](https://www.datos.gov.co/resource/dmgg-8hin.json?%24limit=1).
