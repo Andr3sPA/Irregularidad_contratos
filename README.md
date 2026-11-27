@@ -60,3 +60,7 @@ Los resultados abren una ficha de contrato. Los directorios de entidades y prove
 ### Señales del piloto
 
 `/riesgos` consulta los datos del piloto para aplicar las reglas iniciales de completitud y modificaciones generales repetidas. `/metodologia` publica sus fórmulas, umbrales, confianza, limitaciones y fuentes. Consulta [la metodología técnica](docs/RISK_METHODOLOGY.md).
+
+### Estadísticas
+
+`/estadisticas` muestra el corte real de la base, el número de contratos, la suma de valores reportados, barras por fecha y modalidad, el departamento de las entidades, las diez entidades con más contratos y los eventos y señales del piloto. Los totales corresponden a SECOP II. La fuente carece de moneda por fila y la suma conserva los valores de origen sin conversión.

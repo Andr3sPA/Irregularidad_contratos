@@ -66,3 +66,9 @@
 - Se publicaron reglas versionadas para completitud de cuatro campos y modificaciones generales repetidas, con fórmula, umbral, evidencia, confianza y limitaciones. El explorador consulta Neon al abrir la página. La metodología se publica como página independiente.
 - Neon confirmó 0 coincidencias de completitud entre 5.000 contratos y 2 coincidencias por modificaciones generales repetidas, de 9 y 6 eventos. La evidencia de modificaciones contiene 104 eventos en 66 contratos de la muestra de 100. Los hallazgos describen el corte local.
 - Pasaron 10 pruebas unitarias, ESLint, TypeScript, build con variables de servicio vacías y 18 pruebas Playwright con datos del piloto. Sin variables nuevas ni despliegue. La tarea siguiente es 5.1, estadísticas verificadas contra PostgreSQL.
+
+## 27 de noviembre de 2026 · Estadísticas del piloto
+
+- La ruta /estadisticas consulta Neon y muestra cobertura real, 5.000 contratos con firmas del 1 al 9 de enero, valores reportados y desgloses por departamento, modalidad, entidad y fecha. Presenta aparte los eventos y las señales de la muestra.
+- SQL independiente confirmó el conteo total, la suma decimal publicada, los 104 eventos y la conciliación de todos los desgloses completos. Pasaron 10 pruebas unitarias, ESLint, TypeScript, build y las dos pruebas de Playwright del tablero en escritorio y móvil.
+- Siguiente tarea 5.2: relaciones entidad-proveedor y comparaciones. La implementación no agrega variables. El primer despliegue requiere verificar y presentar al usuario el inventario final y recibir su aprobación.
