@@ -103,3 +103,8 @@
 - Se creó el rol portal_reader en el proyecto Neon existente y se concedió SELECT sobre cuatro tablas del portal. Se comprobaron permisos efectivos y ausencia de escrituras, creación en public y lectura del checkpoint. El rol leyó 5.000 contratos.
 - Pasaron 22 pruebas Playwright con DATABASE_URL del rol de solo lectura como única variable de servicio. La credencial se conserva en el perfil local de Windows fuera del repositorio y OneDrive. No se modificó el .env del proyecto. El inventario de Vercel Production queda en una sola variable: DATABASE_URL.
 - No se modificaron los registros del piloto ni se desplegó a Vercel. Pendientes la sincronización remota y la aprobación y verificación de la cuenta Hobby antes de desplegar.
+
+### Comprobación de acceso al despliegue
+
+- Antes de este registro, main y la referencia local origin/main coincidían en 4739b10. La API de GitHub sin autenticación devolvió 404 y no permitió verificar el estado de Actions.
+- La credencial local de solo lectura sigue disponible. La sesión no tiene CLI autenticado, proyecto Vercel vinculado ni VERCEL_TOKEN. La consulta de sesiones del navegador caducó. Falta acceso autenticado para comprobar el plan de la cuenta, configurar DATABASE_URL y verificar un despliegue. No se publicó el portal.
