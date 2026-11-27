@@ -14,12 +14,12 @@ export default function HomePage() {
             <label htmlFor="home-search">Buscar por número, entidad u objeto</label>
             <div>
               <input id="home-search" name="q" maxLength={120} placeholder="Ej. mantenimiento vial" />
-              <button type="submit">Buscar <span aria-hidden="true">↗</span></button>
+              <button type="submit">Buscar <span aria-hidden="true">→</span></button>
             </div>
           </form>
           <div className="front-actions">
             <Link href="/contratos">Consultar contratos</Link>
-            <Link href="/riesgos">Explorar señales de riesgo <span aria-hidden="true">↗</span></Link>
+            <Link href="/riesgos">Explorar señales de riesgo <span aria-hidden="true">→</span></Link>
           </div>
         </div>
         <figure className="front-photo">
@@ -34,7 +34,7 @@ export default function HomePage() {
       <section aria-labelledby="pilot-coverage" className="pilot-strip">
         <h2 id="pilot-coverage">El alcance del piloto</h2>
         <p>Entidades con sede en <strong>Antioquia</strong>. Cobertura parcial de contratos firmados en enero de 2026.</p>
-        <Link href="/fuentes">Ver fuentes y cobertura <span aria-hidden="true">↗</span></Link>
+        <Link href="/fuentes">Ver fuentes y cobertura <span aria-hidden="true">→</span></Link>
       </section>
 
       <section aria-labelledby="explore-title" className="front-index">
@@ -50,7 +50,7 @@ export default function HomePage() {
               <Link href={path}>
                 <span className="front-index-title">{title}</span>
                 <span>{description}</span>
-                <span className="front-index-arrow" aria-hidden="true">↗</span>
+                <span className="front-index-arrow" aria-hidden="true">→</span>
               </Link>
             </li>
           ))}
