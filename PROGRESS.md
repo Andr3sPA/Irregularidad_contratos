@@ -72,3 +72,10 @@
 - La ruta /estadisticas consulta Neon y muestra cobertura real, 5.000 contratos con firmas del 1 al 9 de enero, valores reportados y desgloses por departamento, modalidad, entidad y fecha. Presenta aparte los eventos y las señales de la muestra.
 - SQL independiente confirmó el conteo total, la suma decimal publicada, los 104 eventos y la conciliación de todos los desgloses completos. Pasaron 10 pruebas unitarias, ESLint, TypeScript, build y las dos pruebas de Playwright del tablero en escritorio y móvil.
 - Siguiente tarea 5.2: relaciones entidad-proveedor y comparaciones. La implementación no agrega variables. El primer despliegue requiere verificar y presentar al usuario el inventario final y recibir su aprobación.
+
+### Tarea 5.2 · Relaciones del piloto
+
+- El tablero agrupa códigos de entidad y proveedor, presenta recuentos y participación dentro de la entidad, muestra la modalidad más frecuente del vínculo y enlaza ambos perfiles. Un segundo listado cuenta la presencia de cada proveedor en entidades distintas.
+- Consultas SQL independientes confirmaron el primer vínculo, 4 de 41 contratos, y el alcance del primer proveedor, 4 entidades. Los resultados se limitan al piloto SECOP II.
+- Para el piloto se eligieron listas navegables y legibles sin depender de un grafo visual. Un grafo interactivo queda sujeto a una pregunta de análisis y a acceso equivalente por teclado y texto. DIVIPOLA se reserva para homologar ubicaciones con claves territoriales verificadas antes de ampliar la cobertura. [DANE](https://www.dane.gov.co/index.php/sistema-estadistico-nacional-sen/normas-y-estandares/nomenclaturas-y-clasificaciones/nomenclaturas/codificacion-de-la-division-politica-administrativa-de-colombia-divipola).
+- Pasaron 10 pruebas unitarias, ESLint, TypeScript, build y las 20 pruebas Playwright. Para la suite completa se usaron copias locales de los archivos de OneDrive en una carpeta ignorada, porque el descubrimiento predeterminado omitía los archivos con atributo ReparsePoint. Sin nuevas variables ni despliegue. Sigue la sincronización del piloto.

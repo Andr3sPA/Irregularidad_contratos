@@ -13,5 +13,8 @@ test("muestra cobertura, distribuciones y vínculos de las estadísticas del pil
   await expect(page.getByRole("region", { name: "Contratos por día de firma" }).getByRole("listitem")).toHaveCount(9);
   await expect(page.getByRole("region", { name: "Entidades con más contratos en el piloto" }).getByRole("link").first())
     .toHaveAttribute("href", /^\/entidades\//);
+  const relationships = page.getByRole("region", { name: "Contrataciones recurrentes" });
+  await expect(relationships.getByRole("listitem").first()).toContainText("contratos de la entidad");
+  await expect(relationships.getByRole("link", { name: /^Proveedor / }).first()).toHaveAttribute("href", /^\/proveedores\//);
   await expect(page.getByRole("region", { name: "Señales del piloto" })).toContainText("2 por modificaciones generales repetidas");
 });

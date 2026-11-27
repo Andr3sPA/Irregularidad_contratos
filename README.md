@@ -64,3 +64,5 @@ Los resultados abren una ficha de contrato. Los directorios de entidades y prove
 ### Estadísticas
 
 `/estadisticas` muestra el corte real de la base, el número de contratos, la suma de valores reportados, barras por fecha y modalidad, el departamento de las entidades, las diez entidades con más contratos y los eventos y señales del piloto. Los totales corresponden a SECOP II. La fuente carece de moneda por fila y la suma conserva los valores de origen sin conversión.
+
+El tablero incluye hasta diez vínculos con dos o más contratos, ordenados por recuento, y hasta diez proveedores presentes en más de una entidad. Cada proporción usa como denominador todos los contratos cargados de esa entidad, incluidos los que no tienen código de proveedor. Consulta los perfiles mediante enlaces por código SECOP.

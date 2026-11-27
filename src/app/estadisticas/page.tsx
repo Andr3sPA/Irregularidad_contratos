@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
 import { amountLabel, dateLabel, isPublicCode } from "@/lib/public-contract";
 import { readRiskExplorer } from "@/repositories/risk";
+import { Relationships } from "@/components/relationships";
+import { readRelationships } from "@/repositories/relationships";
 import { readStatistics } from "@/repositories/statistics";
 
 export const metadata = { title: "Estadísticas" };
@@ -36,7 +38,7 @@ function Distribution({ id, title, rows }: {
 }
 
 export default async function Page() {
-  const [statistics, signals] = await Promise.allSettled([readStatistics(), readRiskExplorer()]);
+  const [statistics, signals, relationships] = await Promise.allSettled([readStatistics(), readRiskExplorer(), readRelationships()]);
   const data = statistics.status === "fulfilled" ? statistics.value : null;
   const risk = signals.status === "fulfilled" ? signals.value : null;
   const summary = data?.summary;
@@ -69,6 +71,7 @@ export default async function Page() {
             <Distribution id="meses" title="Contratos por mes de firma" rows={data.monthly.map((entry) => ({ ...entry, label: entry.label.split("-").reverse().join("/") }))} />
             <Distribution id="cambios" title="Tipos de modificación en la evidencia cargada" rows={data.modifications} />
           </div>
+          <Relationships data={relationships.status === "fulfilled" ? relationships.value : null} />
           <section aria-labelledby="senales" className="mt-6 rounded border border-slate-300 bg-white p-5">
             <h2 id="senales" className="text-xl font-semibold">Señales del piloto</h2>
             <p className="mt-2">{risk ? `${risk.incompleteTotal} coincidencias de completitud y ${risk.repeatedTotal} por modificaciones generales repetidas.` : "El recuento de señales no está disponible."}</p>

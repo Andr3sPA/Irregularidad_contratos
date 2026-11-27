@@ -42,7 +42,7 @@ Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de inst
 | 4.1 | 3.2, 2.4 | COMPLETADO | Calibrar reglas, versionar umbrales y ejecutar casos positivos, negativos, límite y faltantes. |
 | 4.2 | 4.1 | COMPLETADO | Explorador y metodología pública. Cada hallazgo reproduce su cálculo y enlaza evidencia autorizada. |
 | 5.1 | 4.2 | COMPLETADO | Dashboard con agregados, periodos, cobertura y agrupaciones. Conciliar frente a SQL del universo cargado. |
-| 5.2 | 5.1 | PENDIENTE | Relaciones entidad-proveedor y comparaciones por cohorte. Evaluar grafo accesible y fuentes territoriales. |
+| 5.2 | 5.1 | COMPLETADO | Relaciones entidad-proveedor y comparaciones por cohorte. Evaluar grafo accesible y fuentes territoriales. |
 | 5.3 | 5.1 | PENDIENTE | Evaluar noticias por separado: licencia, precisión en muestra revisada y carga. Sin dependencia para lanzamiento. |
 | 6.1 | 3.2, 0.3 | PENDIENTE | Fase opcional. Si se aprueban cuentas, evaluar autenticación gratuita con Google como opción diferida. Probar inicio, cierre y rechazo de acceso por rol. |
 | 6.2 | 6.1 | PENDIENTE | Perfil, favoritos, búsquedas, listas, preferencias y panel operativo. Probar propiedad y rechazo de mutaciones de datos oficiales. |
