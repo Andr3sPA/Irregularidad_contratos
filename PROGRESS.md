@@ -129,3 +129,4 @@
 - Los perfiles muestran recuentos por modalidad y las cinco contrapartes más frecuentes con denominador. El CSV descarga una página de hasta 20 contratos con los filtros y el cursor vigentes. Los campos textuales que una hoja de cálculo podría interpretar como fórmulas se exportan como texto.
 - Se retiró la imagen generada del sitio y la portada muestra buscador, alcance y rutas según lo que el usuario quiere comprobar. Se concilió un perfil de 13 contratos con la búsqueda y la suma por modalidad directamente en Neon.
 - Se reutiliza SECOP II. La documentación de Colombia Compra Eficiente contempla análisis académico y control ciudadano. Una futura homologación territorial puede evaluarse con DIVIPOLA del DANE antes de agregar mapas o comparaciones municipales. Ningún cambio requiere credenciales nuevas ni editar .env.
+- Validación: 17 pruebas unitarias, ESLint, TypeScript, build de producción y 28 pruebas Playwright en escritorio y móvil.
