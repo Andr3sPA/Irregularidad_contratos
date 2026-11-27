@@ -130,3 +130,9 @@
 - Se retiró la imagen generada del sitio y la portada muestra buscador, alcance y rutas según lo que el usuario quiere comprobar. Se concilió un perfil de 13 contratos con la búsqueda y la suma por modalidad directamente en Neon.
 - Se reutiliza SECOP II. La documentación de Colombia Compra Eficiente contempla análisis académico y control ciudadano. Una futura homologación territorial puede evaluarse con DIVIPOLA del DANE antes de agregar mapas o comparaciones municipales. Ningún cambio requiere credenciales nuevas ni editar .env.
 - Validación: 17 pruebas unitarias, ESLint, TypeScript, build de producción y 28 pruebas Playwright en escritorio y móvil.
+
+### Preparación de la ampliación territorial
+
+- Se verificaron 34 etiquetas de origen para enero de 2026 mediante una consulta agrupada de SECOP II. La consulta pública independiente, sin credenciales, devolvió 1.545 filas de Caldas y 3.062 de Quindío para el 12–18 de enero.
+- Se agregó una herramienta de inspección de solo lectura y el plan 9.1–9.5. El siguiente paso es separar los checkpoints y preparar la presentación de cobertura antes de publicar. Esta entrega no cargó contratos ni modificó Neon, .env o Vercel.
+- Pasaron 17 pruebas unitarias, ESLint, TypeScript y el build de producción. También se comprobó que el script rechaza un mes inválido. Las rutas del portal no cambiaron.

@@ -58,3 +58,20 @@ Estados válidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEADO
 Después de cada tarea relevante ejecutar pruebas correspondientes, lint y typecheck. Al cerrar cada fase de código ejecutar `npm run test`, `npm run lint`, `npm run typecheck`, `npm run build` y Playwright para los flujos afectados. Cubrir precisión decimal, identidad, deduplicación, campos nulos, cursor con empates, concurrencia, autorización, SSRF, XSS, accesibilidad y caída/reanudación. Usar fixtures identificadas exclusivamente en pruebas y comprobar la integración con lecturas reales acotadas. Corregir fallos antes de avanzar; registrar bloqueos externos y continuar tareas independientes autorizadas.
 
 En cada sesión leer PLAN, PROGRESS, DECISIONS y documentación relevante, revisar Git y comprobar criterios. Tras cada entrega actualizar PROGRESS y estados, registrar decisiones y hacer commit y push. La aprobación expresa de 0.3 habilita la fase 1.
+
+## Ampliación territorial de SECOP II
+
+La unidad de expansión será fuente, territorio de registro de la entidad y ventana de firma con inicio incluido y fin excluido. La sede publicada por SECOP II no identifica dónde se ejecutó el contrato. Las comparaciones usarán la misma ventana, modalidades y denominadores explícitos.
+
+| ID | Depende de | Estado | Tarea y criterio de aceptación |
+| --- | --- | --- | --- |
+| 9.1 | 2.2 | COMPLETADO | Dimensionar los territorios mediante una consulta oficial de agregados. Verificar etiquetas y probar lectura sin credenciales. |
+| 9.2 | 9.1, 7.1 | PENDIENTE | Parametrizar territorio y ventana mediante una lista validada. Aislar checkpoints por fuente, territorio y ventana y preservar el de Antioquia. Probar empate de fecha, cursor, reanudación, reejecución y aislamiento. |
+| 9.3 | 9.2, 7.2 | PENDIENTE | Ensayar Caldas y Quindío del 12 al 18 de enero de 2026. Medir tamaño inicial y delta de tablas e índices en ambiente aislado, conciliar registros de origen, claves únicas y descartes, y probar enlaces oficiales de ambos grupos. |
+| 9.4 | 9.3 | PENDIENTE | Exponer cobertura efectiva por fuente, territorio y fechas en portada, buscador, fichas, estadísticas y riesgos antes de cargar los lotes en la base pública. Probar selectores y mensajes de muestras parciales en Playwright. |
+| 9.5 | 9.4 | PENDIENTE | Publicar el lote validado y añadir ventanas por etapas según almacenamiento y cómputo. Comparar la misma semana entre territorios cuando la cobertura sea comparable. Evaluar Bogotá D.C. como distrito y SECOP I como flujo separado. |
+
+- **Primer lote propuesto.** La respuesta de origen del 27 de noviembre de 2026 contabilizó 1.545 registros para Caldas y 3.062 para Quindío del 12 al 18 de enero. Para el enero completo contabilizó 7.512 y 9.572 respectivamente. Son recuentos de filas de Socrata. La cantidad apta para publicación queda sujeta a validación, deduplicación y conciliación.
+- **Límites.** Conservar los lotes de hasta 100 y el límite inicial de 5.000 registros por ejecución. Aplicar el corte operativo existente de 800.000.000 bytes con margen para el siguiente lote y comprobar consumo real en Neon, incluyendo índices, almacenamiento y cómputo. Si no cabe una ventana, acortarla y publicar su periodo efectivo. Ante HTTP 429, respetar la espera indicada y reanudar desde el checkpoint confirmado.
+- **Credenciales.** SECOP II usa el mismo dataset nacional y la misma configuración de Datos.gov.co. El token existente puede reutilizarse si está configurado. La lectura pública de prueba también funcionó sin token. No se requieren variables nuevas ni servicios de pago para este plan.
+- **Fuentes.** [SECOP II, Contratos Electrónicos](https://www.datos.gov.co/widgets/jbjy-vk9h), [límites de Socrata](https://dev.socrata.com/docs/app-tokens) y [Neon Free, 1 GB y 100 CU-horas mensuales por proyecto](https://neon.com/blog/neon-free-plan-1-gb-per-project).

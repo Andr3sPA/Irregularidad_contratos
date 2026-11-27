@@ -48,3 +48,15 @@ Validación del 26 de noviembre de 2026 sobre los primeros 100 contratos del pil
 | Archivos históricos 2026, dmgg-8hin | 4.934 filas y 4.934 IDs de documento distintos. Coincidieron los 100 IDs de contrato de la muestra con `n_mero_de_contrato`. El cruce por la referencia visible del contrato devolvió cero filas. | Referenciar el catálogo oficial por ID de contrato. Se verificó el índice de documentos, sin abrir ni descargar los archivos. |
 
 CCE enlaza dmgg-8hin desde su página «Archivos Descarga Desde 2025». Datos Abiertos devuelve el título «SECOP II - Archivos Descarga Histórico 2026». Los metadatos y el endpoint JSON de la ficha contestaron HTTP 200. El esquema incluye `n_mero_de_contrato`, `id_documento`, `proceso`, `nombre_archivo`, `fecha_carga` y `url_descarga_documento`. La ficha de CCE declara actualización diaria y los metadatos Socrata reportan CC BY-SA 4.0. El periodo de publicación observado y la disponibilidad real de cada descarga quedan por verificar. [CCE](https://www.colombiacompra.gov.co/archivos/conjunto-datos-abier/secop-ii-archivos-descarga-desde-2025) · [Metadatos](https://www.datos.gov.co/api/views/dmgg-8hin) · [Endpoint JSON probado](https://www.datos.gov.co/resource/dmgg-8hin.json?%24limit=1).
+
+### Inspección territorial de SECOP II
+
+El campo departamento identifica la sede registrada de la entidad que publica. La consulta agrupada por departamento de enero de 2026 devolvió 34 etiquetas, incluida No Definido. Distrito Capital de Bogotá aparece separado de Cundinamarca. Se conserva la etiqueta de origen para trazabilidad y se homologarán casos territoriales antes de publicar comparaciones.
+
+Desde la raíz y con Node.js 22, ejecutar:
+
+```sh
+node --env-file-if-exists=.env --experimental-strip-types scripts/inspect-secop-departments.ts --month=2026-01
+```
+
+El script devuelve recuentos de filas desde el endpoint público sin descargar contratos ni conectarse a Neon. Una consulta independiente sin credenciales confirmó los volúmenes semanales de Caldas y Quindío. Consultar el plan para los valores de referencia y su fecha.
