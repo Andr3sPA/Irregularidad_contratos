@@ -54,3 +54,9 @@
 - La consulta directa a Neon confirmó dos páginas de 20 sin IDs compartidos y cero resultados para un filtro inexistente. Pasaron 8 pruebas unitarias, TypeScript, build de producción y 8 pruebas Playwright.
 - El primer despliegue sigue pendiente de revisión. La ruta usa DATABASE_URL y no requiere variables adicionales.
 - ESLint pasó. Tarea 3.1 completada; sigue la tarea 3.2 de fichas y directorios.
+
+### Tarea 3.2 · Fichas y directorios
+
+- Desde el buscador se puede abrir la ficha oficial del registro del piloto, navegar a entidad o proveedor por código SECOP y consultar el proceso y el índice documental. La ficha muestra la evidencia de modificaciones y ejecución cuando existe en la muestra. Los perfiles ofrecen conteos y hasta 20 contratos recientes; los directorios, filtro y páginas de 30.
+- Los nombres de proveedores se mantienen pendientes de validación de publicabilidad. Se presentan códigos de plataforma. Campos ausentes se muestran como no disponibles; las cifras corresponden al piloto.
+- Verificados Neon, 8 pruebas unitarias, 14 pruebas Playwright, ESLint, TypeScript y build. Fase 3 completada para el piloto. Siguiente bloque: calibrar señales y publicar metodología. Las cuentas siguen opcionales. Sin variables nuevas ni despliegue.

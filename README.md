@@ -52,3 +52,7 @@ El piloto equivalente de SECOP I conserva las filas de origen para conciliación
 ## Buscador de contratos
 
 La ruta `/contratos` consulta la muestra de SECOP II en Neon. Usa `DATABASE_URL`, filtros GET compartibles y páginas de 20 resultados. El filtro de proveedor usa su código SECOP. El nombre del proveedor y el detalle de contrato corresponden a la implementación de perfiles. La cobertura que se muestra corresponde al conjunto cargado, con fechas extremas verificadas en la base.
+
+### Fichas y directorios
+
+Los resultados abren una ficha de contrato. Los directorios de entidades y proveedores consultan el mismo piloto; sus perfiles muestran conteos del piloto y hasta 20 contratos por código SECOP. Las fichas incluyen el enlace al proceso oficial, una consulta al índice de documentos y hasta diez registros de cada tipo de evidencia disponible. La evidencia se cargó para una muestra de 100 contratos y cada avance se presenta según su fila de origen. Los perfiles de proveedores usan códigos SECOP y se omiten nombres y campos de identificación personal.

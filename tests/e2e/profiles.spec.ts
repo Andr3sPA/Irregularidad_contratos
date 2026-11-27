@@ -1,0 +1,36 @@
+import { existsSync } from "node:fs";
+import { loadEnvFile } from "node:process";
+import { expect, test } from "@playwright/test";
+
+if (existsSync(".env")) loadEnvFile(".env");
+
+test("conecta un resultado de contratos con su entidad y sus fuentes", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
+  await page.goto("/contratos");
+  const results = page.getByRole("region", { name: "Resultados" });
+  await results.getByRole("heading", { level: 3 }).first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/contratos\/CO1\./);
+  await expect(page.getByRole("link", { name: "Ver proceso oficial" })).toHaveAttribute("href", /^https:\/\/community\.secop\.gov\.co\//);
+  await expect(page.getByRole("link", { name: /índice oficial de documentos/ })).toHaveAttribute("href", /datos\.gov\.co\/resource\/dmgg-8hin/);
+  await expect(page.getByRole("heading", { name: "Ejecución en la muestra" })).toBeVisible();
+  await expect(page.getByText(/documento del proveedor|datos bancarios/i)).toHaveCount(0);
+  await page.locator("main a[href^='/entidades/']").click();
+  await expect(page).toHaveURL(/\/entidades\//);
+  await expect(page.getByRole("heading", { name: "Contratos recientes" })).toBeVisible();
+});
+
+test("permite abrir un proveedor del directorio por código SECOP", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
+  await page.goto("/proveedores");
+  const directory = page.getByRole("list", { name: "Proveedores del piloto" });
+  await expect(directory.getByRole("listitem")).toHaveCount(30);
+  await directory.getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/proveedores\//);
+  await expect(page.getByRole("heading", { name: /^Proveedor / })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Contratos recientes" })).toBeVisible();
+});
+
+test("responde 404 para una clave de contrato inválida", async ({ request }) => {
+  const response = await request.get("/contratos/%24");
+  expect(response.status()).toBe(404);
+});

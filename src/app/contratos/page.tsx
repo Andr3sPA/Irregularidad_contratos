@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
 import { contractPageLink, parseContractSearch, type ContractSearch } from "@/lib/contract-search";
+import { amountLabel, dateLabel, safeSource } from "@/lib/public-contract";
 import { searchContracts } from "@/repositories/contracts";
 
 export const metadata = { title: "Contratos" };
@@ -12,26 +13,6 @@ const fields = [
   ["desde", "Firma desde", "date"], ["hasta", "Firma hasta", "date"],
   ["minimo", "Valor mínimo", "text"], ["maximo", "Valor máximo", "text"],
 ] as const;
-
-function dateLabel(value: string) {
-  return value.slice(0, 10).split("-").reverse().join("/");
-}
-
-function amountLabel(value: string) {
-  const [integer, decimals] = value.split(".");
-  const label = new Intl.NumberFormat("es-CO").format(BigInt(integer));
-  return decimals ? label + "," + decimals : label;
-}
-
-function safeSource(value: string) {
-  try {
-    const url = new URL(value);
-    return url.origin === "https://community.secop.gov.co" && !url.username && !url.password
-      && url.pathname === "/Public/Tendering/OpportunityDetail/Index" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 function Filters({ values }: { values?: ContractSearch }) {
   const inputStyle = "mt-1 w-full rounded border border-slate-400 bg-white p-2";
@@ -100,7 +81,7 @@ export default async function Page({ searchParams }: {
               const source = safeSource(record.sourceUrl);
               return (
                 <li key={record.id} className="break-words p-5">
-                  <h3 className="font-semibold">{record.reference || record.id}</h3>
+                  <h3 className="font-semibold"><Link className="underline" href={"/contratos/" + encodeURIComponent(record.id)}>{record.reference || record.id}</Link></h3>
                   <p className="mt-1 text-sm text-slate-700">{record.entity ?? "Entidad no disponible"} · {record.municipality ?? record.department} · {dateLabel(record.signedAt)}</p>
                   {record.subject && <p className="mt-2 line-clamp-3">{record.subject}</p>}
                   <p className="mt-2 text-sm">{[record.modality, record.status].filter(Boolean).join(" · ")}</p>

@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PageHeading } from "@/components/ui/page-heading";
+import { amountLabel, dateLabel, isPublicCode, safeSource } from "@/lib/public-contract";
+import { readContract } from "@/repositories/profiles";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  return { title: isPublicCode(id) ? "Contrato " + id : "Contrato" };
+}
+
+export default async function ContractDetail({ params }: Props) {
+  const { id } = await params;
+  if (!isPublicCode(id)) notFound();
+  let detail: Awaited<ReturnType<typeof readContract>> | undefined;
+  try { detail = await readContract(id); } catch { /* Mantiene disponible el retorno al buscador. */ }
+  if (detail && !detail.contract) notFound();
+  const record = detail?.contract;
+  const source = record && safeSource(record.sourceUrl);
+  const documents = new URL("https://www.datos.gov.co/resource/dmgg-8hin.json");
+  documents.search = new URLSearchParams({
+    $where: "n_mero_de_contrato = '" + id + "'",
+    $select: "id_documento,nombre_archivo,fecha_carga,url_descarga_documento",
+    $limit: "100",
+  }).toString();
+
+  return (
+    <>
+      <Link href="/contratos" className="mb-5 inline-block underline">Volver al buscador</Link>
+      <PageHeading title={record?.reference || id}>Contrato {id} · SECOP II · Piloto de Antioquia.</PageHeading>
+      {!record || !detail ? <p role="status">El contrato no está disponible en este momento.</p> : (
+        <>
+          <dl className="mb-8 grid gap-4 rounded border border-slate-300 bg-white p-5 sm:grid-cols-2">
+            <div><dt className="font-semibold">Entidad</dt><dd>{isPublicCode(record.entityCode) ? (
+              <Link href={"/entidades/" + encodeURIComponent(record.entityCode)} className="underline">{record.entity || record.entityCode}</Link>
+            ) : record.entity || "No disponible"}</dd></div>
+            <div><dt className="font-semibold">Proveedor</dt><dd>{record.supplierCode && isPublicCode(record.supplierCode) ? (
+              <Link href={"/proveedores/" + encodeURIComponent(record.supplierCode)} className="underline">{record.supplierCode}</Link>
+            ) : "No disponible"}</dd></div>
+            <div><dt className="font-semibold">Sede de la entidad</dt><dd>{[record.municipality, record.department].filter(Boolean).join(", ")}</dd></div>
+            <div><dt className="font-semibold">Valor reportado</dt><dd>{record.publishedValue === null ? "No disponible" : amountLabel(record.publishedValue)}</dd></div>
+            <div><dt className="font-semibold">Firma</dt><dd>{dateLabel(record.signedAt)}</dd></div>
+            <div><dt className="font-semibold">Actualización reportada</dt><dd>{record.updatedAt ? dateLabel(record.updatedAt) : "No disponible"}</dd></div>
+            <div><dt className="font-semibold">Estado</dt><dd>{record.status || "No disponible"}</dd></div>
+            <div><dt className="font-semibold">Modalidad</dt><dd>{record.modality || "No disponible"}</dd></div>
+            <div><dt className="font-semibold">Categoría UNSPSC</dt><dd>{record.category || "No disponible"}</dd></div>
+            <div className="sm:col-span-2"><dt className="font-semibold">Objeto contractual</dt><dd className="break-words">{record.subject || "No disponible"}</dd></div>
+          </dl>
+          <section className="mb-8" aria-labelledby="fuentes-contrato">
+            <h2 id="fuentes-contrato" className="mb-2 text-xl font-semibold">Fuentes oficiales</h2>
+            <ul className="space-y-2">
+              {source && <li><a href={source} className="underline">Ver proceso oficial</a></li>}
+              <li><a href={documents.href} className="underline">Consultar índice oficial de documentos (JSON)</a></li>
+            </ul>
+          </section>
+          <section className="mb-8" aria-labelledby="modificaciones">
+            <h2 id="modificaciones" className="mb-2 text-xl font-semibold">Modificaciones en la muestra</h2>
+            {detail.modifications.length ? (
+              <ul className="list-disc pl-5">
+                {detail.modifications.map((item) => <li key={item.id}>{item.kind || "Tipo no disponible"} · {item.date ? dateLabel(item.date) : "Fecha no disponible"}</li>)}
+              </ul>
+            ) : <p>Sin registros de modificación en la evidencia cargada.</p>}
+          </section>
+          <section aria-labelledby="ejecucion">
+            <h2 id="ejecucion" className="mb-2 text-xl font-semibold">Ejecución en la muestra</h2>
+            {detail.execution.length ? (
+              <>
+                <p className="mb-2">Hasta diez filas de origen. Cada fila representa un registro del dataset de ejecución.</p>
+                <ul className="list-disc space-y-2 pl-5">
+                  {detail.execution.map((item) => (
+                    <li key={item.id}>{item.kind || "Tipo no disponible"} · {item.date ? dateLabel(item.date) : "Fecha no disponible"} · Avance reportado {item.reported ?? "no disponible"} · Esperado {item.expected ?? "no disponible"}</li>
+                  ))}
+                </ul>
+              </>
+            ) : <p>Sin registros de ejecución en la evidencia cargada.</p>}
+          </section>
+        </>
+      )}
+    </>
+  );
+}

@@ -1,9 +1,7 @@
-import { PublicSection } from "@/components/public-section";
-import { publicSections } from "@/lib/public-sections";
+import { ProcurementDirectory, type RouteQuery } from "@/components/procurement-directory";
 
-const section = publicSections[1];
-export const metadata = { title: section.title };
+export const metadata = { title: "Entidades" };
 
-export default function Page() {
-  return <PublicSection section={section} />;
+export default function Page({ searchParams }: { searchParams: RouteQuery }) {
+  return <ProcurementDirectory kind="entidades" searchParams={searchParams} />;
 }
