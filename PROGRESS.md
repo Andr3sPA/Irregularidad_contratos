@@ -91,3 +91,9 @@
 - Workflow diario y manual preparado para la rama predeterminada, con máximo de cinco lotes, 12 minutos por corrida y salida resumida. Las escrituras requieren configurar DATABASE_URL como secreto de Actions. No se modificó .env.
 - El corte preventivo de PostgreSQL está en 800.000.000 bytes. La corrida local reprodujo el comando del workflow sin claves Socrata, avanzó de 200 a 700 filas del ciclo y mantuvo los 5.000 contratos únicos. El tamaño medido antes de esa corrida fue 14.352.384 bytes. El uso facturado de Neon y los minutos disponibles en GitHub requieren revisión de las consolas.
 - Pasaron la validación YAML, 15 pruebas unitarias, ESLint, TypeScript, build y 20 Playwright. Tarea EN VALIDACIÓN hasta verificar ejecución manual y programada en GitHub. El primer despliegue sigue sujeto a la revisión final de variables y a la autorización del usuario.
+
+## 27 de noviembre de 2026 · Preparación para Vercel
+
+- El build pasó con las variables de servicio vacías. Las rutas públicas se probaron con DATABASE_URL como única variable de servicio efectiva. Las variables de ingesta, migraciones y autenticación quedaron vacías durante esa prueba.
+- La credencial local tiene permisos SELECT, INSERT, UPDATE y DELETE. Para Vercel Production se requiere una conexión de solo lectura bajo el mismo nombre DATABASE_URL. No se alteraron .env, roles ni datos. Se documentó el inventario y el procedimiento en docs/DEPLOYMENT.md.
+- Se añadieron cabeceras defensivas y se verificaron en el servidor de producción local. Pasaron 16 pruebas unitarias, ESLint, TypeScript, build y 22 casos Playwright. Quedan pendientes la validación del rol de producción, el control HTTP distribuido en Hobby, la ejecución remota de Actions y la aprobación del despliegue.

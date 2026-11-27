@@ -31,8 +31,8 @@ export function readDatabaseEnvironment(values: Record<string, string | undefine
   return parsed.data;
 }
 
-export function requireDatabaseUrl() {
-  const { DATABASE_URL: url } = readDatabaseEnvironment();
+export function requireDatabaseUrl(values: Record<string, string | undefined> = process.env) {
+  const { DATABASE_URL: url } = readDatabaseEnvironment({ DATABASE_URL: values.DATABASE_URL });
   if (!url) throw new Error("Configura DATABASE_URL para conectar PostgreSQL.");
   return url;
 }

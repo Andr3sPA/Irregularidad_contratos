@@ -27,3 +27,25 @@ Antes de configurar el secreto, publicar la rama, validar el presupuesto de la c
 El CLI pausa la escritura cuando `pg_database_size` alcanza 800.000.000 bytes. Este valor mide la base PostgreSQL y sirve como corte preventivo. Las métricas de facturación de almacenamiento, transferencia y cómputo del proyecto se revisan por separado en la consola Neon. La prueba local confirmó un tamaño PostgreSQL cercano a 14 MB. [Plan Neon](https://neon.com/pricing).
 
 Esta configuración pertenece al ejecutor de ingesta. El primer despliegue en Vercel conserva la aprobación independiente y la revisión final de variables.
+
+## Inventario de variables del portal y revisión previa
+
+Validación local del 27 de noviembre de 2026. El build se genera con credenciales de servicio vacías. El portal público consume una sola variable de servicio, `DATABASE_URL`, en el servidor. Las credenciales Socrata corresponden exclusivamente al CLI y quedan opcionales para consultas públicas. `DATABASE_URL_UNPOOLED` queda reservada para migraciones cuando haga falta una conexión directa. OAuth y cron de Vercel permanecen diferidos.
+
+| Entorno | Variable | Valor y criterio |
+|---|---|---|
+| Desarrollo e ingesta local | DATABASE_URL | Conexión local existente con permisos de escritura para el CLI. |
+| Vercel Production | DATABASE_URL | Conexión Neon de solo lectura para las tablas públicas del piloto. |
+| Vercel Preview | DATABASE_URL | Opcional. Si se habilita para probar páginas dinámicas, usar conexión de solo lectura al entorno de pruebas. |
+| GitHub Actions | DATABASE_URL | Secreto atribuido a un rol de ingesta con permisos acotados. Validación remota pendiente. |
+
+La comprobación de permisos de la conexión local confirmó SELECT, INSERT, UPDATE y DELETE sobre contratos. Antes de desplegar, preparar una conexión distinta de solo lectura bajo el **mismo nombre** de variable en Vercel. Se puede usar el mismo proyecto Neon Free, sin contratar otro servicio. Alternativa gratuita mientras se habilita el rol: continuar con la prueba local sin exponer un entorno público.
+
+1. En la consola Neon, abrir el proyecto y la base que contienen el piloto. Desde una sesión administrativa, crear un rol SQL dedicado, por ejemplo `portal_reader`, sin membresía administrativa y con contraseña fuerte generada localmente. Guardar la contraseña de forma privada. Usar el proceso de gestión de roles SQL de Neon. Los roles creados desde la consola o API de administración pueden heredar `neon_superuser`.
+2. Conceder `CONNECT` a la base si procede, `USAGE` en `public` y `SELECT` sobre `secop_ii_contracts`, `secop_ii_processes`, `secop_ii_modifications` y `secop_ii_execution_rows`. Conservar sin permisos de escritura ni de acceso al checkpoint. Las rutas actuales consultan contratos, modificaciones y ejecución; la tabla de procesos se incluye para la relación contractual. Confirmar la conexión agrupada con SSL.
+3. Desde una sesión del rol, comprobar lectura de contratos y verificar con `has_table_privilege` la ausencia de INSERT, UPDATE y DELETE. Probar las rutas dinámicas con esa conexión antes del despliegue.
+4. Tras la aprobación, en Vercel registrar esa cadena como `DATABASE_URL` en **Settings → Environment Variables → Production**. Mantenerla del lado servidor y fuera del chat, los logs y Git. Alinear Node con `.nvmrc` y activar únicamente el plan Hobby si el uso es personal y no comercial. [Roles de Neon](https://neon.com/docs/manage/roles) · [Variables de Vercel](https://vercel.com/docs/environment-variables) · [Node en Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) · [Hobby](https://vercel.com/docs/plans/hobby).
+
+La aplicación valida filtros, parametriza SQL, proyecta campos de salida y restringe destinos de enlaces. Se añadieron cabeceras de navegación para marcos, tipos de contenido, referentes y permisos del navegador. El límite HTTP distribuido aún requiere configuración y verificación. Vercel documenta una regla WAF incluida para Hobby. Configurar y probar esa regla al habilitar el proyecto, manteniéndose dentro de los recursos incluidos. [WAF en Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
+
+Quedan pendientes la prueba con el rol de producción, verificación de presupuestos y elegibilidad de la cuenta, push, ejecución remota de Actions en la rama predeterminada y aprobación explícita del primer despliegue.
