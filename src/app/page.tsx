@@ -14,7 +14,7 @@ export default function HomePage() {
       </div>
       <section aria-labelledby="estado" className="mb-12 border-l-4 border-teal-700 bg-white px-5 py-4">
         <h2 id="estado" className="font-semibold">Estado de los datos</h2>
-        <p className="mt-1 text-slate-700">La publicación de los datos del piloto está pendiente. Las secciones del portal indicarán el periodo y el territorio cubiertos cuando haya datos.</p>
+        <p className="mt-1 text-slate-700">El buscador ofrece una cobertura parcial de SECOP II para entidades de Antioquia. Consulta allí las fechas de los contratos disponibles.</p>
       </section>
       <section aria-labelledby="explorar">
         <h2 id="explorar" className="mb-4 font-serif text-2xl font-semibold">Explorar el portal</h2>

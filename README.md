@@ -48,3 +48,7 @@ El piloto equivalente de SECOP I conserva las filas de origen para conciliación
 ### Evidencia complementaria
 
 `npm run secop:evidence -- --limit 100` consulta modificaciones y ejecución de hasta 100 contratos de SECOP II ya cargados en Neon. Con la migración aplicada, agrega `--apply` para guardarlas. La consulta solo lee las claves del piloto y omite texto libre, contactos y archivos. Los PAA y el índice de documentos se consultan como fuentes aparte.
+
+## Buscador de contratos
+
+La ruta `/contratos` consulta la muestra de SECOP II en Neon. Usa `DATABASE_URL`, filtros GET compartibles y páginas de 20 resultados. El filtro de proveedor usa su código SECOP. El nombre del proveedor y el detalle de contrato corresponden a la implementación de perfiles. La cobertura que se muestra corresponde al conjunto cargado, con fechas extremas verificadas en la base.

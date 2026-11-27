@@ -47,3 +47,10 @@
 - Se documentaron seis PAA y 4.934 referencias a documentos. Los PAA quedan como contexto de entidad y año; los documentos como referencias al catálogo oficial. Los registros de ejecución se conservan por fila y no se agregan a un porcentaje contractual.
 - La fase 2 deja el piloto listo para desarrollar el buscador con datos de Neon. Sin variables adicionales ni despliegue.
 - Pasaron Vitest (6 pruebas), ESLint, TypeScript, el build de producción y Playwright (4 pruebas).
+
+## Fase 3 · Buscador público
+
+- La ruta /contratos consulta Neon y muestra el corte del piloto de 5.000 contratos SECOP II. Ofrece filtros compartibles, orden por firma, navegación por cursor de 20 resultados y enlaces oficiales. El proveedor se filtra por código SECOP; los nombres quedan pendientes de validación al desarrollar perfiles.
+- La consulta directa a Neon confirmó dos páginas de 20 sin IDs compartidos y cero resultados para un filtro inexistente. Pasaron 8 pruebas unitarias, TypeScript, build de producción y 8 pruebas Playwright.
+- El primer despliegue sigue pendiente de revisión. La ruta usa DATABASE_URL y no requiere variables adicionales.
+- ESLint pasó. Tarea 3.1 completada; sigue la tarea 3.2 de fichas y directorios.
