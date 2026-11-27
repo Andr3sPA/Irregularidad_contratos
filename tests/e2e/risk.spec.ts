@@ -1,0 +1,23 @@
+import { existsSync } from "node:fs";
+import { loadEnvFile } from "node:process";
+import { expect, test } from "@playwright/test";
+
+if (existsSync(".env")) loadEnvFile(".env");
+
+test("publica reglas, umbrales y fuentes de la metodología", async ({ page }) => {
+  await page.goto("/metodologia");
+  await expect(page.getByRole("heading", { name: "Información contractual incompleta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Modificaciones generales repetidas" })).toBeVisible();
+  await expect(page.getByText("Versión 1.0.0", { exact: false })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Ficha del conjunto en Datos Abiertos" })).toHaveCount(2);
+});
+
+test("muestra la evidencia de una coincidencia real del piloto", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
+  await page.goto("/riesgos");
+  await expect(page.getByRole("region", { name: "Cobertura de señales" })).toContainText("104 eventos en 66 contratos");
+  const repeat = page.getByRole("region", { name: "Modificaciones generales repetidas" });
+  const record = repeat.getByRole("listitem").first();
+  await expect(record).toContainText("eventos distintos. Identificadores:");
+  await expect(record.getByRole("link", { name: "Consultar registros oficiales" })).toHaveAttribute("href", /datos\.gov\.co\/resource\/cb9c-h8sn\.json/);
+});

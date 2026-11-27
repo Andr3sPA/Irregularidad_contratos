@@ -1,6 +1,6 @@
 # Plan maestro de contratación pública de Colombia
 
-26 de noviembre de 2026 · Fase 1 completada. Fase 3 completada para el piloto. Sigue la calibración de señales de riesgo.
+26 de noviembre de 2026 · Fase 1 completada. Fase 4 completada para el piloto. Sigue el tablero de estadísticas.
 
 ## Objetivo y alcance
 
@@ -39,8 +39,8 @@ Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de inst
 | 2.4 | 2.3 | COMPLETADO | Evaluar y agregar por disponibilidad adiciones, ejecución, PAA y referencias a documentos. Validar cardinalidad y reportar campos faltantes. |
 | 3.1 | 2.2 | COMPLETADO | Buscador con filtros, orden y cursor. E2E prueba URLs compartibles, filtros combinados, errores y límites de página. |
 | 3.2 | 3.1 | COMPLETADO | Fichas y directorios con procedencia, historial, enlaces e indexación. Publicar códigos SECOP de proveedores y probar la exposición de campos. Mantener la incorporación de nombres sujeta a validación de publicabilidad. |
-| 4.1 | 3.2, 2.4 | PENDIENTE | Calibrar reglas, versionar umbrales y ejecutar casos positivos, negativos, límite y faltantes. |
-| 4.2 | 4.1 | PENDIENTE | Explorador y metodología pública. Cada hallazgo reproduce su cálculo y enlaza evidencia autorizada. |
+| 4.1 | 3.2, 2.4 | COMPLETADO | Calibrar reglas, versionar umbrales y ejecutar casos positivos, negativos, límite y faltantes. |
+| 4.2 | 4.1 | COMPLETADO | Explorador y metodología pública. Cada hallazgo reproduce su cálculo y enlaza evidencia autorizada. |
 | 5.1 | 4.2 | PENDIENTE | Dashboard con agregados, periodos, cobertura y agrupaciones. Conciliar frente a SQL del universo cargado. |
 | 5.2 | 5.1 | PENDIENTE | Relaciones entidad-proveedor y comparaciones por cohorte. Evaluar grafo accesible y fuentes territoriales. |
 | 5.3 | 5.1 | PENDIENTE | Evaluar noticias por separado: licencia, precisión en muestra revisada y carga. Sin dependencia para lanzamiento. |

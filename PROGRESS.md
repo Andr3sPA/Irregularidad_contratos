@@ -60,3 +60,9 @@
 - Desde el buscador se puede abrir la ficha oficial del registro del piloto, navegar a entidad o proveedor por código SECOP y consultar el proceso y el índice documental. La ficha muestra la evidencia de modificaciones y ejecución cuando existe en la muestra. Los perfiles ofrecen conteos y hasta 20 contratos recientes; los directorios, filtro y páginas de 30.
 - Los nombres de proveedores se mantienen pendientes de validación de publicabilidad. Se presentan códigos de plataforma. Campos ausentes se muestran como no disponibles; las cifras corresponden al piloto.
 - Verificados Neon, 8 pruebas unitarias, 14 pruebas Playwright, ESLint, TypeScript y build. Fase 3 completada para el piloto. Siguiente bloque: calibrar señales y publicar metodología. Las cuentas siguen opcionales. Sin variables nuevas ni despliegue.
+
+## Fase 4 · Señales iniciales
+
+- Se publicaron reglas versionadas para completitud de cuatro campos y modificaciones generales repetidas, con fórmula, umbral, evidencia, confianza y limitaciones. El explorador consulta Neon al abrir la página. La metodología se publica como página independiente.
+- Neon confirmó 0 coincidencias de completitud entre 5.000 contratos y 2 coincidencias por modificaciones generales repetidas, de 9 y 6 eventos. La evidencia de modificaciones contiene 104 eventos en 66 contratos de la muestra de 100. Los hallazgos describen el corte local.
+- Pasaron 10 pruebas unitarias, ESLint, TypeScript, build con variables de servicio vacías y 18 pruebas Playwright con datos del piloto. Sin variables nuevas ni despliegue. La tarea siguiente es 5.1, estadísticas verificadas contra PostgreSQL.

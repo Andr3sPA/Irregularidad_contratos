@@ -56,3 +56,7 @@ La ruta `/contratos` consulta la muestra de SECOP II en Neon. Usa `DATABASE_URL`
 ### Fichas y directorios
 
 Los resultados abren una ficha de contrato. Los directorios de entidades y proveedores consultan el mismo piloto; sus perfiles muestran conteos del piloto y hasta 20 contratos por código SECOP. Las fichas incluyen el enlace al proceso oficial, una consulta al índice de documentos y hasta diez registros de cada tipo de evidencia disponible. La evidencia se cargó para una muestra de 100 contratos y cada avance se presenta según su fila de origen. Los perfiles de proveedores usan códigos SECOP y se omiten nombres y campos de identificación personal.
+
+### Señales del piloto
+
+`/riesgos` consulta los datos del piloto para aplicar las reglas iniciales de completitud y modificaciones generales repetidas. `/metodologia` publica sus fórmulas, umbrales, confianza, limitaciones y fuentes. Consulta [la metodología técnica](docs/RISK_METHODOLOGY.md).
