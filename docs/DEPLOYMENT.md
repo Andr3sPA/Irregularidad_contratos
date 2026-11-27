@@ -48,4 +48,10 @@ La comprobación de permisos de la conexión local confirmó SELECT, INSERT, UPD
 
 La aplicación valida filtros, parametriza SQL, proyecta campos de salida y restringe destinos de enlaces. Se añadieron cabeceras de navegación para marcos, tipos de contenido, referentes y permisos del navegador. El límite HTTP distribuido aún requiere configuración y verificación. Vercel documenta una regla WAF incluida para Hobby. Configurar y probar esa regla al habilitar el proyecto, manteniéndose dentro de los recursos incluidos. [WAF en Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
 
-Quedan pendientes la prueba con el rol de producción, verificación de presupuestos y elegibilidad de la cuenta, push, ejecución remota de Actions en la rama predeterminada y aprobación explícita del primer despliegue.
+Quedan pendientes la verificación de presupuestos y elegibilidad de la cuenta, push, ejecución remota de Actions en la rama predeterminada y aprobación explícita del primer despliegue.
+
+### Credencial de producción verificada
+
+El rol SQL `portal_reader` ya existe en Neon. Una conexión real con ese rol leyó las cuatro tablas autorizadas y los 5.000 contratos. Se comprobó la ausencia de INSERT, UPDATE, DELETE, TRUNCATE y CREATE en el esquema público, además de la falta de acceso de lectura al checkpoint. Pasaron 22 casos de Playwright con esa conexión como única variable de servicio.
+
+La cadena se guardó fuera del repositorio y de OneDrive en `%LOCALAPPDATA%\IrregularidadContratos\vercel-production.env`. Al aprobar el despliegue, usar el valor de DATABASE_URL de ese archivo en el entorno Production de Vercel. El .env del proyecto conserva las credenciales de desarrollo e ingesta.

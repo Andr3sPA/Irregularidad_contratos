@@ -97,3 +97,9 @@
 - El build pasó con las variables de servicio vacías. Las rutas públicas se probaron con DATABASE_URL como única variable de servicio efectiva. Las variables de ingesta, migraciones y autenticación quedaron vacías durante esa prueba.
 - La credencial local tiene permisos SELECT, INSERT, UPDATE y DELETE. Para Vercel Production se requiere una conexión de solo lectura bajo el mismo nombre DATABASE_URL. No se alteraron .env, roles ni datos. Se documentó el inventario y el procedimiento en docs/DEPLOYMENT.md.
 - Se añadieron cabeceras defensivas y se verificaron en el servidor de producción local. Pasaron 16 pruebas unitarias, ESLint, TypeScript, build y 22 casos Playwright. Quedan pendientes la validación del rol de producción, el control HTTP distribuido en Hobby, la ejecución remota de Actions y la aprobación del despliegue.
+
+### Prueba del rol de solo lectura
+
+- Se creó el rol portal_reader en el proyecto Neon existente y se concedió SELECT sobre cuatro tablas del portal. Se comprobaron permisos efectivos y ausencia de escrituras, creación en public y lectura del checkpoint. El rol leyó 5.000 contratos.
+- Pasaron 22 pruebas Playwright con DATABASE_URL del rol de solo lectura como única variable de servicio. La credencial se conserva en el perfil local de Windows fuera del repositorio y OneDrive. No se modificó el .env del proyecto. El inventario de Vercel Production queda en una sola variable: DATABASE_URL.
+- No se modificaron los registros del piloto ni se desplegó a Vercel. Pendientes la sincronización remota y la aprobación y verificación de la cuenta Hobby antes de desplegar.
