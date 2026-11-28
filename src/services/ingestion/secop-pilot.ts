@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { connectDatabase } from "../../db/client.ts";
 import { secopContracts, secopProcesses } from "../../db/schema/index.ts";
-import { checkStorageBudget } from "./storage-budget.ts";
+import { checkStorageBudget, secopBatchReserveBytes } from "./storage-budget.ts";
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
 import { resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
@@ -18,7 +18,7 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
     throw new Error("Opciones de sincronización no válidas.");
   }
   const db = apply ? connectDatabase() : undefined;
-  const databaseBytes = db ? await checkStorageBudget(db) : null;
+  const databaseBytes = db ? await checkStorageBudget(db, secopBatchReserveBytes) : null;
   let checkpoint = db ? await getCheckpoint(db, scopeKey, restart, cycle ? limit : undefined) : undefined;
   let read = checkpoint?.rowsRead ?? 0;
   let linked = checkpoint?.rowsLinked ?? 0;
@@ -69,6 +69,7 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
       };
     });
     if (db && checkpoint) {
+      await checkStorageBudget(db, secopBatchReserveBytes);
       const advance = advanceCheckpoint(db, checkpoint, nextCursor, rows.length, matches.length);
       const contractWrite = db.insert(secopContracts).values(contracts).onConflictDoUpdate({
         target: secopContracts.id,

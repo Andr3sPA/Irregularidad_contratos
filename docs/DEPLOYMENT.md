@@ -77,3 +77,16 @@ Next.js reutiliza cuatro resultados públicos de cardinalidad fija: cobertura de
 En cada ampliación, comparar lecturas en frío y en caliente, comprobar el contenido visible y revisar CPU activa, invocaciones y transferencia en el panel de Vercel. Una intervención que retire datos o cambie reglas debe incluir una comprobación de invalidación antes de liberar el cambio. Las versiones de las claves pueden incrementarse al cambiar la forma de los datos o suprimir datos de forma planificada.
 
 El trabajo actual utiliza Vercel Hobby para pruebas. Antes de habilitar monetización con anuncios, confirmar la elegibilidad del uso o elegir un plan o alojamiento que permita el uso comercial. [Cuotas Hobby](https://vercel.com/docs/plans/hobby) · [Términos de Vercel, sección 4](https://vercel.com/legal/terms#4-hobby-plan) · [Caché de Next.js](https://nextjs.org/docs/app/guides/caching-without-cache-components).
+
+## Publicación por etapas de Caldas y Quindío
+
+Primero comprobar en producción que el buscador muestra la cobertura por departamento y fechas (cambio 9.4), e inspeccionar el panel de Neon para verificar el margen disponible. Usar `npm run db:storage` desde la carpeta local antes y después de cada departamento. Comparar la medición lógica con la del panel. Conservar el resultado previo y el recuento de Socrata del mismo día.
+
+Cargar primero Caldas en ejecuciones de hasta cinco lotes de cien filas. Repetir el mismo comando hasta que la salida indique `exhausted: true`. Conciliar la cantidad cargada, abrir el buscador con el filtro territorial y comprobar fechas y fuentes. Solo después, repetir el proceso con Quindío:
+
+```sh
+npm run secop:pilot -- --scope=caldas --limit=5000 --batches=5 --apply
+npm run secop:pilot -- --scope=quindio --limit=5000 --batches=5 --apply
+```
+
+La ingesta consulta el tamaño lógico antes de iniciar y antes de escribir cada lote. Se pausa a partir de 799.000.000 bytes para reservar 1 MB por debajo del corte operativo de 800.000.000 bytes. El margen es conservador frente al ensayo aislado y no representa la cuota del proveedor. Si la carga se pausa, revisar el almacenamiento y conservar el checkpoint para continuar. Los agregados del portal pueden tardar hasta el siguiente ciclo de revalidación en reflejar la carga.
