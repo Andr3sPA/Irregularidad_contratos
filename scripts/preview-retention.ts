@@ -25,16 +25,24 @@ try {
       select e.contract_id, count(*) as events
       from secop_ii_execution_rows e join candidates c on c.id = e.contract_id
       group by e.contract_id
-    ), impact as (
-      select c.department, count(*) as candidatos,
-        coalesce(sum(m.events), 0) as modificaciones,
-        coalesce(sum(e.events), 0) as filas_ejecucion,
-        count(*) filter (where c.incomplete) as senales_completitud,
-        count(*) filter (where m.general_events >= ${riskRules.modifications.threshold}) as senales_modificaciones
+    ), classified as (
+      select c.*, coalesce(m.events, 0) as modifications, coalesce(e.events, 0) as execution,
+        coalesce(m.general_events >= ${riskRules.modifications.threshold}, false) as repeated
       from candidates c
       left join modifications m on m.contract_id = c.id
       left join executions e on e.contract_id = c.id
-      group by c.department
+    ), eligible as (
+      select * from classified where not (incomplete or repeated)
+    ), impact as (
+      select department, count(*) as candidatos,
+        count(*) filter (where incomplete or repeated) as protegidos,
+        count(*) filter (where not (incomplete or repeated)) as elegibles,
+        sum(modifications) filter (where not (incomplete or repeated)) as modificaciones,
+        sum(execution) filter (where not (incomplete or repeated)) as filas_ejecucion,
+        count(*) filter (where incomplete) as senales_completitud,
+        count(*) filter (where repeated) as senales_modificaciones
+      from classified
+      group by department
     ), territory as (
       select department, count(*) as total
       from secop_ii_contracts
@@ -45,7 +53,9 @@ try {
       from (
         select t.department as departamento, t.total::text as total,
           coalesce(i.candidatos, 0)::text as candidatos,
-          (t.total - coalesce(i.candidatos, 0))::text as restantes,
+          coalesce(i.protegidos, 0)::text as protegidos,
+          coalesce(i.elegibles, 0)::text as elegibles,
+          (t.total - coalesce(i.elegibles, 0))::text as restantes,
           coalesce(i.modificaciones, 0)::text as modificaciones,
           coalesce(i.filas_ejecucion, 0)::text as filas_ejecucion,
           coalesce(i.senales_completitud, 0)::text as senales_completitud,
@@ -55,15 +65,17 @@ try {
     ), '[]'::json) as territorios,
     (
       select count(distinct c.process_id)::text
-      from candidates c
+      from eligible c
       where c.process_id is not null and not exists (
         select 1 from secop_ii_contracts kept
-        where kept.process_id = c.process_id and kept.signed_at >= ${cutoff}::date
+        left join eligible removed on removed.id = kept.id
+        where kept.process_id = c.process_id and removed.id is null
       )
     ) as procesos_sin_referencias_restantes
   `);
   const [report] = result.rows;
   console.log(`Simulación SECOP II · firmas anteriores a ${cutoff} · solo lectura`);
+  console.log("Protección simulada: contratos con al menos una señal vigente del portal.");
   console.table(report.territorios);
   console.log(`Procesos que perderían todas sus referencias: ${report.procesos_sin_referencias_restantes}.`);
 } catch (error) {

@@ -41,9 +41,9 @@ El retiro futuro de detalle debe tratar primero las referencias en modificacione
 npm run db:retention:preview -- --before=2026-02-01
 ```
 
-El corte se interpreta como medianoche del día indicado y solo considera firmas estrictamente anteriores. La simulación muestra el universo actual, candidatos y contratos restantes por sede, además de modificaciones, filas de ejecución y señales que dependen del detalle de los candidatos. Las señales por regla pueden coincidir sobre el mismo contrato. El recuento global de procesos incluye solo aquellos que perderían todas las referencias. Se consulta SECOP II con la conexión existente y solo se devuelven agregados.
+El corte se interpreta como medianoche del día indicado y solo considera firmas estrictamente anteriores. La simulación muestra el universo actual, los candidatos por fecha y los contratos restantes por sede si se preservan todas las coincidencias de las reglas actuales. Un contrato con varias señales cuenta una sola vez como protegido. Las modificaciones y filas de ejecución del reporte corresponden a los contratos elegibles. Los procesos compartidos con cualquier contrato que permanezca quedan fuera del recuento de retiro. Se consulta SECOP II con la conexión existente y solo se devuelven agregados.
 
-El corte de ejemplo aplica al piloto de enero completo y sirve para verificar el impacto máximo. El reporte no aplica excepciones de conservación, no decide qué retirar y no estima los bytes que se liberarían. Los lotes departamentales aislados servirán para medir el espacio que añade cada importación. SECOP I, restauración, conservación de evidencia y exclusión de reingestas se validarán antes de habilitar cualquier limpieza.
+El corte de ejemplo abarca el piloto de enero completo. El 28 de noviembre de 2026, de 5.000 candidatos, dos quedaron protegidos por modificaciones generales repetidas y 4.998 resultaron elegibles en la simulación. Para SECOP II, la conservación por señales es una propuesta inicial y requiere revisión junto con la cobertura pública, el respaldo y otras excepciones. El reporte no estima bytes liberados.
 
 ### Ensayo aislado de expansión SECOP II
 

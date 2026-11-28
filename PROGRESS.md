@@ -211,3 +211,10 @@
 - En una base PGlite aislada con datos de prueba, se ensayaron el rechazo por clave foránea, el retiro por lotes, la conservación de evidencia y procesos compartidos, y la reejecución sin nuevas filas retiradas.
 - Dos lotes retiraron dos contratos, una modificación, una fila de ejecución y un proceso sin referencias restantes. El respaldo restauró las seis tablas y coincidió fila por fila con el estado inicial. SECOP I y el checkpoint no se modificaron.
 - La tarea 10.3 quedó EN VALIDACIÓN. Sigue pendiente validar una restauración aislada en Neon y acordar los casos reales protegidos antes de cualquier retiro. No se cambió código, .env o Vercel ni se ejecutó la limpieza en Neon.
+
+### Simulación con protección de evidencia
+
+- La vista previa de SECOP II separa candidatos por fecha, elegibles y protegidos por al menos una señal vigente. Los conteos de dependencias y procesos se limitan al retiro simulado de los elegibles.
+- En Neon, el corte del 1 de febrero dio 5.000 candidatos, dos protegidos y 4.998 elegibles. Los dos protegidos conservan 16 modificaciones. Con corte del 1 de enero hubo cero candidatos. No se activó ningún corte ni se modificaron datos.
+- Las reglas de protección simuladas son un punto de partida. Queda acordar excepciones y validar un respaldo restaurable en Neon antes de aplicar un retiro real.
+- Pasaron 24 pruebas unitarias, TypeScript y ESLint del script modificado.
