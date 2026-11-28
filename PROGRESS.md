@@ -232,3 +232,10 @@
 - El conteo se calcula en el agregado compartido, utiliza la misma revalidación de cinco minutos y no añade una consulta por ruta.
 - No se cargaron datos, se agregaron variables o se desplegó el sitio.
 - Se comprobó el cálculo de días con un hueco, varias firmas el mismo día y un rango de un día. Antioquia mostró 9 de 9 días en el rango del 1 al 9 de enero. Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, el build y 12 pruebas Playwright.
+
+### Desglose semanal de contratación por departamento
+
+- Estadísticas muestra hasta ocho semanas calendario a partir de la última firma cargada. Agrupa por sede de la entidad y señala cuántos de los siete días tienen contratos en la muestra. Las filas enlazan al buscador con sede exacta y fechas de lunes a domingo.
+- Se usa el lote SQL y la caché existentes de Estadísticas. Los enlaces de la tabla no precargan resultados y se comparte el constructor de URLs con la lista de cobertura territorial.
+- El piloto conserva únicamente datos de Antioquia en Neon. El desglose no incorpora nuevas credenciales ni servicios.
+- La consulta de solo lectura concilió 1.199 contratos y cuatro días observados del 29 de diciembre al 4 de enero, y 3.801 contratos y cinco días observados del 5 al 11 de enero. Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, el build y ocho pruebas Playwright de Estadísticas y Contratos.

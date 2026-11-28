@@ -1,3 +1,4 @@
+import { territorialContractsLink } from "@/lib/contract-search";
 import Link from "next/link";
 import { dateLabel } from "@/lib/public-contract";
 import type { TerritorialCoverage } from "@/repositories/coverage";
@@ -19,9 +20,7 @@ export function TerritorialCoverageList({ rows }: { rows?: TerritorialCoverage }
                 <Link
                   prefetch={false}
                   className="underline underline-offset-2"
-                  href={"/contratos?" + new URLSearchParams({
-                    departamentoExacto: department, desde: first.slice(0, 10), hasta: last.slice(0, 10),
-                  })}
+                  href={territorialContractsLink(department, first, last)}
                 >
                   {department}
                 </Link>

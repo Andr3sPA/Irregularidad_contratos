@@ -15,6 +15,11 @@ test("muestra cobertura, distribuciones y vínculos de las estadísticas del pil
   await expect(page.getByRole("region", { name: "Contratos por día de firma" }).getByRole("listitem")).toHaveCount(9);
   await expect(page.getByRole("region", { name: "Entidades con más contratos en el piloto" }).getByRole("link").first())
     .toHaveAttribute("href", /^\/entidades\//);
+  const weekly = page.getByRole("table", { name: "Contratos por semana y departamento" });
+  const currentWeek = weekly.getByRole("row").filter({ hasText: "05/01/2026 al 11/01/2026" });
+  await expect(currentWeek).toContainText("5 de 7");
+  await expect(currentWeek.getByRole("link", { name: "Antioquia" }))
+    .toHaveAttribute("href", "/contratos?departamentoExacto=Antioquia&desde=2026-01-05&hasta=2026-01-11");
   const relationships = page.getByRole("region", { name: "Contrataciones recurrentes" });
   await expect(relationships.getByRole("listitem").first()).toContainText("contratos de la entidad");
   await expect(relationships.getByRole("link", { name: /^Proveedor / }).first()).toHaveAttribute("href", /^\/proveedores\//);

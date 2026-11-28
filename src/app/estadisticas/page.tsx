@@ -1,3 +1,4 @@
+import { territorialContractsLink } from "@/lib/contract-search";
 import { TerritorialCoverageList } from "@/components/territorial-coverage";
 import { readCoverage } from "@/repositories/coverage";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { amountLabel, dateLabel, isPublicCode } from "@/lib/public-contract";
 import { readRiskExplorer } from "@/repositories/risk";
 import { Relationships } from "@/components/relationships";
 import { readRelationships } from "@/repositories/relationships";
-import { readStatistics } from "@/repositories/statistics";
+import { readStatistics, type WeeklyTerritory } from "@/repositories/statistics";
 
 export const metadata = { title: "Estadísticas" };
 
@@ -36,6 +37,46 @@ function Distribution({ id, title, rows }: {
           ))}
         </ul>
       ) : <p>Sin registros para este grupo.</p>}
+    </section>
+  );
+}
+
+function WeeklyBreakdown({ rows }: { rows: WeeklyTerritory[] }) {
+  return (
+    <section aria-labelledby="semanal" className="mt-6 rounded border border-slate-300 bg-white p-5">
+      <h2 id="semanal" className="text-xl font-semibold">Contratos por semana y departamento</h2>
+      <p className="mt-2 text-sm text-slate-700">
+        Hasta ocho semanas calendario, de lunes a domingo, a partir de la firma más reciente cargada.
+        Cada fila muestra los contratos de la muestra y en cuántos días se registraron firmas.
+      </p>
+      {!rows.length ? <p className="mt-3">Sin firmas cargadas para este desglose.</p> : (
+        <div className="mt-4 overflow-x-auto">
+          <table aria-labelledby="semanal" className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-300">
+                <th scope="col" className="py-2 pr-3">Semana</th>
+                <th scope="col" className="py-2 pr-3">Sede de la entidad</th>
+                <th scope="col" className="py-2 pr-3 text-right">Contratos</th>
+                <th scope="col" className="py-2 text-right">Días con firmas</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ department, weekStart, weekEnd, total, observedDays }) => (
+                <tr key={weekStart + "|" + department} className="border-b border-slate-200">
+                  <td className="py-2 pr-3">{dateLabel(weekStart)} al {dateLabel(weekEnd)}</td>
+                  <th scope="row" className="py-2 pr-3">
+                    <Link prefetch={false} href={territorialContractsLink(department, weekStart, weekEnd)} className="underline">
+                      {department}
+                    </Link>
+                  </th>
+                  <td className="py-2 pr-3 text-right tabular-nums">{integer.format(total)}</td>
+                  <td className="py-2 text-right tabular-nums">{observedDays} de 7</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
@@ -74,6 +115,7 @@ export default async function Page() {
             <Distribution id="meses" title="Contratos por mes de firma" rows={data.monthly.map((entry) => ({ ...entry, label: entry.label.split("-").reverse().join("/") }))} />
             <Distribution id="cambios" title="Tipos de modificación en la evidencia cargada" rows={data.modifications} />
           </div>
+          <WeeklyBreakdown rows={data.weekly} />
           <Relationships data={relationships.status === "fulfilled" ? relationships.value : null} />
           <section aria-labelledby="senales" className="mt-6 rounded border border-slate-300 bg-white p-5">
             <h2 id="senales" className="text-xl font-semibold">Señales del piloto</h2>

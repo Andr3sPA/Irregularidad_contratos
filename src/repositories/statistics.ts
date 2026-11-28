@@ -3,12 +3,20 @@ import { asc, count, desc, max, sql, sum } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopModifications } from "../db/schema";
 
+export type WeeklyTerritory = {
+  department: string;
+  weekStart: string;
+  weekEnd: string;
+  total: number;
+  observedDays: number;
+};
+
 async function queryStatistics() {
   const db = connectDatabase();
   const total = count();
   const day = sql<string>`to_char(${contracts.signedAt}, 'YYYY-MM-DD')`;
   const month = sql<string>`to_char(${contracts.signedAt}, 'YYYY-MM')`;
-  const [summary, modalities, entities, daily, monthly, modifications] = await db.batch([
+  const [summary, modalities, entities, daily, monthly, modifications, weekly] = await db.batch([
     db.select({
       total,
       reportedAmount: sum(contracts.publishedValue), amountsPresent: count(contracts.publishedValue),
@@ -21,8 +29,22 @@ async function queryStatistics() {
     db.select({ label: month, total }).from(contracts).groupBy(month).orderBy(asc(month)),
     db.select({ label: secopModifications.kind, total }).from(secopModifications)
       .groupBy(secopModifications.kind).orderBy(desc(total), asc(secopModifications.kind)),
+    db.execute<WeeklyTerritory>(sql`
+      with weekly as (
+        select department, date_trunc('week', signed_at)::date as week_start,
+          count(*)::int as total, count(distinct signed_at::date)::int as observed_days
+        from ${contracts}
+        where signed_at >= (
+          select date_trunc('week', max(signed_at)) - interval '7 weeks' from ${contracts}
+        )
+        group by department, week_start
+      )
+      select department, week_start::text as "weekStart", (week_start + 6)::text as "weekEnd",
+        total, observed_days as "observedDays"
+      from weekly order by week_start desc, department
+    `),
   ]);
-  return { summary: summary[0], modalities, entities, daily, monthly, modifications };
+  return { summary: summary[0], modalities, entities, daily, monthly, modifications, weekly: weekly.rows };
 }
 
-export const readStatistics = cachePublicAggregate("statistics-v2", queryStatistics);
+export const readStatistics = cachePublicAggregate("statistics-v3", queryStatistics);

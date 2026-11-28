@@ -25,3 +25,11 @@ export function contractPageLink(filters: ContractSearch, nextCursor: string) {
   params.set("cursor", nextCursor);
   return "/contratos?" + params.toString();
 }
+
+export function territorialContractsLink(department: string, from: string, until: string) {
+  return "/contratos?" + new URLSearchParams({
+    departamentoExacto: department,
+    desde: from.slice(0, 10),
+    hasta: until.slice(0, 10),
+  });
+}
