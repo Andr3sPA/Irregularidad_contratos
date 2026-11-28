@@ -71,3 +71,14 @@ La política de escritura de SECOP II consulta el corte explícito de `src/servi
 La vista previa continúa disponible para auditar datos de origen. Activar el control solo protege escrituras futuras del importador SECOP II y deja los datos existentes para el procedimiento de retención aprobado.
 
 Antes de aplicar un retiro futuro, pausar la sincronización y comprobar que no queden ejecuciones con la versión anterior del importador. Reanudar desde el nuevo alcance una vez validada la cobertura.
+
+### Ensayo de retiro y restauración
+
+El 28 de noviembre de 2026 se aplicaron las migraciones en PGlite y se prepararon cuatro contratos de prueba con referencias compartidas, evidencia protegida y una firma exactamente en el corte. Se guardó un respaldo de la base aislada antes de modificarla.
+
+1. Se comprobó que PostgreSQL rechaza retirar un contrato con referencias activas.
+2. Dos lotes de un contrato retiraron primero las filas dependientes y después el contrato. Retiraron únicamente un proceso que perdió todas sus referencias. Se conservaron el proceso compartido y el proceso ajeno al lote.
+3. Se excluyeron por identificador los contratos protegidos, incluida la evidencia de tres modificaciones repetidas. El contrato con firma en el día del corte permaneció disponible. Se conservaron el checkpoint y los datos de SECOP I.
+4. La repetición de la limpieza retiró cero filas. Al abrir el respaldo en una segunda instancia, las seis tablas coincidieron fila por fila con el estado original.
+
+Antes de aplicar una política en Neon, validar el respaldo restaurable en una instancia aislada de ese proveedor, conciliar los candidatos con la vista previa y acordar los registros y la evidencia que se deben preservar. El ensayo local usó datos sintéticos y no verifica la restauración desde el historial de Neon ni el ahorro de espacio en su panel.

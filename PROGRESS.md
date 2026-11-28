@@ -205,3 +205,9 @@
 - Se probó el inicio en el corte, la configuración desactivada, una fecha inválida y el rechazo de un reinicio que cruzaría el corte. Una vista previa de Antioquia consultó SECOP II sin abrir Neon.
 - Se avanzó en 10.3. Queda validar el procedimiento de limpieza con respaldo, restauración y conciliación en una base aislada. No se borraron datos ni se cambió .env.
 - Pasaron 24 pruebas unitarias, ESLint, TypeScript y el build de producción.
+
+### Ensayo de limpieza y respaldo
+
+- En una base PGlite aislada con datos de prueba, se ensayaron el rechazo por clave foránea, el retiro por lotes, la conservación de evidencia y procesos compartidos, y la reejecución sin nuevas filas retiradas.
+- Dos lotes retiraron dos contratos, una modificación, una fila de ejecución y un proceso sin referencias restantes. El respaldo restauró las seis tablas y coincidió fila por fila con el estado inicial. SECOP I y el checkpoint no se modificaron.
+- La tarea 10.3 quedó EN VALIDACIÓN. Sigue pendiente validar una restauración aislada en Neon y acordar los casos reales protegidos antes de cualquier retiro. No se cambió código, .env o Vercel ni se ejecutó la limpieza en Neon.
