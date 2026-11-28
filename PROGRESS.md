@@ -143,3 +143,9 @@
 - La lectura verifica departamento, límites de fecha y cursor. Se completaron simulaciones contra SECOP II de 105 contratos en dos lotes por cada departamento nuevo y una lectura de cinco contratos en Antioquia. Todas fueron de solo lectura.
 - La tarea 9.2 quedó EN VALIDACIÓN. Falta probar reanudación y reejecución con persistencia en una base aislada. Docker está instalado pero su motor local no respondió. No se aplicaron migraciones ni escrituras en Neon. No se necesitan credenciales o variables nuevas para los alcances.
 - Pasaron 20 pruebas unitarias, ESLint, TypeScript y el build de producción.
+
+### Diagnóstico inicial de almacenamiento
+
+- Se midió Neon con una auditoría de solo lectura. PostgreSQL reportó 14.761.984 bytes y 5.000 contratos SECOP II en el piloto antioqueño. Esta medida complementa los 0,04 GB observados en el panel de Neon.
+- Se agregó npm run db:storage y el plan de retención 10.1–10.3. La propuesta conserva una ventana explícita de detalle y evalúa agregados históricos, evidencia y exclusión de ventanas caducadas de la sincronización. No se borraron datos ni se agregaron credenciales.
+- npm run db:storage se ejecutó correctamente contra Neon. Pasaron ESLint del script y la comprobación de tipos.

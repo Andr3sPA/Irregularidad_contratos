@@ -14,6 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "db:storage": "node --env-file-if-exists=.env --experimental-strip-types scripts/audit-storage.ts",
     "db:check": "node --env-file-if-exists=.env --experimental-strip-types scripts/check-database.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

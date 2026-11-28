@@ -26,3 +26,11 @@ SECOP II usa id_contrato como candidato, mientras SECOP I requiere comprobar la 
 La migración `0002_chubby_solo.sql` incorpora `secop_ii_modifications` (ID oficial de evento) y `secop_ii_execution_rows` (ID físico de fila en Socrata). Ambas tienen clave foránea a contratos de SECOP II e índice por contrato. Guardan campos estructurados, con procedencia por conjunto y tipo y fechas de origen. La ejecución conserva el valor de progreso de cada fila en decimal. El piloto dejó 104 modificaciones y 704 filas de ejecución. Los índices de documentos y PAA se mantienen como fuentes de consulta.
 
 La migración `0003_safe_husk.sql` añade el checkpoint de SECOP II para la ventana del piloto. El cursor conserva firma e identificador, los contadores son acumulados y la revisión aumenta por lote. PostgreSQL solo permite avanzar desde la revisión leída y confirma el cursor y las escrituras en la misma transacción. Si otra ejecución ya avanzó, la segunda transacción falla y puede reanudar con el cursor confirmado.
+
+### Auditoría de almacenamiento y retención
+
+Ejecutar `npm run db:storage` para consultar tamaño lógico, peso de índices, filas estimadas por tabla y conteos exactos del detalle SECOP II por territorio y mes. Es de solo lectura y usa la conexión existente. Comparar su resultado con el panel de Neon. La métrica de PostgreSQL incluye el tamaño lógico de la base y el proveedor aplica su propia contabilidad.
+
+Línea base del 27 de noviembre de 2026. PostgreSQL reportó 14.761.984 bytes. La tabla de contratos SECOP II ocupó 4.661.248 bytes, incluidos 696.320 bytes de índices, y el conteo exacto devolvió 5.000 contratos de Antioquia firmados en enero de 2026.
+
+El retiro futuro de detalle debe tratar primero las referencias en modificaciones y ejecución y eliminar un proceso solo si ya no lo referencia ningún contrato. Cualquier resumen conservado llevará fuente y cobertura. PostgreSQL reutiliza espacio liberado mediante VACUUM ordinario y normalmente no reduce de inmediato el tamaño del archivo. No programar VACUUM FULL durante el servicio. [Documentación de PostgreSQL](https://www.postgresql.org/docs/current/routine-vacuuming.html)
