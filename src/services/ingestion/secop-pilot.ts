@@ -3,12 +3,14 @@ import { connectDatabase } from "../../db/client.ts";
 import { secopContracts, secopProcesses } from "../../db/schema/index.ts";
 import { checkStorageBudget } from "./storage-budget.ts";
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
+import { resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
 
 const batchSize = 100;
 export const pilotLimit = 5000;
 
-export async function importPilot(limit: number, apply: boolean, { restart = false, batches = 50, cycle = false } = {}) {
+export async function importPilot(limit: number, apply: boolean, { restart = false, batches = 50, cycle = false, scope = "antioquia" as PilotScopeName } = {}) {
+  const { checkpoint: scopeKey } = resolvePilotScope(scope);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > pilotLimit) {
     throw new Error(`El límite debe estar entre 1 y ${pilotLimit}.`);
   }
@@ -17,7 +19,7 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
   }
   const db = apply ? connectDatabase() : undefined;
   const databaseBytes = db ? await checkStorageBudget(db) : null;
-  let checkpoint = db ? await getCheckpoint(db, restart, cycle ? limit : undefined) : undefined;
+  let checkpoint = db ? await getCheckpoint(db, scopeKey, restart, cycle ? limit : undefined) : undefined;
   let read = checkpoint?.rowsRead ?? 0;
   let linked = checkpoint?.rowsLinked ?? 0;
   let cursor: PilotCursor | undefined = checkpoint?.signedAt && checkpoint.contractId
@@ -27,7 +29,7 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
   let completedBatches = 0;
   const seen = new Set<string>();
   while (read < limit && completedBatches < batches && !exhausted) {
-    const rows = await readPilotPage(Math.min(batchSize, limit - read), cursor);
+    const rows = await readPilotPage(Math.min(batchSize, limit - read), cursor, scope);
     if (!rows.length) {
       if (db && checkpoint) await advanceCheckpoint(db, checkpoint, cursor, 0, 0, true);
       exhausted = true;
@@ -109,5 +111,5 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
     completedBatches++;
     if (checkpoint) checkpoint = { ...checkpoint, revision: checkpoint.revision + 1, rowsRead: read, rowsLinked: linked };
   }
-  return { read, linked, completedBatches, exhausted, databaseBytes, cutoff: cursor?.signedAt ?? null, wrote: apply && completedBatches > 0 };
+  return { scope: scopeKey, read, linked, completedBatches, exhausted, databaseBytes, cutoff: cursor?.signedAt ?? null, wrote: apply && completedBatches > 0 };
 }

@@ -5,9 +5,9 @@ import type { PilotCursor } from "../sources/secop.ts";
 
 type Database = ReturnType<typeof connectDatabase>;
 type Checkpoint = typeof secopPilotCheckpoint.$inferSelect;
-const scope = "secop-ii-antioquia-2026-01-v1";
 
-export async function getCheckpoint(db: Database, restart: boolean, cycleLimit?: number) {
+
+export async function getCheckpoint(db: Database, scope: string, restart: boolean, cycleLimit?: number) {
   await db.insert(secopPilotCheckpoint).values({ scope }).onConflictDoNothing();
   const [current] = await db.select().from(secopPilotCheckpoint).where(eq(secopPilotCheckpoint.scope, scope));
   if (restart || (cycleLimit !== undefined && (current.rowsRead >= cycleLimit || current.exhausted))) {
@@ -29,7 +29,7 @@ export function advanceCheckpoint(db: Database, previous: Checkpoint, cursor: Pi
       set revision = revision + 1, rows_read = ${previous.rowsRead + read},
           rows_linked = ${previous.rowsLinked + linked}, signed_at = ${cursor?.signedAt ?? null},
           contract_id = ${cursor?.id ?? null}, exhausted = ${exhausted}
-      where scope = ${scope} and revision = ${previous.revision}
+      where scope = ${previous.scope} and revision = ${previous.revision}
       returning 1
     )
     select 1 / count(*)::int as checkpoint_updated from advanced

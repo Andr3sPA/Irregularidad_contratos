@@ -1,9 +1,10 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
+import { resolvePilotScope, type PilotScopeName } from "./secop-scope.ts";
 
 export const contractSource = "jbjy-vk9h";
 export const processSource = "p6dx-8zbt";
-const pilot = "departamento = 'Antioquia' AND fecha_de_firma >= '2026-01-01T00:00:00' AND fecha_de_firma < '2026-02-01T00:00:00'";
+
 const identifier = z.string().regex(/^[A-Za-z0-9_.-]{1,100}$/);
 const localDate = z.iso.datetime({ local: true, precision: 3 }).refine((value) => !value.endsWith("Z"));
 const optionalText = z.string().trim().optional().transform((value) => value || null);
@@ -20,7 +21,7 @@ export const contractRow = z.object({
   codigo_entidad: identifier,
   nombre_entidad: optionalText,
   codigo_proveedor: optionalText,
-  departamento: z.literal("Antioquia"),
+  departamento: z.string(),
   ciudad: optionalText,
   objeto_del_contrato: optionalText,
   estado_contrato: optionalText,
@@ -82,18 +83,25 @@ export async function querySecop(source: typeof contractSource | typeof processS
   throw new Error("Consulta de Socrata sin resultado.");
 }
 
-export async function readPilotPage(limit: number, cursor?: PilotCursor) {
+export async function readPilotPage(limit: number, cursor?: PilotCursor, name: PilotScopeName = "antioquia") {
   const pageSize = z.number().int().min(1).max(100).parse(limit);
-  let where = pilot;
+  const { department, from, until } = resolvePilotScope(name);
+  const start = `${from}T00:00:00`;
+  const end = `${until}T00:00:00`;
+  let where = `departamento = '${department}' AND fecha_de_firma >= '${start}' AND fecha_de_firma < '${end}'`;
   if (cursor) {
     const date = localDate.parse(cursor.signedAt);
     const id = identifier.parse(cursor.id);
+    if (date < start || date >= end) throw new Error("El cursor está fuera de la ventana de importación.");
     where += ` AND (fecha_de_firma > '${date}' OR (fecha_de_firma = '${date}' AND id_contrato > '${id}'))`;
   }
   const result = z.array(contractRow).safeParse(await querySecop(contractSource, {
     $where: where, $select: contractFields, $order: "fecha_de_firma,id_contrato", $limit: String(pageSize),
   }));
   if (!result.success) throw new Error("Socrata devolvió contratos con una estructura inesperada.");
+  if (result.data.some((row) => row.departamento !== department || row.fecha_de_firma < start || row.fecha_de_firma >= end)) {
+    throw new Error("Socrata devolvió un contrato fuera del alcance solicitado.");
+  }
   if (new Set(result.data.map((row) => row.id_contrato)).size !== result.data.length) {
     throw new Error("El lote contiene IDs de contrato duplicados.");
   }

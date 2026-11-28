@@ -66,7 +66,7 @@ La unidad de expansión será fuente, territorio de registro de la entidad y ven
 | ID | Depende de | Estado | Tarea y criterio de aceptación |
 | --- | --- | --- | --- |
 | 9.1 | 2.2 | COMPLETADO | Dimensionar los territorios mediante una consulta oficial de agregados. Verificar etiquetas y probar lectura sin credenciales. |
-| 9.2 | 9.1, 7.1 | PENDIENTE | Parametrizar territorio y ventana mediante una lista validada. Aislar checkpoints por fuente, territorio y ventana y preservar el de Antioquia. Probar empate de fecha, cursor, reanudación, reejecución y aislamiento. |
+| 9.2 | 9.1, 7.1 | EN VALIDACIÓN | Parametrizar territorio y ventana mediante una lista validada. Aislar checkpoints por fuente, territorio y ventana y preservar el de Antioquia. Probar empate de fecha, cursor, reanudación, reejecución y aislamiento. |
 | 9.3 | 9.2, 7.2 | PENDIENTE | Ensayar Caldas y Quindío del 12 al 18 de enero de 2026. Medir tamaño inicial y delta de tablas e índices en ambiente aislado, conciliar registros de origen, claves únicas y descartes, y probar enlaces oficiales de ambos grupos. |
 | 9.4 | 9.3 | PENDIENTE | Exponer cobertura efectiva por fuente, territorio y fechas en portada, buscador, fichas, estadísticas y riesgos antes de cargar los lotes en la base pública. Probar selectores y mensajes de muestras parciales en Playwright. |
 | 9.5 | 9.4 | PENDIENTE | Publicar el lote validado y añadir ventanas por etapas según almacenamiento y cómputo. Comparar la misma semana entre territorios cuando la cobertura sea comparable. Evaluar Bogotá D.C. como distrito y SECOP I como flujo separado. |

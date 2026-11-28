@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { contractRow, readMatchingProcesses, readPilotPage } from "../../src/services/sources/secop";
 
+import { resolvePilotScope } from "../../src/services/sources/secop-scope";
+
 const example = {
   id_contrato: "TEST.CONTRACT.1",
   codigo_entidad: "TEST.ENTITY.1",
@@ -29,6 +31,36 @@ describe("piloto SECOP II", () => {
     expect(url.searchParams.get("$order")).toBe("fecha_de_firma,id_contrato");
     expect(url.searchParams.get("$where")).toContain("id_contrato > 'TEST.CONTRACT.1'");
     expect(url.searchParams.get("$select")).not.toContain("documento_proveedor");
+  });
+
+  it("conserva el checkpoint de Antioquia y separa los departamentos de una misma semana", () => {
+    expect(resolvePilotScope("antioquia").checkpoint).toBe("secop-ii-antioquia-2026-01-v1");
+    expect(resolvePilotScope("caldas").checkpoint).not.toBe(resolvePilotScope("quindio").checkpoint);
+  });
+
+  it("aplica las fronteras de la semana y mantiene el desempate por ID al reanudar", async () => {
+    const signedAt = "2026-01-12T00:00:00.000";
+    const fetch = vi.fn().mockResolvedValue(Response.json([{ ...example, departamento: "Quindío", fecha_de_firma: signedAt, id_contrato: "TEST.CONTRACT.2" }]));
+    vi.stubGlobal("fetch", fetch);
+    await expect(readPilotPage(25, { signedAt, id: example.id_contrato }, "quindio")).resolves.toHaveLength(1);
+    const url = fetch.mock.calls[0][0] as URL;
+    const where = url.searchParams.get("$where");
+    expect(where).toContain("departamento = 'Quindío'");
+    expect(where).toContain("fecha_de_firma >= '2026-01-12T00:00:00'");
+    expect(where).toContain("fecha_de_firma < '2026-01-19T00:00:00'");
+    expect(where).toContain("fecha_de_firma = '2026-01-12T00:00:00.000' AND id_contrato > 'TEST.CONTRACT.1'");
+  });
+
+  it("rechaza filas de otro departamento y excluye el extremo final de la ventana", async () => {
+    const end = "2026-01-19T00:00:00.000";
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json([{ ...example, fecha_de_firma: "2026-01-12T00:00:00.000" }]))
+      .mockResolvedValueOnce(Response.json([{ ...example, departamento: "Caldas", fecha_de_firma: end }]));
+    vi.stubGlobal("fetch", fetch);
+    await expect(readPilotPage(25, undefined, "caldas")).rejects.toThrow("fuera del alcance");
+    await expect(readPilotPage(25, undefined, "caldas")).rejects.toThrow("fuera del alcance");
+    await expect(readPilotPage(25, { signedAt: end, id: example.id_contrato }, "caldas")).rejects.toThrow("cursor");
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it("rechaza páginas duplicadas y conserva solo un proceso inequívoco de la misma entidad", async () => {
