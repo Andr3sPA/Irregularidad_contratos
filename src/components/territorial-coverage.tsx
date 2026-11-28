@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { dateLabel } from "@/lib/public-contract";
 import type { TerritorialCoverage } from "@/repositories/coverage";
 
@@ -13,7 +14,19 @@ export function TerritorialCoverageList({ rows }: { rows?: TerritorialCoverage }
       <ul className="mt-2 space-y-1">
         {rows.map(({ department, total, first, last }) => (
           <li key={department}>
-            <strong>{department}</strong> · {integer.format(total)} {total === 1 ? "contrato" : "contratos"}
+            <strong>
+              {first && last ? (
+                <Link
+                  prefetch={false}
+                  className="underline underline-offset-2"
+                  href={"/contratos?" + new URLSearchParams({
+                    departamentoExacto: department, desde: first.slice(0, 10), hasta: last.slice(0, 10),
+                  })}
+                >
+                  {department}
+                </Link>
+              ) : department}
+            </strong> · {integer.format(total)} {total === 1 ? "contrato" : "contratos"}
             {first && last ? ` · Firmas del ${dateLabel(first)} al ${dateLabel(last)}.` : ""}
           </li>
         ))}

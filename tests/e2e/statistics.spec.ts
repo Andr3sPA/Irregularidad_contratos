@@ -18,3 +18,19 @@ test("muestra cobertura, distribuciones y vínculos de las estadísticas del pil
   await expect(relationships.getByRole("link", { name: /^Proveedor / }).first()).toHaveAttribute("href", /^\/proveedores\//);
   await expect(page.getByRole("region", { name: "Señales del piloto" })).toContainText("2 por modificaciones generales repetidas");
 });
+
+test("abre los contratos de la cobertura con sede exacta y fechas reutilizables", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
+  await page.goto("/estadisticas");
+  await page.getByRole("region", { name: "Cobertura de estadísticas" }).getByRole("link", { name: "Antioquia" }).click();
+  await expect(page.getByRole("heading", { name: "Resultados" })).toBeVisible();
+  const url = new URL(page.url());
+  expect(url.searchParams.get("departamentoExacto")).toBe("Antioquia");
+  expect(url.searchParams.get("desde")).toBe("2026-01-01");
+  expect(url.searchParams.get("hasta")).toBe("2026-01-09");
+  await expect(page.getByLabel("Departamento de la entidad (exacto)")).toHaveValue("Antioquia");
+  await expect(page.getByRole("link", { name: "Descargar esta página (CSV)" }))
+    .toHaveAttribute("href", /departamentoExacto=Antioquia/);
+  await page.goto("/contratos?departamentoExacto=Antio");
+  await expect(page.getByRole("status")).toContainText("No hay contratos para estos filtros.");
+});

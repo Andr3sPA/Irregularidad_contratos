@@ -218,3 +218,10 @@
 - En Neon, el corte del 1 de febrero dio 5.000 candidatos, dos protegidos y 4.998 elegibles. Los dos protegidos conservan 16 modificaciones. Con corte del 1 de enero hubo cero candidatos. No se activó ningún corte ni se modificaron datos.
 - Las reglas de protección simuladas son un punto de partida. Queda acordar excepciones y validar un respaldo restaurable en Neon antes de aplicar un retiro real.
 - Pasaron 24 pruebas unitarias, TypeScript y ESLint del script modificado.
+
+### Navegación desde la cobertura territorial
+
+- Los departamentos de la cobertura enlazan a búsquedas compartibles con sede exacta y límites de fecha según la primera y la última firma cargadas. La coincidencia exacta evita mezclar departamentos con nombres parecidos. El filtro de texto de búsquedas anteriores se conserva.
+- Al seguir los enlaces, quedan visibles los filtros aplicados. La paginación y el CSV reutilizan los parámetros. La lista no precarga consultas y conserva la caché existente. EXPLAIN confirmó que el filtro exacto con fechas usa el índice secop_ii_contracts_pilot_cursor en Neon.
+- No se publicaron nuevos contratos ni se modificaron variables o infraestructura.
+- Pasaron 24 pruebas unitarias, ESLint, TypeScript, el build y 30 pruebas Playwright. Los recorridos de escritorio y móvil verificaron navegación desde Estadísticas, el filtro exacto y su propagación al CSV.

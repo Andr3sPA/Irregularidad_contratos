@@ -16,6 +16,7 @@ const fields = [
 ] as const;
 
 function Filters({ values, departments }: { values?: ContractSearch; departments?: string[] }) {
+  const exactDepartment = values?.departamentoExacto;
   const inputStyle = "mt-1 w-full rounded border border-slate-400 bg-white p-2";
   return (
     <form action="/contratos" className="mb-8 rounded border border-slate-300 bg-white p-5">
@@ -23,13 +24,13 @@ function Filters({ values, departments }: { values?: ContractSearch; departments
         Buscar por número, entidad u objeto
         <input name="q" defaultValue={values?.q} maxLength={120} className={inputStyle} />
       </label>
-      <details className="mt-4" open={fields.some(([name]) => Boolean(values?.[name]))}>
+      <details className="mt-4" open={Boolean(exactDepartment) || fields.some(([name]) => Boolean(values?.[name]))}>
         <summary className="cursor-pointer font-semibold">Filtros avanzados</summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {fields.map(([name, label, type]) => (
             <label key={name} className="text-sm font-medium">
-              {label}
-              <input name={name} list={name === "departamento" && departments?.length ? "departamentos-cargados" : undefined} type={type} defaultValue={values?.[name]} maxLength={120}
+              {name === "departamento" && exactDepartment ? label + " (exacto)" : label}
+              <input name={name === "departamento" && exactDepartment ? "departamentoExacto" : name} list={name === "departamento" && departments?.length ? "departamentos-cargados" : undefined} type={type} defaultValue={name === "departamento" && exactDepartment ? exactDepartment : values?.[name]} maxLength={120}
                 inputMode={name === "minimo" || name === "maximo" ? "decimal" : undefined} className={inputStyle} />
             </label>
           ))}
