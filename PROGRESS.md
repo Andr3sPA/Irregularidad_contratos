@@ -164,3 +164,9 @@
 - Se documentaron el seguimiento de CPU, invocaciones y transferencia, el tratamiento de datos cacheados al retirar cobertura y la revisión de elegibilidad antes de monetizar.
 - En el build local contra Neon, Estadísticas hizo tres solicitudes en frío y cero al repetir. Riesgos reutilizó su caché con cero solicitudes. El buscador con cobertura caliente y el CSV hicieron una solicitud cada uno. Queda por medir CPU e invocaciones en Vercel.
 - Pasaron 20 pruebas unitarias, ESLint, TypeScript, el build y 28 pruebas de Playwright en escritorio y móvil.
+
+### Ensayo aislado de Caldas y Quindío
+
+- Se aplicaron las migraciones en PGlite y se ejecutó el importador con datos oficiales reales. Caldas concilió 1.545 contratos y Quindío 3.062, todos únicos y sin descartes. Los dos alcances reanudaron tras el primer lote y la repetición no escribió filas. El checkpoint antioqueño quedó intacto.
+- Los dos alcances añadieron 3.719.168 bytes de tamaño lógico local. Las URL pasaron la validación de dominio y ruta. Una solicitud HTTP automatizada a cada ficha de muestra devolvió 403 y queda por verificar la apertura de expedientes en navegador.
+- Se completaron 9.2 y 9.3. El siguiente cambio del portal (9.4) es mostrar la cobertura por territorio y ventana. La auditoría de retención sigue en validación hasta contrastar el consumo con Neon. No se cambiaron código, esquema, .env ni despliegue.

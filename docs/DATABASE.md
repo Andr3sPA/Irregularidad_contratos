@@ -44,3 +44,18 @@ npm run db:retention:preview -- --before=2026-02-01
 El corte se interpreta como medianoche del día indicado y solo considera firmas estrictamente anteriores. La simulación muestra el universo actual, candidatos y contratos restantes por sede, además de modificaciones, filas de ejecución y señales que dependen del detalle de los candidatos. Las señales por regla pueden coincidir sobre el mismo contrato. El recuento global de procesos incluye solo aquellos que perderían todas las referencias. Se consulta SECOP II con la conexión existente y solo se devuelven agregados.
 
 El corte de ejemplo aplica al piloto de enero completo y sirve para verificar el impacto máximo. El reporte no aplica excepciones de conservación, no decide qué retirar y no estima los bytes que se liberarían. Los lotes departamentales aislados servirán para medir el espacio que añade cada importación. SECOP I, restauración, conservación de evidencia y exclusión de reingestas se validarán antes de habilitar cualquier limpieza.
+
+### Ensayo aislado de expansión SECOP II
+
+Fecha del ensayo: 28 de noviembre de 2026. Se aplicaron las cuatro migraciones en PostgreSQL embebido (PGlite) y se ejecutó la ingesta del proyecto con sus consultas SQL y transacciones contra esa instancia en memoria. El adaptador de prueba reenviaba las operaciones del cliente Neon HTTP a esa instancia. Las lecturas contractuales y los conteos de conciliación vinieron del endpoint oficial de SECOP II. No se modificó la base Neon.
+
+| Alcance de firma (12–18 de enero de 2026) | Filas de origen | IDs únicos cargados | Filas descartadas | Aumento lógico local |
+| --- | ---: | ---: | ---: | ---: |
+| Caldas | 1.545 | 1.545 | 0 | 1.245.184 bytes |
+| Quindío | 3.062 | 3.062 | 0 | 2.473.984 bytes |
+
+La base partió de 7.471.631 bytes. La tabla de contratos al final ocupó 3.727.360 bytes, incluidos 606.208 de índices. Los deltas de base por cada lote suman 3.719.168 bytes y sirven de referencia local, sujetos a verificación con la contabilidad real de Neon antes de publicar.
+
+Por alcance se interrumpió después de 100 filas, se reanudó hasta agotar la ventana y se volvió a ejecutar con cero lotes escritos. La fila de control del checkpoint de Antioquia conservó sus valores íntegros. Todos los enlaces cargados pasaron la validación de origen y ruta oficial. Una petición HTTP directa a una ficha de cada departamento devolvió 403, por lo que la apertura de expedientes desde el navegador queda pendiente de comprobar.
+
+La expansión pública sigue condicionada a que el portal muestre la cobertura real por departamento y fechas. Caldas y Quindío aportan solo la ventana ensayada, mientras el piloto antioqueño cubre una parte de enero. Las comparaciones requieren periodos equivalentes.
