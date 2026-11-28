@@ -1,10 +1,22 @@
-import { sql } from "drizzle-orm";
+import { getTableColumns, sql } from "drizzle-orm";
 import { connectDatabase } from "../../db/client.ts";
 import { secopContracts, secopProcesses } from "../../db/schema/index.ts";
 import { checkStorageBudget, secopBatchReserveBytes } from "./storage-budget.ts";
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
 import { resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
+
+function changedByImport(table: typeof secopContracts | typeof secopProcesses, row: object) {
+  const entries = Object.entries(getTableColumns(table)).filter(([key]) => key !== "id" && Object.hasOwn(row, key));
+  const incoming = entries.map(([key, column]) => ({
+    key, column, value: sql`excluded.${sql.identifier(column.name)}`,
+  }));
+  return {
+    set: Object.fromEntries(incoming.map(({ key, value }) => [key, value])),
+    setWhere: sql`row(${sql.join(incoming.map(({ column }) => column), sql`, `)})
+      is distinct from row(${sql.join(incoming.map(({ value }) => value), sql`, `)})`,
+  };
+}
 
 const batchSize = 100;
 export const pilotLimit = 5000;
@@ -73,33 +85,13 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
       const advance = advanceCheckpoint(db, checkpoint, nextCursor, rows.length, matches.length);
       const contractWrite = db.insert(secopContracts).values(contracts).onConflictDoUpdate({
         target: secopContracts.id,
-        set: {
-          reference: sql`excluded.reference`,
-          sourceProcessReference: sql`excluded.source_process_reference`,
-          processId: sql`excluded.process_id`,
-          entityCode: sql`excluded.entity_code`,
-          entityName: sql`excluded.entity_name`,
-          supplierCode: sql`excluded.supplier_code`,
-          department: sql`excluded.department`,
-          municipality: sql`excluded.municipality`,
-          subject: sql`excluded.subject`,
-          status: sql`excluded.status`,
-          modality: sql`excluded.modality`,
-          category: sql`excluded.category`,
-          publishedValue: sql`excluded.published_value`,
-          signedAt: sql`excluded.signed_at`,
-          sourceUpdatedAt: sql`excluded.source_updated_at`,
-          sourceUrl: sql`excluded.source_url`,
-        },
+        ...changedByImport(secopContracts, contracts[0]),
       });
       if (processes.size) {
-        const processWrite = db.insert(secopProcesses).values([...processes.values()]).onConflictDoUpdate({
+        const processRows = [...processes.values()];
+        const processWrite = db.insert(secopProcesses).values(processRows).onConflictDoUpdate({
           target: secopProcesses.id,
-          set: {
-            entityCode: sql`excluded.entity_code`,
-            reference: sql`excluded.reference`,
-            sourceUrl: sql`excluded.source_url`,
-          },
+          ...changedByImport(secopProcesses, processRows[0]),
         });
         await db.batch([advance, processWrite, contractWrite]);
       } else {

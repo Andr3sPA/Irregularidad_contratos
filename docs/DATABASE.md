@@ -59,3 +59,7 @@ La base partió de 7.471.631 bytes. La tabla de contratos al final ocupó 3.727.
 Por alcance se interrumpió después de 100 filas, se reanudó hasta agotar la ventana y se volvió a ejecutar con cero lotes escritos. La fila de control del checkpoint de Antioquia conservó sus valores íntegros. Todos los enlaces cargados pasaron la validación de origen y ruta oficial. Una petición HTTP directa a una ficha de cada departamento devolvió 403, por lo que la apertura de expedientes desde el navegador queda pendiente de comprobar.
 
 La expansión pública sigue condicionada a que el portal muestre la cobertura real por departamento y fechas. Caldas y Quindío aportan solo la ventana ensayada, mientras el piloto antioqueño cubre una parte de enero. Las comparaciones requieren periodos equivalentes.
+
+### Relecturas del importador SECOP II
+
+Los conflictos por ID actualizan contratos y procesos solo cuando cambia algún campo importado. PostgreSQL compara los valores persistidos con los entrantes mediante IS DISTINCT FROM, incluyendo transiciones a o desde nulo. El checkpoint sigue avanzando en la misma transacción aunque el lote sea idéntico. Sus contadores describen filas leídas y vínculos encontrados. La optimización evita crear versiones de filas idénticas durante ciclos de sincronización.

@@ -184,3 +184,10 @@
 - Se simuló el umbral de 799.000.000 bytes en PGlite. Quedaron exactamente 100 contratos y el checkpoint del primer lote. Al restaurar la lectura normal del tamaño, la carga reanudó hasta 105 contratos únicos. Una prueba de Quindío también cargó 105 contratos únicos.
 - La auditoría de solo lectura reportó 14.761.984 bytes lógicos y 5.000 contratos del piloto en Neon. Falta comprobar la versión con cobertura territorial en producción y contrastar con el panel antes de publicar Caldas y Quindío. Se documentó la secuencia en docs/DEPLOYMENT.md.
 - Pasaron 21 pruebas unitarias, ESLint, TypeScript y el build. No se agregaron credenciales, escrituras en Neon ni cambios de Vercel.
+
+### Menos escrituras durante la sincronización
+
+- Los upserts de contratos y procesos SECOP II ahora comparan sus campos importados y omiten la actualización cuando coinciden. Los checkpoints conservan la misma semántica y transacción.
+- Se probaron la relectura idéntica y las actualizaciones reales en PostgreSQL embebido. Los contratos eran de la fuente oficial y el proceso vinculado era una fixture identificada de prueba. Se compararon los identificadores de versión física antes y después de cada relectura, incluyendo un valor que pasó a nulo.
+- No requirió cambios de esquema, variables ni servicios. No se publicaron Caldas y Quindío ni se escribieron datos en Neon.
+- Pasaron 21 pruebas unitarias, ESLint, TypeScript y el build de producción.
