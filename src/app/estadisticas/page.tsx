@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PageHeading } from "@/components/ui/page-heading";
 import { amountLabel, dateLabel, isPublicCode } from "@/lib/public-contract";
 import { readRiskExplorer } from "@/repositories/risk";
@@ -7,7 +8,7 @@ import { readRelationships } from "@/repositories/relationships";
 import { readStatistics } from "@/repositories/statistics";
 
 export const metadata = { title: "Estadísticas" };
-export const dynamic = "force-dynamic";
+
 
 const integer = new Intl.NumberFormat("es-CO");
 
@@ -38,6 +39,7 @@ function Distribution({ id, title, rows }: {
 }
 
 export default async function Page() {
+  await connection();
   const [statistics, signals, relationships] = await Promise.allSettled([readStatistics(), readRiskExplorer(), readRelationships()]);
   const data = statistics.status === "fulfilled" ? statistics.value : null;
   const risk = signals.status === "fulfilled" ? signals.value : null;

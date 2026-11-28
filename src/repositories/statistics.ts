@@ -1,8 +1,9 @@
+import { cachePublicAggregate } from "../lib/public-aggregate-cache";
 import { asc, count, desc, max, min, sql, sum } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopModifications } from "../db/schema";
 
-export async function readStatistics() {
+async function queryStatistics() {
   const db = connectDatabase();
   const total = count();
   const day = sql<string>`to_char(${contracts.signedAt}, 'YYYY-MM-DD')`;
@@ -25,3 +26,5 @@ export async function readStatistics() {
   ]);
   return { summary: summary[0], departments, modalities, entities, daily, monthly, modifications };
 }
+
+export const readStatistics = cachePublicAggregate("statistics-v1", queryStatistics);

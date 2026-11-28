@@ -1,3 +1,4 @@
+import { cachePublicAggregate } from "../lib/public-aggregate-cache";
 import { sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts } from "../db/schema";
@@ -9,7 +10,7 @@ type Relationship = {
 
 type Reach = { supplier_code: string; entities: number; contracts: number };
 
-export async function readRelationships() {
+async function queryRelationships() {
   const db = connectDatabase();
   const [pairs, suppliers] = await db.batch([
     db.execute<Relationship>(sql`
@@ -40,3 +41,5 @@ export async function readRelationships() {
   ]);
   return { pairs: pairs.rows, suppliers: suppliers.rows };
 }
+
+export const readRelationships = cachePublicAggregate("relationships-v1", queryRelationships);

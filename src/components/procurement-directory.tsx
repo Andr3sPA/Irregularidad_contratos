@@ -40,7 +40,7 @@ export async function ProcurementDirectory({ kind, searchParams }: { kind: Direc
           {page.map((entry) => (
             <li key={entry.code} className="p-4">
               {entry.code && isPublicCode(entry.code) ? (
-                <Link className="break-words font-semibold underline" href={`/${kind}/${encodeURIComponent(entry.code)}`}>{entry.name || entry.code}</Link>
+                <Link prefetch={false} className="break-words font-semibold underline" href={`/${kind}/${encodeURIComponent(entry.code)}`}>{entry.name || entry.code}</Link>
               ) : <span>Identificador no disponible</span>}
               <p className="mt-1 text-sm text-slate-700">Contratos en la muestra: {entry.total}</p>
             </li>
@@ -100,7 +100,7 @@ export async function ProcurementProfile({ kind, id }: { kind: DirectoryKind; id
             <ul className="divide-y divide-slate-200 rounded border border-slate-300 bg-white">
               {profile.records.map((record) => (
                 <li key={record.id} className="p-4">
-                  <Link href={"/contratos/" + encodeURIComponent(record.id)} className="break-words font-semibold underline">{record.reference || record.id}</Link>
+                  <Link prefetch={false} href={"/contratos/" + encodeURIComponent(record.id)} className="break-words font-semibold underline">{record.reference || record.id}</Link>
                   <p className="mt-1 text-sm">{dateLabel(record.signedAt)}{!entities && record.entity ? " · " + record.entity : ""}</p>
                 </li>
               ))}

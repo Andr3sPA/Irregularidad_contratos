@@ -87,7 +87,7 @@ export default async function Page({ searchParams }: {
               const source = safeSource(record.sourceUrl);
               return (
                 <li key={record.id} className="break-words p-5">
-                  <h3 className="font-semibold"><Link className="underline" href={"/contratos/" + encodeURIComponent(record.id)}>{record.reference || record.id}</Link></h3>
+                  <h3 className="font-semibold"><Link prefetch={false} className="underline" href={"/contratos/" + encodeURIComponent(record.id)}>{record.reference || record.id}</Link></h3>
                   <p className="mt-1 text-sm text-slate-700">{record.entity ?? "Entidad no disponible"} · {record.municipality ?? record.department} · {dateLabel(record.signedAt)}</p>
                   {record.subject && <p className="mt-2 line-clamp-3">{record.subject}</p>}
                   <p className="mt-2 text-sm">{[record.modality, record.status].filter(Boolean).join(" · ")}</p>

@@ -1,3 +1,4 @@
+import { cachePublicAggregate } from "../lib/public-aggregate-cache";
 import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopModifications as modifications } from "../db/schema";
@@ -5,7 +6,7 @@ import { evaluateCompleteness, evaluateModifications, riskRules } from "../servi
 
 import { incompleteContract } from "../services/risk-engine/contract-predicates";
 
-export async function readRiskExplorer() {
+async function queryRiskExplorer() {
   const db = connectDatabase();
   const general = eq(modifications.kind, riskRules.modifications.kind);
   const eventCount = count(modifications.id);
@@ -33,3 +34,5 @@ export async function readRiskExplorer() {
     repeated: repeatRows.map((record) => ({ ...record, signal: evaluateModifications(record.eventIds) })).filter((record) => record.signal.triggered),
   };
 }
+
+export const readRiskExplorer = cachePublicAggregate("risk-explorer-v1", queryRiskExplorer);

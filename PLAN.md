@@ -87,3 +87,7 @@ La unidad de expansión será fuente, territorio de registro de la entidad y ven
 - **Propuesta inicial.** Conservar el detalle de hasta 12 meses por fuente y territorio, con un corte explícito por fecha de firma. Proteger el piloto mientras no haya cobertura reciente comparable. Revisar si conviene conservar agregados mensuales históricos con fuente, periodo y recuento. Limpiar primero datos técnicos prescindibles y filas obsoletas verificadas, siguiendo las dependencias y preservando evidencia de hallazgos publicados.
 - **Controles para publicar (9.5).** Proyectar tamaño por territorio y ventana con datos de la prueba aislada. Revisar consumo en Neon y pausar nuevas cargas antes del umbral operativo si el siguiente lote no cabe con margen. Mantener la política de retención separada del checkpoint y validar que el programador respete la fecha de corte.
 - **Aplicación.** Empezar con simulaciones de solo lectura. Exigir un plan verificable de restauración y autorización para cualquier borrado real. Preferir lotes pequeños y medir el espacio reutilizable tras autovacuum. El tamaño lógico de PostgreSQL y el consumo reportado por Neon son métricas distintas.
+
+## Rendimiento del portal
+
+En cada iteración del portal, medir el trabajo de las rutas afectadas con caché fría y caliente cuando corresponda. Priorizar agregados reutilizables y acotados, evitar precargas costosas y comprobar que cobertura y evidencia sigan visibles. Antes del despliegue, revisar los recursos de Hobby documentados en docs/DEPLOYMENT.md.

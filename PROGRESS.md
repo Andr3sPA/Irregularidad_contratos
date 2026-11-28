@@ -156,3 +156,11 @@
 - En Neon, la simulación al 1 de febrero de 2026 arrojó 5.000 candidatos y cero restantes para Antioquia, con 104 modificaciones, 704 filas de ejecución, 43 procesos sin referencias y dos señales de modificaciones repetidas. Se rechazaron una fecha inválida y la opción de escritura.
 - La tarea 10.2 queda EN VALIDACIÓN hasta medir crecimiento real en los lotes aislados. La simulación no cambia la cobertura publicada ni requiere nuevas variables de entorno.
 - El corte al 1 de enero devolvió cero candidatos. Pasaron 20 pruebas unitarias, ESLint de los archivos modificados, TypeScript, build y cuatro casos de Playwright de riesgos y metodología.
+
+### Optimización para Vercel Hobby
+
+- Se activó revalidación de cinco minutos para cuatro resultados públicos de cardinalidad fija. Estadísticas y Riesgos comparten los datos del explorador de señales. El buscador reutiliza la cobertura y ejecuta en tiempo real las búsquedas por filtros.
+- La descarga dejó de calcular cobertura y conserva una consulta de resultados. Se desactivó la precarga de fichas en los listados del buscador y de los directorios. No se añadieron dependencias, servicios ni variables.
+- Se documentaron el seguimiento de CPU, invocaciones y transferencia, el tratamiento de datos cacheados al retirar cobertura y la revisión de elegibilidad antes de monetizar.
+- En el build local contra Neon, Estadísticas hizo tres solicitudes en frío y cero al repetir. Riesgos reutilizó su caché con cero solicitudes. El buscador con cobertura caliente y el CSV hicieron una solicitud cada uno. Queda por medir CPU e invocaciones en Vercel.
+- Pasaron 20 pruebas unitarias, ESLint, TypeScript, el build y 28 pruebas de Playwright en escritorio y móvil.

@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PageHeading } from "@/components/ui/page-heading";
 import { readRiskExplorer } from "@/repositories/risk";
 import { riskEvidenceUrl, riskRules } from "@/services/risk-engine/rules";
 
 export const metadata = { title: "Señales de riesgo" };
-export const dynamic = "force-dynamic";
+
 
 export default async function RiskPage() {
+  await connection();
   let view: Awaited<ReturnType<typeof readRiskExplorer>> | undefined;
   try { view = await readRiskExplorer(); } catch { /* Conserva la metodología accesible. */ }
 
