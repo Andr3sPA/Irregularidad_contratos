@@ -142,3 +142,4 @@
 - Se agregaron los alcances validados antioquia, caldas y quindio al CLI. Antioquia conserva su ventana, su checkpoint y el comportamiento por defecto de GitHub Actions. Caldas y Quindío usan claves distintas y la misma ventana del 12 al 18 de enero de 2026.
 - La lectura verifica departamento, límites de fecha y cursor. Se completaron simulaciones contra SECOP II de 105 contratos en dos lotes por cada departamento nuevo y una lectura de cinco contratos en Antioquia. Todas fueron de solo lectura.
 - La tarea 9.2 quedó EN VALIDACIÓN. Falta probar reanudación y reejecución con persistencia en una base aislada. Docker está instalado pero su motor local no respondió. No se aplicaron migraciones ni escrituras en Neon. No se necesitan credenciales o variables nuevas para los alcances.
+- Pasaron 20 pruebas unitarias, ESLint, TypeScript y el build de producción.
