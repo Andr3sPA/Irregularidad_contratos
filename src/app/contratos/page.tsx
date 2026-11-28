@@ -17,6 +17,7 @@ const fields = [
 
 function Filters({ values, departments }: { values?: ContractSearch; departments?: string[] }) {
   const exactDepartment = values?.departamentoExacto;
+  const exactMunicipality = values?.municipioExacto;
   const inputStyle = "mt-1 w-full rounded border border-slate-400 bg-white p-2";
   return (
     <form action="/contratos" className="mb-8 rounded border border-slate-300 bg-white p-5">
@@ -27,13 +28,23 @@ function Filters({ values, departments }: { values?: ContractSearch; departments
       <details className="mt-4" open={Boolean(exactDepartment) || fields.some(([name]) => Boolean(values?.[name]))}>
         <summary className="cursor-pointer font-semibold">Filtros avanzados</summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {fields.map(([name, label, type]) => (
-            <label key={name} className="text-sm font-medium">
-              {name === "departamento" && exactDepartment ? label + " (exacto)" : label}
-              <input name={name === "departamento" && exactDepartment ? "departamentoExacto" : name} list={name === "departamento" && departments?.length ? "departamentos-cargados" : undefined} type={type} defaultValue={name === "departamento" && exactDepartment ? exactDepartment : values?.[name]} maxLength={120}
-                inputMode={name === "minimo" || name === "maximo" ? "decimal" : undefined} className={inputStyle} />
-            </label>
-          ))}
+          {fields.map(([name, label, type]) => {
+            const exact = name === "departamento" ? exactDepartment : name === "municipio" ? exactMunicipality : undefined;
+            return (
+              <label key={name} className="text-sm font-medium">
+                {exact ? label + " (exacto)" : label}
+                <input
+                  name={exact ? name + "Exacto" : name}
+                  list={name === "departamento" && departments?.length ? "departamentos-cargados" : undefined}
+                  type={type}
+                  defaultValue={exact ?? values?.[name]}
+                  maxLength={120}
+                  inputMode={name === "minimo" || name === "maximo" ? "decimal" : undefined}
+                  className={inputStyle}
+                />
+              </label>
+            );
+          })}
         </div>
       </details>
       {Boolean(departments?.length) && <datalist id="departamentos-cargados">

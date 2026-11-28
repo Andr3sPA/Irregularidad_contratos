@@ -27,7 +27,7 @@ function Distribution({ id, title, rows }: {
           {rows.map(({ label, total, href }, index) => (
             <li key={href ?? label ?? index}>
               <div className="flex items-start justify-between gap-4 text-sm">
-                {href ? <Link href={href} className="break-words underline">{label}</Link> : <span>{label || "Sin información"}</span>}
+                {href ? <Link prefetch={false} href={href} className="break-words underline">{label}</Link> : <span>{label || "Sin información"}</span>}
                 <span className="shrink-0 font-semibold tabular-nums">{integer.format(total)}</span>
               </div>
               <div aria-hidden="true" className="mt-1 h-1.5 rounded bg-slate-100">
@@ -114,6 +114,15 @@ export default async function Page() {
             <Distribution id="dias" title="Contratos por día de firma" rows={data.daily.map((entry) => ({ ...entry, label: dateLabel(entry.label) }))} />
             <Distribution id="meses" title="Contratos por mes de firma" rows={data.monthly.map((entry) => ({ ...entry, label: entry.label.split("-").reverse().join("/") }))} />
             <Distribution id="cambios" title="Tipos de modificación en la evidencia cargada" rows={data.modifications} />
+          </div>
+          <div className="mt-4">
+            <Distribution id="municipios" title="Municipios con más contratos cargados" rows={data.municipalities.map(({ municipality, department, total }) => ({
+              label: municipality + ", " + department,
+              total,
+              href: "/contratos?" + new URLSearchParams({
+                departamentoExacto: department, municipioExacto: municipality ?? "",
+              }),
+            }))} />
           </div>
           <WeeklyBreakdown rows={data.weekly} />
           <Relationships data={relationships.status === "fulfilled" ? relationships.value : null} />

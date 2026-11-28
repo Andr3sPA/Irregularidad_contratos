@@ -41,3 +41,19 @@ test("abre los contratos de la cobertura con sede exacta y fechas reutilizables"
   await page.goto("/contratos?departamentoExacto=Antio");
   await expect(page.getByRole("status")).toContainText("No hay contratos para estos filtros.");
 });
+
+test("abre contratos de un municipio con coincidencia exacta para ambas sedes", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
+  await page.goto("/estadisticas");
+  const municipalities = page.getByRole("region", { name: "Municipios con más contratos cargados" });
+  await expect(municipalities.getByText("No Definido", { exact: false })).toHaveCount(0);
+  await municipalities.getByRole("link").first().click();
+  await expect(page.getByRole("heading", { name: "Resultados" })).toBeVisible();
+  const params = new URL(page.url()).searchParams;
+  expect(params.get("departamentoExacto")).toBe("Antioquia");
+  const municipality = params.get("municipioExacto");
+  expect(municipality).toBeTruthy();
+  await expect(page.getByLabel("Municipio de la entidad (exacto)")).toHaveValue(municipality!);
+  await expect(page.getByRole("link", { name: "Descargar esta página (CSV)" }))
+    .toHaveAttribute("href", /municipioExacto=/);
+});

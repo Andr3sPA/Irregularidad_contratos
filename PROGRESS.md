@@ -239,3 +239,9 @@
 - Se usa el lote SQL y la caché existentes de Estadísticas. Los enlaces de la tabla no precargan resultados y se comparte el constructor de URLs con la lista de cobertura territorial.
 - El piloto conserva únicamente datos de Antioquia en Neon. El desglose no incorpora nuevas credenciales ni servicios.
 - La consulta de solo lectura concilió 1.199 contratos y cuatro días observados del 29 de diciembre al 4 de enero, y 3.801 contratos y cinco días observados del 5 al 11 de enero. Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, el build y ocho pruebas Playwright de Estadísticas y Contratos.
+
+### Estadísticas y búsqueda por municipio
+
+- Se incorporó en Estadísticas una distribución de hasta diez municipios, agrupados por municipio y departamento de registro de la entidad. Se conservan las etiquetas publicadas en SECOP II y se excluyen etiquetas vacías y No Definido del ranking.
+- Cada fila enlaza al buscador con coincidencia exacta en ambos campos y sin precarga automática. La búsqueda de texto anterior sigue disponible y el filtro exacto se conserva al paginar o exportar. El agregado se incluye en el lote SQL y la caché existentes de Estadísticas.
+- No se cambiaron registros de Neon, credenciales ni configuración de Vercel.

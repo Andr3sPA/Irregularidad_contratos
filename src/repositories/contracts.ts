@@ -34,6 +34,7 @@ export async function listContracts(filters: ContractSearch) {
     filters.proveedor ? eq(contracts.supplierCode, filters.proveedor) : undefined,
     filters.departamentoExacto ? eq(contracts.department, filters.departamentoExacto) : undefined,
     filters.departamento ? ilike(contracts.department, contains(filters.departamento)) : undefined,
+    filters.municipioExacto ? eq(contracts.municipality, filters.municipioExacto) : undefined,
     filters.municipio ? ilike(contracts.municipality, contains(filters.municipio)) : undefined,
     filters.modalidad ? ilike(contracts.modality, contains(filters.modalidad)) : undefined,
     filters.estado ? ilike(contracts.status, contains(filters.estado)) : undefined,

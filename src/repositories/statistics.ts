@@ -16,7 +16,7 @@ async function queryStatistics() {
   const total = count();
   const day = sql<string>`to_char(${contracts.signedAt}, 'YYYY-MM-DD')`;
   const month = sql<string>`to_char(${contracts.signedAt}, 'YYYY-MM')`;
-  const [summary, modalities, entities, daily, monthly, modifications, weekly] = await db.batch([
+  const [summary, modalities, entities, daily, monthly, modifications, weekly, municipalities] = await db.batch([
     db.select({
       total,
       reportedAmount: sum(contracts.publishedValue), amountsPresent: count(contracts.publishedValue),
@@ -43,8 +43,12 @@ async function queryStatistics() {
         total, observed_days as "observedDays"
       from weekly order by week_start desc, department
     `),
+    db.select({ municipality: contracts.municipality, department: contracts.department, total }).from(contracts)
+      .where(sql`lower(btrim(${contracts.municipality})) not in ('', 'no definido')`)
+      .groupBy(contracts.department, contracts.municipality)
+      .orderBy(desc(total), asc(contracts.department), asc(contracts.municipality)).limit(10),
   ]);
-  return { summary: summary[0], modalities, entities, daily, monthly, modifications, weekly: weekly.rows };
+  return { summary: summary[0], modalities, entities, daily, monthly, modifications, weekly: weekly.rows, municipalities };
 }
 
-export const readStatistics = cachePublicAggregate("statistics-v3", queryStatistics);
+export const readStatistics = cachePublicAggregate("statistics-v4", queryStatistics);

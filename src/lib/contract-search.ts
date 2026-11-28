@@ -5,13 +5,14 @@ const date = z.iso.date().or(z.literal("")).optional().default("");
 const amount = z.string().regex(/^\d{1,18}(?:\.\d{1,6})?$/).or(z.literal("")).optional().default("");
 const cursor = z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,3})?\|[A-Za-z0-9_.-]{1,100}$/).optional();
 const searchSchema = z.object({
-  q: text, entidad: text, codigoEntidad: text, proveedor: text, departamento: text, departamentoExacto: text, municipio: text,
+  q: text, entidad: text, codigoEntidad: text, proveedor: text, departamento: text, departamentoExacto: text, municipio: text, municipioExacto: text,
   modalidad: text, estado: text, categoria: text,
   desde: date, hasta: date, minimo: amount, maximo: amount,
   orden: z.enum(["recientes", "antiguos"]).optional().default("recientes"),
   cursor,
 }).refine(({ desde, hasta }) => !desde || !hasta || desde <= hasta)
-  .refine(({ departamento, departamentoExacto }) => !departamento || !departamentoExacto);
+  .refine(({ departamento, departamentoExacto }) => !departamento || !departamentoExacto)
+  .refine(({ departamentoExacto, municipio, municipioExacto }) => !municipioExacto || Boolean(departamentoExacto && !municipio));
 
 export type ContractSearch = z.output<typeof searchSchema>;
 export const parseContractSearch = (params: Record<string, string | string[] | undefined>) => searchSchema.safeParse(params);
