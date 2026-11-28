@@ -30,10 +30,9 @@ export default function HomePage() {
           <h2 id="pilot-coverage">Qué datos hay</h2>
           <dl>
             <div><dt>Fuente</dt><dd>SECOP II</dd></div>
-            <div><dt>Sede de las entidades</dt><dd>Antioquia</dd></div>
-            <div><dt>Periodo del piloto</dt><dd>Enero de 2026 · cobertura parcial</dd></div>
+            <div><dt>Alcance</dt><dd>Muestra parcial de contratos</dd></div>
           </dl>
-          <Link href="/estadisticas">Ver cifras y fechas de la muestra →</Link>
+          <Link href="/contratos#cobertura">Ver departamentos y fechas de la muestra →</Link>
           <Link href="/fuentes">Consultar las fuentes →</Link>
         </aside>
       </section>

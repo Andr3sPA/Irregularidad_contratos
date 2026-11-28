@@ -1,3 +1,5 @@
+import { TerritorialCoverageList } from "@/components/territorial-coverage";
+import { readCoverage } from "@/repositories/coverage";
 import Link from "next/link";
 import { connection } from "next/server";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -40,16 +42,15 @@ function Distribution({ id, title, rows }: {
 
 export default async function Page() {
   await connection();
-  const [statistics, signals, relationships] = await Promise.allSettled([readStatistics(), readRiskExplorer(), readRelationships()]);
+  const [statistics, signals, relationships, coverage] = await Promise.allSettled([readStatistics(), readRiskExplorer(), readRelationships(), readCoverage()]);
   const data = statistics.status === "fulfilled" ? statistics.value : null;
   const risk = signals.status === "fulfilled" ? signals.value : null;
   const summary = data?.summary;
   return (
     <>
-      <PageHeading title="Estadísticas">Distribución de los contratos SECOP II del piloto para entidades con sede en Antioquia.</PageHeading>
+      <PageHeading title="Estadísticas">Distribución y relaciones de los contratos SECOP II cargados.</PageHeading>
       <section aria-label="Cobertura de estadísticas" className="mb-6 border-l-4 border-teal-700 bg-white p-4">
-        <p>Cobertura parcial de enero de 2026. Las cifras corresponden a los contratos cargados desde SECOP II.</p>
-        {summary?.first && summary.last && <p className="mt-1">Firmas registradas del {dateLabel(summary.first)} al {dateLabel(summary.last)}.</p>}
+        <TerritorialCoverageList rows={coverage.status === "fulfilled" ? coverage.value : undefined} />
         <Link className="mt-2 inline-block underline" href="/fuentes">Consultar fuentes oficiales</Link>
       </section>
       {!data || !summary ? <p role="status">Las estadísticas no están disponibles en este momento.</p> : (
@@ -64,7 +65,7 @@ export default async function Page() {
             </div>
           </dl>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Distribution id="departamentos" title="Departamento de la entidad" rows={data.departments} />
+            <Distribution id="departamentos" title="Departamento de la entidad" rows={coverage.status === "fulfilled" ? coverage.value.map(({ department, total }) => ({ label: department, total })) : []} />
             <Distribution id="modalidades" title="Modalidades de contratación" rows={data.modalities} />
             <Distribution id="entidades" title="Entidades con más contratos en el piloto" rows={data.entities.map((entry) => ({
               ...entry, label: entry.label || entry.code, href: isPublicCode(entry.code) ? "/entidades/" + encodeURIComponent(entry.code) : undefined,

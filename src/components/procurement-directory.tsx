@@ -25,7 +25,7 @@ export async function ProcurementDirectory({ kind, searchParams }: { kind: Direc
 
   return (
     <>
-      <PageHeading title={title}>{entities ? "Entidades que aparecen en los contratos del piloto SECOP II." : "Proveedores identificados por código SECOP en el piloto de Antioquia."}</PageHeading>
+      <PageHeading title={title}>{entities ? "Entidades que aparecen en los contratos del piloto SECOP II." : "Proveedores identificados por código SECOP en la muestra de SECOP II."}</PageHeading>
       <form action={"/" + kind} className="mb-6 flex flex-wrap items-end gap-3 rounded border border-slate-300 bg-white p-4">
         <label className="block font-semibold">{entities ? "Nombre de entidad o código SECOP" : "Código SECOP"}
           <input name="q" defaultValue={q.length <= 120 ? q : ""} maxLength={120} className="mt-1 block w-full rounded border border-slate-400 p-2" />
@@ -63,11 +63,11 @@ export async function ProcurementProfile({ kind, id }: { kind: DirectoryKind; id
     <>
       <Link href={"/" + kind} className="mb-5 inline-block underline">Volver al directorio</Link>
       <PageHeading title={profile?.summary.name || (entities ? "Entidad " : "Proveedor ") + id}>
-        Código SECOP {id} · Cobertura parcial del piloto en Antioquia.
+        Código SECOP {id} · Muestra de SECOP II.
       </PageHeading>
       {!profile ? <p role="status">El perfil no está disponible en este momento.</p> : (
         <>
-          <p className="mb-5">Contratos en la muestra: {profile.summary.total}. {profile.summary.first && profile.summary.last
+          <p className="mb-5">Sede de las entidades: {profile.summary.departments.join(", ")}. Contratos en la muestra: {profile.summary.total}. {profile.summary.first && profile.summary.last
             ? `Firmas del ${dateLabel(profile.summary.first)} al ${dateLabel(profile.summary.last)}.` : ""}</p>
           <div className="mb-8 grid gap-5 lg:grid-cols-2">
             <section aria-labelledby="perfil-modalidades" className="border-t-2 border-stone-700 bg-white p-4">

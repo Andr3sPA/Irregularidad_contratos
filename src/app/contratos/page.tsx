@@ -1,3 +1,4 @@
+import { TerritorialCoverageList } from "@/components/territorial-coverage";
 import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
 import { contractPageLink, parseContractSearch, type ContractSearch } from "@/lib/contract-search";
@@ -14,7 +15,7 @@ const fields = [
   ["minimo", "Valor mínimo", "text"], ["maximo", "Valor máximo", "text"],
 ] as const;
 
-function Filters({ values }: { values?: ContractSearch }) {
+function Filters({ values, departments }: { values?: ContractSearch; departments?: string[] }) {
   const inputStyle = "mt-1 w-full rounded border border-slate-400 bg-white p-2";
   return (
     <form action="/contratos" className="mb-8 rounded border border-slate-300 bg-white p-5">
@@ -28,12 +29,15 @@ function Filters({ values }: { values?: ContractSearch }) {
           {fields.map(([name, label, type]) => (
             <label key={name} className="text-sm font-medium">
               {label}
-              <input name={name} type={type} defaultValue={values?.[name]} maxLength={120}
+              <input name={name} list={name === "departamento" && departments?.length ? "departamentos-cargados" : undefined} type={type} defaultValue={values?.[name]} maxLength={120}
                 inputMode={name === "minimo" || name === "maximo" ? "decimal" : undefined} className={inputStyle} />
             </label>
           ))}
         </div>
       </details>
+      {Boolean(departments?.length) && <datalist id="departamentos-cargados">
+        {departments?.map((department) => <option key={department} value={department} />)}
+      </datalist>}
       <div className="mt-5 flex flex-wrap items-end gap-4">
         <label className="text-sm font-medium">
           Orden
@@ -60,16 +64,12 @@ export default async function Page({ searchParams }: {
 
   return (
     <>
-      <PageHeading title="Contratos">Busca en el piloto de SECOP II para entidades ubicadas en Antioquia.</PageHeading>
-      <section className="mb-6 border-l-4 border-teal-700 bg-white p-4" aria-label="Cobertura del piloto">
-        <p>
-          {search?.coverage.total
-            ? `${new Intl.NumberFormat("es-CO").format(search.coverage.total)} contratos del piloto, con firmas del ${dateLabel(search.coverage.first!)} al ${dateLabel(search.coverage.last!)}. Cobertura parcial de enero de 2026.`
-            : "Cobertura parcial de enero de 2026."}
-        </p>
+      <PageHeading title="Contratos">Busca contratos cargados desde SECOP II por entidad, proveedor o territorio.</PageHeading>
+      <section id="cobertura" className="mb-6 border-l-4 border-teal-700 bg-white p-4" aria-label="Cobertura del piloto">
+        <TerritorialCoverageList rows={search?.coverage} />
         <Link className="mt-2 inline-block underline" href="/fuentes">Consultar fuentes oficiales</Link>
       </section>
-      <Filters values={parsed.success ? parsed.data : undefined} />
+      <Filters values={parsed.success ? parsed.data : undefined} departments={search?.coverage.map(({ department }) => department)} />
       {!parsed.success ? <p role="alert">Revisa los filtros o vuelve a la primera página.</p> : null}
       {parsed.success && !search ? <p role="status">La consulta de contratos no está disponible en este momento.</p> : null}
       {search && search.results.length === 0 ? <p role="status">No hay contratos para estos filtros.</p> : null}

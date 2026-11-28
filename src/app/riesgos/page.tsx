@@ -1,3 +1,5 @@
+import { TerritorialCoverageList } from "@/components/territorial-coverage";
+import { readCoverage } from "@/repositories/coverage";
 import Link from "next/link";
 import { connection } from "next/server";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -9,17 +11,17 @@ export const metadata = { title: "Señales de riesgo" };
 
 export default async function RiskPage() {
   await connection();
-  let view: Awaited<ReturnType<typeof readRiskExplorer>> | undefined;
-  try { view = await readRiskExplorer(); } catch { /* Conserva la metodología accesible. */ }
-
+  const [signals, coverage] = await Promise.allSettled([readRiskExplorer(), readCoverage()]);
+  const view = signals.status === "fulfilled" ? signals.value : undefined;
   return (
     <>
-      <PageHeading title="Señales de riesgo">Observaciones verificables sobre calidad de datos y cambios registrados en el piloto de SECOP II de Antioquia.</PageHeading>
+      <PageHeading title="Señales de riesgo">Observaciones verificables sobre calidad de datos y cambios registrados en los contratos cargados de SECOP II.</PageHeading>
       <Link href="/metodologia" className="mb-6 inline-block underline">Consultar metodología y umbrales</Link>
       {!view ? <p role="status">Los resultados no están disponibles en este momento.</p> : (
         <>
           <section className="mb-8 border-l-4 border-teal-700 bg-white p-4" aria-label="Cobertura de señales">
-            <p>La regla de completitud se aplica a {view.contracts.toLocaleString("es-CO")} contratos cargados con firmas de enero de 2026.</p>
+            <TerritorialCoverageList rows={coverage.status === "fulfilled" ? coverage.value : undefined} />
+            <p className="mt-2">La regla de completitud se aplica a {view.contracts.toLocaleString("es-CO")} contratos cargados.</p>
             <p className="mt-2">La evidencia de modificaciones contiene {view.modificationEvents} eventos en {view.contractsWithModifications} contratos. Los eventos pueden haberse registrado después del mes de firma.</p>
           </section>
           <section aria-labelledby="repetidas" className="mb-8">

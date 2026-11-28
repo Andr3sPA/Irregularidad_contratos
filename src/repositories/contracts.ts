@@ -1,5 +1,5 @@
-import { cachePublicAggregate } from "../lib/public-aggregate-cache";
-import { and, asc, desc, eq, gt, gte, ilike, lt, lte, max, min, count, or, sql } from "drizzle-orm";
+import { readCoverage } from "./coverage";
+import { and, asc, desc, eq, gt, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts } from "../db/schema";
 import { contractPageSize, type ContractSearch } from "../lib/contract-search";
@@ -58,12 +58,6 @@ export async function listContracts(filters: ContractSearch) {
     nextCursor: rows.length > contractPageSize && last ? last.signedAt + "|" + last.id : null,
   };
 }
-
-const readCoverage = cachePublicAggregate("contract-coverage-v1", async () => {
-  const [coverage] = await connectDatabase()
-    .select({ total: count(), first: min(contracts.signedAt), last: max(contracts.signedAt) }).from(contracts);
-  return coverage;
-});
 
 export async function searchContracts(filters: ContractSearch) {
   const [page, coverage] = await Promise.all([listContracts(filters), readCoverage()]);

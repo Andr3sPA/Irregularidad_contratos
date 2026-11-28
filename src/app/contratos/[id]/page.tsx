@@ -30,7 +30,7 @@ export default async function ContractDetail({ params }: Props) {
   return (
     <>
       <Link href="/contratos" className="mb-5 inline-block underline">Volver al buscador</Link>
-      <PageHeading title={record?.reference || id}>Contrato {id} · SECOP II · Piloto de Antioquia.</PageHeading>
+      <PageHeading title={record?.reference || id}>Contrato {id} · SECOP II{record ? ` · ${record.department}` : ""}.</PageHeading>
       {!record || !detail ? <p role="status">El contrato no está disponible en este momento.</p> : (
         <>
           <dl className="mb-8 grid gap-4 rounded border border-slate-300 bg-white p-5 sm:grid-cols-2">

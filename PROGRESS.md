@@ -170,3 +170,10 @@
 - Se aplicaron las migraciones en PGlite y se ejecutó el importador con datos oficiales reales. Caldas concilió 1.545 contratos y Quindío 3.062, todos únicos y sin descartes. Los dos alcances reanudaron tras el primer lote y la repetición no escribió filas. El checkpoint antioqueño quedó intacto.
 - Los dos alcances añadieron 3.719.168 bytes de tamaño lógico local. Las URL pasaron la validación de dominio y ruta. Una solicitud HTTP automatizada a cada ficha de muestra devolvió 403 y queda por verificar la apertura de expedientes en navegador.
 - Se completaron 9.2 y 9.3. El siguiente cambio del portal (9.4) es mostrar la cobertura por territorio y ventana. La auditoría de retención sigue en validación hasta contrastar el consumo con Neon. No se cambiaron código, esquema, .env ni despliegue.
+
+### Cobertura territorial en el portal
+
+- El buscador, Estadísticas y Riesgos presentan el total y las fechas extremas de firma por sede de la entidad. El buscador sugiere departamentos disponibles sin quitar el filtro de texto. Las fichas reflejan su propia sede o las sedes presentes en su muestra.
+- Inicio conserva la generación estática y enlaza directamente a la cobertura efectiva. La consulta agrupada se comparte entre las tres páginas y se revalida a los cinco minutos. Estadísticas reutiliza esos resultados para su distribución departamental.
+- La cobertura se calcula a partir de los contratos cargados. Los extremos de fecha pueden contener huecos. No se cargaron datos en Neon ni se cambió la configuración de Vercel.
+- Pasaron 20 pruebas unitarias, ESLint, TypeScript, el build y 28 pruebas Playwright. En el servidor de producción local, Estadísticas y Riesgos realizaron cero solicitudes a Neon con caché caliente. El buscador y el CSV realizaron una cada uno.

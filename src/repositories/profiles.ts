@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, min, ne, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, min, ne, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopExecution, secopModifications } from "../db/schema";
 
@@ -24,7 +24,7 @@ export async function readProfile(kind: DirectoryKind, id: string) {
   const filter = eq(entities ? contracts.entityCode : contracts.supplierCode, id);
   const peerCode = entities ? contracts.supplierCode : contracts.entityCode;
   const [summary, records, modalities, peers] = await db.batch([
-    db.select({ total: count(), first: min(contracts.signedAt), last: max(contracts.signedAt), ...(entities ? { name: max(contracts.entityName) } : {}) })
+    db.select({ total: count(), departments: sql<string[]>`coalesce(json_agg(distinct ${contracts.department} order by ${contracts.department}), '[]'::json)`, first: min(contracts.signedAt), last: max(contracts.signedAt), ...(entities ? { name: max(contracts.entityName) } : {}) })
       .from(contracts).where(filter),
     db.select({ id: contracts.id, reference: contracts.reference, signedAt: contracts.signedAt, entity: contracts.entityName })
       .from(contracts).where(filter).orderBy(desc(contracts.signedAt), desc(contracts.id)).limit(20),

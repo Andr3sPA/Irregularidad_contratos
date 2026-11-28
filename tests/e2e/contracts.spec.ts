@@ -23,6 +23,8 @@ test("usa filtros combinados, páginas acotadas y URLs compartibles", async ({ p
   expect(nextPage).not.toEqual(firstPage);
   await page.reload();
   await expect(page.getByLabel("Departamento de la entidad")).toHaveValue("Antioquia");
+  await expect(page.locator('datalist#departamentos-cargados option[value="Antioquia"]')).toHaveCount(1);
+  await expect(page.getByRole("region", { name: "Cobertura del piloto" })).toContainText("01/01/2026 al 09/01/2026");
   await expect(page.getByLabel("Firma desde")).toHaveValue("2026-01-01");
   await page.goto("/contratos?departamento=__sin_resultados__");
   await expect(page.getByRole("status")).toContainText("No hay contratos");
