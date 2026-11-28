@@ -225,3 +225,10 @@
 - Al seguir los enlaces, quedan visibles los filtros aplicados. La paginación y el CSV reutilizan los parámetros. La lista no precarga consultas y conserva la caché existente. EXPLAIN confirmó que el filtro exacto con fechas usa el índice secop_ii_contracts_pilot_cursor en Neon.
 - No se publicaron nuevos contratos ni se modificaron variables o infraestructura.
 - Pasaron 24 pruebas unitarias, ESLint, TypeScript, el build y 30 pruebas Playwright. Los recorridos de escritorio y móvil verificaron navegación desde Estadísticas, el filtro exacto y su propagación al CSV.
+
+### Días con contratos en la cobertura territorial
+
+- La cobertura del buscador, Estadísticas y Riesgos muestra días distintos con firmas cargadas y días calendario entre la primera y última fecha por sede. El indicador describe la distribución del piloto dentro del rango.
+- El conteo se calcula en el agregado compartido, utiliza la misma revalidación de cinco minutos y no añade una consulta por ruta.
+- No se cargaron datos, se agregaron variables o se desplegó el sitio.
+- Se comprobó el cálculo de días con un hueco, varias firmas el mismo día y un rango de un día. Antioquia mostró 9 de 9 días en el rango del 1 al 9 de enero. Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, el build y 12 pruebas Playwright.

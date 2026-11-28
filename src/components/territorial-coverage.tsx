@@ -10,9 +10,9 @@ export function TerritorialCoverageList({ rows }: { rows?: TerritorialCoverage }
 
   return (
     <>
-      <p>Muestra parcial de SECOP II por sede registrada de la entidad. Las fechas indican la primera y la última firma cargadas.</p>
+      <p>Muestra parcial de SECOP II por sede registrada de la entidad. El rango va de la primera a la última firma cargada. La presencia de contratos por día describe la muestra.</p>
       <ul className="mt-2 space-y-1">
-        {rows.map(({ department, total, first, last }) => (
+        {rows.map(({ department, total, first, last, observedDays, calendarDays }) => (
           <li key={department}>
             <strong>
               {first && last ? (
@@ -28,6 +28,11 @@ export function TerritorialCoverageList({ rows }: { rows?: TerritorialCoverage }
               ) : department}
             </strong> · {integer.format(total)} {total === 1 ? "contrato" : "contratos"}
             {first && last ? ` · Firmas del ${dateLabel(first)} al ${dateLabel(last)}.` : ""}
+            {first && last && (
+              <span className="block text-sm text-slate-700">
+                {integer.format(observedDays)} de {integer.format(calendarDays)} días del rango con contratos cargados.
+              </span>
+            )}
           </li>
         ))}
       </ul>

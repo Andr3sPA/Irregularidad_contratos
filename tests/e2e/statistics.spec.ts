@@ -9,6 +9,8 @@ test("muestra cobertura, distribuciones y vínculos de las estadísticas del pil
   await page.goto("/estadisticas");
   await expect(page.getByRole("region", { name: "Cobertura de estadísticas" }))
     .toContainText("01/01/2026 al 09/01/2026");
+  await expect(page.getByRole("region", { name: "Cobertura de estadísticas" }))
+    .toContainText("9 de 9 días del rango con contratos cargados");
   await expect(page.getByRole("region", { name: "Departamento de la entidad" })).toContainText("Antioquia");
   await expect(page.getByRole("region", { name: "Contratos por día de firma" }).getByRole("listitem")).toHaveCount(9);
   await expect(page.getByRole("region", { name: "Entidades con más contratos en el piloto" }).getByRole("link").first())
