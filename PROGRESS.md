@@ -177,3 +177,10 @@
 - Inicio conserva la generación estática y enlaza directamente a la cobertura efectiva. La consulta agrupada se comparte entre las tres páginas y se revalida a los cinco minutos. Estadísticas reutiliza esos resultados para su distribución departamental.
 - La cobertura se calcula a partir de los contratos cargados. Los extremos de fecha pueden contener huecos. No se cargaron datos en Neon ni se cambió la configuración de Vercel.
 - Pasaron 20 pruebas unitarias, ESLint, TypeScript, el build y 28 pruebas Playwright. En el servidor de producción local, Estadísticas y Riesgos realizaron cero solicitudes a Neon con caché caliente. El buscador y el CSV realizaron una cada uno.
+
+### Control de espacio antes de publicar
+
+- La ingesta SECOP II comprueba el espacio al arrancar y antes de confirmar cada lote de hasta 100 filas. Se reserva 1 MB bajo el corte operativo de 800.000.000 bytes. La comprobación solo corre durante la ingesta.
+- Se simuló el umbral de 799.000.000 bytes en PGlite. Quedaron exactamente 100 contratos y el checkpoint del primer lote. Al restaurar la lectura normal del tamaño, la carga reanudó hasta 105 contratos únicos. Una prueba de Quindío también cargó 105 contratos únicos.
+- La auditoría de solo lectura reportó 14.761.984 bytes lógicos y 5.000 contratos del piloto en Neon. Falta comprobar la versión con cobertura territorial en producción y contrastar con el panel antes de publicar Caldas y Quindío. Se documentó la secuencia en docs/DEPLOYMENT.md.
+- Pasaron 21 pruebas unitarias, ESLint, TypeScript y el build. No se agregaron credenciales, escrituras en Neon ni cambios de Vercel.
