@@ -198,3 +198,10 @@
 - Con el build de producción local, las tres rutas mostraron 5.000 contratos de Antioquia con firmas del 1 al 9 de enero de 2026. El comando rechazó Caldas, que todavía no figura, y un origen HTTP externo. La validación del despliegue público sigue pendiente de contar con su URL.
 - No se escribieron datos en Neon ni se modificaron variables o la configuración de Vercel.
 - Pasaron 21 pruebas unitarias, ESLint, TypeScript y el build de producción.
+
+### Protección contra reingesta de periodos retirados
+
+- La ingesta SECOP II valida el corte explícito antes de conectarse a PostgreSQL. Una ventana que empieza antes del corte queda bloqueada, aunque se pida reinicio. El corte está desactivado y retiene los alcances actuales.
+- Se probó el inicio en el corte, la configuración desactivada, una fecha inválida y el rechazo de un reinicio que cruzaría el corte. Una vista previa de Antioquia consultó SECOP II sin abrir Neon.
+- Se avanzó en 10.3. Queda validar el procedimiento de limpieza con respaldo, restauración y conciliación en una base aislada. No se borraron datos ni se cambió .env.
+- Pasaron 24 pruebas unitarias, ESLint, TypeScript y el build de producción.

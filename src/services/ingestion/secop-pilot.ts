@@ -3,6 +3,7 @@ import { connectDatabase } from "../../db/client.ts";
 import { secopContracts, secopProcesses } from "../../db/schema/index.ts";
 import { checkStorageBudget, secopBatchReserveBytes } from "./storage-budget.ts";
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
+import { assertSecopWindowRetained, secopRetentionCutoff } from "./secop-retention.ts";
 import { resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
 
@@ -22,13 +23,14 @@ const batchSize = 100;
 export const pilotLimit = 5000;
 
 export async function importPilot(limit: number, apply: boolean, { restart = false, batches = 50, cycle = false, scope = "antioquia" as PilotScopeName } = {}) {
-  const { checkpoint: scopeKey } = resolvePilotScope(scope);
+  const { checkpoint: scopeKey, from } = resolvePilotScope(scope);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > pilotLimit) {
     throw new Error(`El límite debe estar entre 1 y ${pilotLimit}.`);
   }
   if (!Number.isSafeInteger(batches) || batches < 1 || batches > 50 || ((restart || cycle) && !apply)) {
     throw new Error("Opciones de sincronización no válidas.");
   }
+  if (apply) assertSecopWindowRetained(from, secopRetentionCutoff);
   const db = apply ? connectDatabase() : undefined;
   const databaseBytes = db ? await checkStorageBudget(db, secopBatchReserveBytes) : null;
   let checkpoint = db ? await getCheckpoint(db, scopeKey, restart, cycle ? limit : undefined) : undefined;

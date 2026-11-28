@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
 import { pilotScopeName } from "../src/services/sources/secop-scope.ts";
+import { SecopRetentionError } from "../src/services/ingestion/secop-retention.ts";
 import { StorageBudgetError } from "../src/services/ingestion/storage-budget.ts";
 import { importPilot } from "../src/services/ingestion/secop-pilot.ts";
 
@@ -16,7 +17,10 @@ try {
     }));
   }
 } catch (error) {
-  if (error instanceof StorageBudgetError) console.error(error.message);
-  console.error("La importación no terminó. Verifica la conectividad, las migraciones y el límite (1–5000). Ejecuta el mismo comando para reanudar desde el último lote confirmado.");
+  if (error instanceof StorageBudgetError || error instanceof SecopRetentionError) {
+    console.error(error.message);
+  } else {
+    console.error("La importación no terminó. Verifica la conectividad, las migraciones y el límite (1–5000). Ejecuta el mismo comando para reanudar desde el último lote confirmado.");
+  }
   process.exitCode = 1;
 }
