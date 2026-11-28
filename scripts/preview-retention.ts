@@ -1,0 +1,76 @@
+import { parseArgs } from "node:util";
+import { sql } from "drizzle-orm";
+import { z } from "zod";
+import { connectDatabase } from "../src/db/client.ts";
+import { incompleteContract } from "../src/services/risk-engine/contract-predicates.ts";
+import { riskRules } from "../src/services/risk-engine/rules.ts";
+
+try {
+  const { values } = parseArgs({ options: { before: { type: "string" } } });
+  const cutoff = z.iso.date().parse(values.before);
+  const result = await connectDatabase().execute<{
+    territorios: Record<string, string>[];
+    procesos_sin_referencias_restantes: string;
+  }>(sql`
+    with candidates as (
+      select id, department, process_id, ${incompleteContract} as incomplete
+      from secop_ii_contracts
+      where signed_at < ${cutoff}::date
+    ), modifications as (
+      select m.contract_id, count(*) as events,
+        count(*) filter (where m.kind = ${riskRules.modifications.kind}) as general_events
+      from secop_ii_modifications m join candidates c on c.id = m.contract_id
+      group by m.contract_id
+    ), executions as (
+      select e.contract_id, count(*) as events
+      from secop_ii_execution_rows e join candidates c on c.id = e.contract_id
+      group by e.contract_id
+    ), impact as (
+      select c.department, count(*) as candidatos,
+        coalesce(sum(m.events), 0) as modificaciones,
+        coalesce(sum(e.events), 0) as filas_ejecucion,
+        count(*) filter (where c.incomplete) as senales_completitud,
+        count(*) filter (where m.general_events >= ${riskRules.modifications.threshold}) as senales_modificaciones
+      from candidates c
+      left join modifications m on m.contract_id = c.id
+      left join executions e on e.contract_id = c.id
+      group by c.department
+    ), territory as (
+      select department, count(*) as total
+      from secop_ii_contracts
+      group by department
+    )
+    select coalesce((
+      select json_agg(row_to_json(summary) order by summary.departamento)
+      from (
+        select t.department as departamento, t.total::text as total,
+          coalesce(i.candidatos, 0)::text as candidatos,
+          (t.total - coalesce(i.candidatos, 0))::text as restantes,
+          coalesce(i.modificaciones, 0)::text as modificaciones,
+          coalesce(i.filas_ejecucion, 0)::text as filas_ejecucion,
+          coalesce(i.senales_completitud, 0)::text as senales_completitud,
+          coalesce(i.senales_modificaciones, 0)::text as senales_modificaciones
+        from territory t left join impact i on i.department = t.department
+      ) summary
+    ), '[]'::json) as territorios,
+    (
+      select count(distinct c.process_id)::text
+      from candidates c
+      where c.process_id is not null and not exists (
+        select 1 from secop_ii_contracts kept
+        where kept.process_id = c.process_id and kept.signed_at >= ${cutoff}::date
+      )
+    ) as procesos_sin_referencias_restantes
+  `);
+  const [report] = result.rows;
+  console.log(`Simulación SECOP II · firmas anteriores a ${cutoff} · solo lectura`);
+  console.table(report.territorios);
+  console.log(`Procesos que perderían todas sus referencias: ${report.procesos_sin_referencias_restantes}.`);
+} catch (error) {
+  if (error instanceof z.ZodError || (error instanceof TypeError && "code" in error && typeof error.code === "string" && error.code.startsWith("ERR_PARSE_ARGS"))) {
+    console.error("Indica únicamente --before=AAAA-MM-DD con una fecha válida.");
+  } else {
+    console.error("No se pudo simular el corte. Revisa la conexión y permisos de lectura de SECOP II.");
+  }
+  process.exitCode = 1;
+}

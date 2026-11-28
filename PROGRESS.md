@@ -149,3 +149,10 @@
 - Se midió Neon con una auditoría de solo lectura. PostgreSQL reportó 14.761.984 bytes y 5.000 contratos SECOP II en el piloto antioqueño. Esta medida complementa los 0,04 GB observados en el panel de Neon.
 - Se agregó npm run db:storage y el plan de retención 10.1–10.3. La propuesta conserva una ventana explícita de detalle y evalúa agregados históricos, evidencia y exclusión de ventanas caducadas de la sincronización. No se borraron datos ni se agregaron credenciales.
 - npm run db:storage se ejecutó correctamente contra Neon. Pasaron ESLint del script y la comprobación de tipos.
+
+### Simulación de retención para SECOP II
+
+- Se agregó npm run db:retention:preview con un corte excluyente validado y agregados por territorio. La consulta cuenta modificaciones, ejecución, procesos que perderían referencias y señales del portal que quedarían afectadas.
+- En Neon, la simulación al 1 de febrero de 2026 arrojó 5.000 candidatos y cero restantes para Antioquia, con 104 modificaciones, 704 filas de ejecución, 43 procesos sin referencias y dos señales de modificaciones repetidas. Se rechazaron una fecha inválida y la opción de escritura.
+- La tarea 10.2 queda EN VALIDACIÓN hasta medir crecimiento real en los lotes aislados. La simulación no cambia la cobertura publicada ni requiere nuevas variables de entorno.
+- El corte al 1 de enero devolvió cero candidatos. Pasaron 20 pruebas unitarias, ESLint de los archivos modificados, TypeScript, build y cuatro casos de Playwright de riesgos y metodología.

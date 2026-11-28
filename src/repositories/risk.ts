@@ -1,26 +1,22 @@
-import { asc, count, desc, eq, gte, or, sql } from "drizzle-orm";
+import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopModifications as modifications } from "../db/schema";
 import { evaluateCompleteness, evaluateModifications, riskRules } from "../services/risk-engine/rules";
 
-const missingSubject = sql`nullif(regexp_replace(${contracts.subject}, '^\\s+|\\s+$', '', 'g'), '') is null`;
-const missingModality = sql`nullif(regexp_replace(${contracts.modality}, '^\\s+|\\s+$', '', 'g'), '') is null`;
-const missingStatus = sql`nullif(regexp_replace(${contracts.status}, '^\\s+|\\s+$', '', 'g'), '') is null`;
-const missingValue = sql`${contracts.publishedValue} is null`;
+import { incompleteContract } from "../services/risk-engine/contract-predicates";
 
 export async function readRiskExplorer() {
   const db = connectDatabase();
-  const missing = or(missingSubject, missingModality, missingStatus, missingValue);
   const general = eq(modifications.kind, riskRules.modifications.kind);
   const eventCount = count(modifications.id);
   const [pilot, loadedModifications, incompleteCount, incompleteRows, repeatCount, repeatRows] = await db.batch([
     db.select({ total: count() }).from(contracts),
     db.select({ total: count(), contracts: sql<number>`count(distinct ${modifications.contractId})::int` }).from(modifications),
-    db.select({ total: count() }).from(contracts).where(missing),
+    db.select({ total: count() }).from(contracts).where(incompleteContract),
     db.select({
       id: contracts.id, reference: contracts.reference, subject: contracts.subject, modality: contracts.modality,
       status: contracts.status, publishedValue: contracts.publishedValue,
-    }).from(contracts).where(missing).orderBy(asc(contracts.id)).limit(20),
+    }).from(contracts).where(incompleteContract).orderBy(asc(contracts.id)).limit(20),
     db.select({ total: count() }).from(db.select({ id: modifications.contractId }).from(modifications)
       .where(general).groupBy(modifications.contractId).having(gte(eventCount, riskRules.modifications.threshold)).as("repeat_groups")),
     db.select({

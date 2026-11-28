@@ -34,3 +34,13 @@ Ejecutar `npm run db:storage` para consultar tamaño lógico, peso de índices, 
 Línea base del 27 de noviembre de 2026. PostgreSQL reportó 14.761.984 bytes. La tabla de contratos SECOP II ocupó 4.661.248 bytes, incluidos 696.320 bytes de índices, y el conteo exacto devolvió 5.000 contratos de Antioquia firmados en enero de 2026.
 
 El retiro futuro de detalle debe tratar primero las referencias en modificaciones y ejecución y eliminar un proceso solo si ya no lo referencia ningún contrato. Cualquier resumen conservado llevará fuente y cobertura. PostgreSQL reutiliza espacio liberado mediante VACUUM ordinario y normalmente no reduce de inmediato el tamaño del archivo. No programar VACUUM FULL durante el servicio. [Documentación de PostgreSQL](https://www.postgresql.org/docs/current/routine-vacuuming.html)
+
+### Simulación de un corte de retención
+
+```sh
+npm run db:retention:preview -- --before=2026-02-01
+```
+
+El corte se interpreta como medianoche del día indicado y solo considera firmas estrictamente anteriores. La simulación muestra el universo actual, candidatos y contratos restantes por sede, además de modificaciones, filas de ejecución y señales que dependen del detalle de los candidatos. Las señales por regla pueden coincidir sobre el mismo contrato. El recuento global de procesos incluye solo aquellos que perderían todas las referencias. Se consulta SECOP II con la conexión existente y solo se devuelven agregados.
+
+El corte de ejemplo aplica al piloto de enero completo y sirve para verificar el impacto máximo. El reporte no aplica excepciones de conservación, no decide qué retirar y no estima los bytes que se liberarían. Los lotes departamentales aislados servirán para medir el espacio que añade cada importación. SECOP I, restauración, conservación de evidencia y exclusión de reingestas se validarán antes de habilitar cualquier limpieza.
