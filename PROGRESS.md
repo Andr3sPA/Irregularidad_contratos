@@ -191,3 +191,10 @@
 - Se probaron la relectura idéntica y las actualizaciones reales en PostgreSQL embebido. Los contratos eran de la fuente oficial y el proceso vinculado era una fixture identificada de prueba. Se compararon los identificadores de versión física antes y después de cada relectura, incluyendo un valor que pasó a nulo.
 - No requirió cambios de esquema, variables ni servicios. No se publicaron Caldas y Quindío ni se escribieron datos en Neon.
 - Pasaron 21 pruebas unitarias, ESLint, TypeScript y el build de producción.
+
+### Verificación del portal antes de ampliar la cobertura
+
+- Se agregó npm run portal:check para comparar los recuentos y fechas visibles en Contratos, Estadísticas y Riesgos contra un origen público. El comando verifica además un departamento cuando se indica, usa Playwright y no requiere acceso directo a Neon.
+- Con el build de producción local, las tres rutas mostraron 5.000 contratos de Antioquia con firmas del 1 al 9 de enero de 2026. El comando rechazó Caldas, que todavía no figura, y un origen HTTP externo. La validación del despliegue público sigue pendiente de contar con su URL.
+- No se escribieron datos en Neon ni se modificaron variables o la configuración de Vercel.
+- Pasaron 21 pruebas unitarias, ESLint, TypeScript y el build de producción.

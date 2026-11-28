@@ -82,6 +82,8 @@ El trabajo actual utiliza Vercel Hobby para pruebas. Antes de habilitar monetiza
 
 Primero comprobar en producción que el buscador muestra la cobertura por departamento y fechas (cambio 9.4), e inspeccionar el panel de Neon para verificar el margen disponible. Usar `npm run db:storage` desde la carpeta local antes y después de cada departamento. Comparar la medición lógica con la del panel. Conservar el resultado previo y el recuento de Socrata del mismo día.
 
+Desde la carpeta local, verificar la versión pública con `npm run portal:check -- --url=https://tu-dominio --department=Antioquia`. El comando usa el Chromium de Playwright y comprueba que Contratos, Estadísticas y Riesgos muestran la misma cobertura. Tras cargar cada lote territorial, repetir con Caldas o Quindío para confirmar que ya figura. Reemplazar tu-dominio por el origen del despliegue, sin rutas ni credenciales. Es una verificación de solo lectura y no requiere variables. Si falta el navegador, se instala con `npx playwright install chromium`.
+
 Cargar primero Caldas en ejecuciones de hasta cinco lotes de cien filas. Repetir el mismo comando hasta que la salida indique `exhausted: true`. Conciliar la cantidad cargada, abrir el buscador con el filtro territorial y comprobar fechas y fuentes. Solo después, repetir el proceso con Quindío:
 
 ```sh
