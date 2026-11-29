@@ -90,3 +90,7 @@ El importador de evidencia acepta `--scope=caldas`, `--scope=quindio` o `--scope
 En la primera carga se consultaron 25 contratos por departamento. Caldas aportó 21 modificaciones y cero filas de ejecución para esa muestra. Quindío aportó 34 modificaciones y 40 filas de ejecución. La ausencia de filas en la muestra local no permite concluir que falte evidencia en el expediente oficial.
 
 En Risaralda, los primeros 25 contratos de la ventana aportaron 12 modificaciones asociadas a ocho contratos y cero filas de ejecución en la consulta. Se comprobó una ficha pública con modificaciones después de escribir en Neon.
+
+Para ampliar la muestra, guardar el valor `nextAfter` de una ejecución exitosa y pasarlo como `--after` en la siguiente ejecución con el mismo alcance. El cursor usa fecha de firma e ID como desempate. Un ID de otro alcance se rechaza. Un valor nulo indica que no había más contratos al consultar ese alcance. Se puede validar cada tanda sin `--apply` antes de escribir y continuar solo tras la ejecución exitosa.
+
+La segunda tanda de Risaralda revisó los contratos 26 a 50 en ese orden. Se conciliaron 12 modificaciones en cada tanda, para un total de 24 modificaciones en 14 contratos. El último cursor confirmado es `CO1.PCCNTR.8833497`.

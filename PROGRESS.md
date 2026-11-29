@@ -290,3 +290,10 @@
 - Se revisaron los primeros 25 contratos de la ventana del 12 al 18 de enero de 2026. La vista previa y la carga acotada coincidieron en 12 modificaciones y cero filas de ejecución. Se verificó en Neon que las modificaciones corresponden a ocho contratos de Risaralda.
 - La ficha pública CO1.PCCNTR.8823090 respondió HTTP 200 con la sección de modificaciones poblada. PostgreSQL reportó 20.193.280 bytes lógicos después de la carga, 16.384 bytes más que la medición anterior.
 - La muestra abarca 25 de los 2.956 contratos de Risaralda. Se reutilizó el importador existente y no cambió el código, .env o la configuración de Vercel.
+
+### Continuación de la ingesta de evidencia
+
+- El importador devuelve nextAfter e incorpora --after para avanzar por fecha de firma e identificador. Rechaza el cursor de otro alcance y conserva el presupuesto por tanda.
+- Se probó una primera página y una segunda página de Risaralda en vista previa, así como el rechazo en Quindío. Se cargó la segunda tanda, con 12 modificaciones adicionales y cero filas de ejecución en esos 25 contratos.
+- La conciliación verificó los límites de las dos tandas y 24 modificaciones en 14 de los primeros 50 contratos revisados. La ficha pública CO1.PCCNTR.8801719 mostró las modificaciones de la segunda tanda. El próximo cursor es CO1.PCCNTR.8833497. No se cambiaron credenciales ni el despliegue.
+- Se verificó también el final con cero contratos y nextAfter nulo. Pasaron 24 pruebas unitarias, TypeScript y ESLint del importador.
