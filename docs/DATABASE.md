@@ -64,6 +64,8 @@ La expansión pública sigue condicionada a que el portal muestre la cobertura r
 
 Los conflictos por ID actualizan contratos y procesos solo cuando cambia algún campo importado. PostgreSQL compara los valores persistidos con los entrantes mediante IS DISTINCT FROM, incluyendo transiciones a o desde nulo. El checkpoint sigue avanzando en la misma transacción aunque el lote sea idéntico. Sus contadores describen filas leídas y vínculos encontrados. La optimización evita crear versiones de filas idénticas durante ciclos de sincronización.
 
+El importador de evidencia aplica la misma comparación a modificaciones y filas de ejecución. Al repetir una tanda sin cambios, conserva las filas y sus versiones físicas, reduciendo escrituras y trabajo de PostgreSQL en Neon.
+
 ### Protección contra reingesta de ventanas retiradas
 
 La política de escritura de SECOP II consulta el corte explícito de `src/services/ingestion/secop-retention.ts` antes de abrir PostgreSQL o modificar checkpoints. El corte permanece desactivado hasta aprobar la retención. Si se activa, cualquier ventana cuyo inicio sea anterior al corte se bloquea íntegramente, incluso cuando se pide reiniciar o empezar un nuevo ciclo. Una ventana que cruza el corte requiere un alcance nuevo, con inicio igual o posterior al corte y su propio checkpoint, para publicar solo la parte vigente. El programador deberá apuntar a ese nuevo alcance en la misma entrega.

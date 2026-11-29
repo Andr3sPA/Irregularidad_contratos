@@ -1,23 +1,11 @@
-import { getTableColumns, sql } from "drizzle-orm";
 import { connectDatabase } from "../../db/client.ts";
 import { secopContracts, secopProcesses } from "../../db/schema/index.ts";
 import { checkStorageBudget, secopBatchReserveBytes } from "./storage-budget.ts";
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
 import { assertSecopWindowRetained, secopRetentionCutoff } from "./secop-retention.ts";
+import { changedByImport } from "./changed-by-import.ts";
 import { resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
-
-function changedByImport(table: typeof secopContracts | typeof secopProcesses, row: object) {
-  const entries = Object.entries(getTableColumns(table)).filter(([key]) => key !== "id" && Object.hasOwn(row, key));
-  const incoming = entries.map(([key, column]) => ({
-    key, column, value: sql`excluded.${sql.identifier(column.name)}`,
-  }));
-  return {
-    set: Object.fromEntries(incoming.map(({ key, value }) => [key, value])),
-    setWhere: sql`row(${sql.join(incoming.map(({ column }) => column), sql`, `)})
-      is distinct from row(${sql.join(incoming.map(({ value }) => value), sql`, `)})`,
-  };
-}
 
 const batchSize = 100;
 export const pilotLimit = 5000;

@@ -5,6 +5,7 @@ import { connectDatabase } from "../src/db/client.ts";
 import { secopContracts, secopExecution, secopModifications } from "../src/db/schema/index.ts";
 import { querySecop } from "../src/services/sources/secop.ts";
 import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
+import { changedByImport } from "../src/services/ingestion/changed-by-import.ts";
 import { checkStorageBudget, secopBatchReserveBytes, StorageBudgetError } from "../src/services/ingestion/storage-budget.ts";
 
 const id = z.string().regex(/^[A-Za-z0-9_.~-]{1,100}$/);
@@ -95,16 +96,12 @@ try {
 
   if (values.apply && (modifications.size || executions.size)) {
     await checkStorageBudget(db, secopBatchReserveBytes);
-    const modificationWrite = modifications.size ? db.insert(secopModifications).values([...modifications.values()])
-      .onConflictDoUpdate({ target: secopModifications.id, set: {
-        contractId: sql`excluded.contract_id`, kind: sql`excluded.kind`, registeredAt: sql`excluded.registered_at`,
-      } }) : undefined;
-    const executionWrite = executions.size ? db.insert(secopExecution).values([...executions.values()])
-      .onConflictDoUpdate({ target: secopExecution.id, set: {
-        contractId: sql`excluded.contract_id`, kind: sql`excluded.kind`, createdAt: sql`excluded.created_at`,
-        expectedAt: sql`excluded.expected_at`, deliveredAt: sql`excluded.delivered_at`,
-        expectedProgress: sql`excluded.expected_progress`, reportedProgress: sql`excluded.reported_progress`,
-      } }) : undefined;
+    const modificationRows = [...modifications.values()];
+    const executionRows = [...executions.values()];
+    const modificationWrite = modificationRows.length ? db.insert(secopModifications).values(modificationRows)
+      .onConflictDoUpdate({ target: secopModifications.id, ...changedByImport(secopModifications, modificationRows[0]) }) : undefined;
+    const executionWrite = executionRows.length ? db.insert(secopExecution).values(executionRows)
+      .onConflictDoUpdate({ target: secopExecution.id, ...changedByImport(secopExecution, executionRows[0]) }) : undefined;
     if (modificationWrite && executionWrite) await db.batch([modificationWrite, executionWrite]);
     else if (modificationWrite) await modificationWrite;
     else if (executionWrite) await executionWrite;
