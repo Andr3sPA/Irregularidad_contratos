@@ -377,3 +377,8 @@
 
 - Desde `CO1.PCCNTR.8848055`, la consulta de solo lectura devolvió 25 contratos, 18 modificaciones y 67 filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8842195`.
 - La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
+
+### Continuación de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8842195`, la consulta de solo lectura devolvió 25 contratos, 46 modificaciones y 1 fila de ejecución. El cursor siguiente es `CO1.PCCNTR.8854511`.
+- La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
