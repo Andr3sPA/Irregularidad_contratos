@@ -1,11 +1,12 @@
 import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, min, ne, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopExecution, secopModifications } from "../db/schema";
+import { cachePublicAggregate } from "../lib/public-aggregate-cache";
 
 export type DirectoryKind = "entidades" | "proveedores";
 export const directoryPageSize = 30;
 
-export async function readDirectory(kind: DirectoryKind, query: string, cursor: string) {
+async function queryDirectory(kind: DirectoryKind, query: string, cursor: string) {
   const db = connectDatabase();
   const entities = kind === "entidades";
   const code = entities ? contracts.entityCode : contracts.supplierCode;
@@ -18,7 +19,7 @@ export async function readDirectory(kind: DirectoryKind, query: string, cursor: 
     .orderBy(asc(code)).limit(directoryPageSize + 1);
 }
 
-export async function readProfile(kind: DirectoryKind, id: string) {
+async function queryProfile(kind: DirectoryKind, id: string) {
   const db = connectDatabase();
   const entities = kind === "entidades";
   const filter = eq(entities ? contracts.entityCode : contracts.supplierCode, id);
@@ -37,7 +38,7 @@ export async function readProfile(kind: DirectoryKind, id: string) {
   return { summary: summary[0], records, modalities, peers };
 }
 
-export async function readContract(id: string) {
+async function queryContract(id: string) {
   const db = connectDatabase();
   const [contractsFound, modifications, execution] = await db.batch([
     db.select({
@@ -58,3 +59,16 @@ export async function readContract(id: string) {
   ]);
   return { contract: contractsFound[0], modifications, execution };
 }
+
+export const readDirectory = cachePublicAggregate<Awaited<ReturnType<typeof queryDirectory>>, [DirectoryKind, string, string]>(
+  "directory-v1",
+  queryDirectory,
+);
+export const readProfile = cachePublicAggregate<Awaited<ReturnType<typeof queryProfile>>, [DirectoryKind, string]>(
+  "profile-v1",
+  queryProfile,
+);
+export const readContract = cachePublicAggregate<Awaited<ReturnType<typeof queryContract>>, [string]>(
+  "contract-v1",
+  queryContract,
+);

@@ -352,3 +352,9 @@
 - No se pasó `--apply`, no se consultó Neon ni se escribió información. No se requiere una variable nueva; la ejecución con base local necesitará `DATABASE_URL` en el entorno correspondiente.
 - Tras instalar dependencias y configurar `DATABASE_URL`, el siguiente comando acotado puede continuar sin escrituras:
   `npm run secop:evidence -- --scope=risaralda --after=CO1.PCCNTR.8823987 --limit=25`
+
+### Caché de directorios y fichas
+
+- La utilidad compartida de agregados públicos acepta ahora argumentos de caché y conserva el TTL de 300 segundos.
+- Directorios, perfiles y fichas reutilizan consultas públicas durante cinco minutos, reduciendo solicitudes repetidas a Neon en Vercel Free/Hobby.
+- Se añadió una prueba unitaria enfocada a la propagación de argumentos y el TTL. La ejecución pendiente requiere restaurar las dependencias de la worktree.
