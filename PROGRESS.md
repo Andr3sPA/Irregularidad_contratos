@@ -316,3 +316,8 @@
 - Las consultas de modificaciones y ejecución se ejecutan en paralelo dentro de cada bloque de diez contratos. Se mantiene la misma cantidad de solicitudes, la validación de filas y el límite de lotes; no se aumentó la concurrencia entre bloques.
 - Una vista previa posterior de Risaralda procesó 25 contratos, encontró 34 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8840428`. No se aplicaron escrituras.
 - Pasaron 26 pruebas unitarias, ESLint y TypeScript en Node.js 22.23.5.
+
+### Siguiente vista previa de evidencia
+
+- En Risaralda, continuar desde `CO1.PCCNTR.8840428` devolvió 25 contratos, 25 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8829300`.
+- La consulta fue solo de lectura; no se pasó `--apply` ni se modificaron datos de Neon.
