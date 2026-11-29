@@ -336,3 +336,8 @@
 
 - Continuar desde `CO1.PCCNTR.8821315` devolvió 25 contratos, 25 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8801603`.
 - La consulta fue de solo lectura y no se aplicaron escrituras en Neon.
+
+### Vista previa de evidencia de Risaralda
+
+- Continuar desde `CO1.PCCNTR.8801603` devolvió 25 contratos, 31 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8844126`.
+- La consulta fue de solo lectura y no se aplicaron escrituras en Neon.
