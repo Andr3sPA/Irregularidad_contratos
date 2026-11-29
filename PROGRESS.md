@@ -245,3 +245,4 @@
 - Se incorporó en Estadísticas una distribución de hasta diez municipios, agrupados por municipio y departamento de registro de la entidad. Se conservan las etiquetas publicadas en SECOP II y se excluyen etiquetas vacías y No Definido del ranking.
 - Cada fila enlaza al buscador con coincidencia exacta en ambos campos y sin precarga automática. La búsqueda de texto anterior sigue disponible y el filtro exacto se conserva al paginar o exportar. El agregado se incluye en el lote SQL y la caché existentes de Estadísticas.
 - No se cambiaron registros de Neon, credenciales ni configuración de Vercel.
+- Neon confirmó 2.401 contratos para Medellín, Antioquia, mediante el recuento exacto. Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, build y el caso de Playwright de municipio en escritorio y móvil tras arrancar Next.js directamente.
