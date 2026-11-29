@@ -297,3 +297,10 @@
 - Se probó una primera página y una segunda página de Risaralda en vista previa, así como el rechazo en Quindío. Se cargó la segunda tanda, con 12 modificaciones adicionales y cero filas de ejecución en esos 25 contratos.
 - La conciliación verificó los límites de las dos tandas y 24 modificaciones en 14 de los primeros 50 contratos revisados. La ficha pública CO1.PCCNTR.8801719 mostró las modificaciones de la segunda tanda. El próximo cursor es CO1.PCCNTR.8833497. No se cambiaron credenciales ni el despliegue.
 - Se verificó también el final con cero contratos y nextAfter nulo. Pasaron 24 pruebas unitarias, TypeScript y ESLint del importador.
+
+### Upserts idempotentes para evidencia
+
+- Se extrajo la comparación `IS DISTINCT FROM` a un helper compartido por los importadores de contratos, procesos y evidencia.
+- Las modificaciones y filas de ejecución existentes ya no generan una actualización cuando todos los campos importados coinciden, incluyendo valores nulos. Esto reduce escrituras y versiones físicas innecesarias en Neon.
+- No se conectó ni escribió Neon, no se modificaron `.env` o Vercel y no se necesitaron claves nuevas. Los cambios permanecen locales, sin commit ni push.
+- Pasaron 26 pruebas unitarias, ESLint, TypeScript y el build de producción con Node.js 22.23.5.
