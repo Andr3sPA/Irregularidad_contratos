@@ -298,6 +298,12 @@
 - La conciliación verificó los límites de las dos tandas y 24 modificaciones en 14 de los primeros 50 contratos revisados. La ficha pública CO1.PCCNTR.8801719 mostró las modificaciones de la segunda tanda. El próximo cursor es CO1.PCCNTR.8833497. No se cambiaron credenciales ni el despliegue.
 - Se verificó también el final con cero contratos y nextAfter nulo. Pasaron 24 pruebas unitarias, TypeScript y ESLint del importador.
 
+### Vista previa siguiente de evidencia y almacenamiento
+
+- Con la conexión local y sin `--apply`, la siguiente tanda de Risaralda encontró 25 contratos, 22 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8833481`.
+- La auditoría de solo lectura reportó 20.193.280 bytes de tamaño lógico PostgreSQL. Este valor no sustituye la métrica de consumo del proveedor Neon.
+- No se escribieron datos en Neon ni se expusieron valores de `.env`. No se requieren claves API nuevas.
+
 ### Upserts idempotentes para evidencia
 
 - Se extrajo la comparación `IS DISTINCT FROM` a un helper compartido por los importadores de contratos, procesos y evidencia.
