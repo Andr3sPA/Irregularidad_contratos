@@ -343,6 +343,12 @@
 - La consulta fue de solo lectura y no se aplicaron escrituras en Neon.
 
 ### Continuación de la vista previa de Risaralda
-
 - Continuar desde `CO1.PCCNTR.8844126` devolvió 25 contratos, 24 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8823987`.
 - La consulta fue de solo lectura y no se aplicaron escrituras en Neon.
+
+### Estado de la continuación siguiente
+
+- La ejecución preparada para continuar desde `CO1.PCCNTR.8823987` no pudo iniciarse en esta revisión: faltaban las dependencias restauradas en la worktree y no estaba disponible `.env`.
+- No se pasó `--apply`, no se consultó Neon ni se escribió información. No se requiere una variable nueva; la ejecución con base local necesitará `DATABASE_URL` en el entorno correspondiente.
+- Tras instalar dependencias y configurar `DATABASE_URL`, el siguiente comando acotado puede continuar sin escrituras:
+  `npm run secop:evidence -- --scope=risaralda --after=CO1.PCCNTR.8823987 --limit=25`
