@@ -19,9 +19,15 @@ const scopes = {
     from: "2026-01-12",
     until: "2026-01-19",
   },
+  risaralda: {
+    checkpoint: "secop-ii-risaralda-2026-01-12_2026-01-19-v1",
+    department: "Risaralda",
+    from: "2026-01-12",
+    until: "2026-01-19",
+  },
 } as const;
 
-export const pilotScopeName = z.enum(["antioquia", "caldas", "quindio"]);
+export const pilotScopeName = z.enum(["antioquia", "caldas", "quindio", "risaralda"]);
 export type PilotScopeName = z.infer<typeof pilotScopeName>;
 
 export function resolvePilotScope(name: PilotScopeName) {

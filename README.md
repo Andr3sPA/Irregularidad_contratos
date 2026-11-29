@@ -80,13 +80,13 @@ Repite el comando hasta completar el límite. Sin `--apply`, se obtiene una vist
 
 El workflow de GitHub preparado usa el mismo CLI. La opción `--cycle` reinicia la relectura solo cuando el cursor ya llegó al límite o se agotó la consulta. Antes de escribir, el CLI mide el tamaño PostgreSQL y pausa la ingesta a partir de 800.000.000 bytes. Consulta [cuotas y operación](docs/DEPLOYMENT.md#workflow-del-piloto).
 
-### Vista previa de Caldas y Quindío
+### Vista previa de Caldas, Quindío y Risaralda
 
-Los alcances iniciales de SECOP II aceptados por el importador son `antioquia` (enero de 2026), `caldas` y `quindio` (12–18 de enero de 2026). Sin `--scope` se conserva el alcance y el checkpoint de Antioquia. Cada alcance tiene su propio checkpoint en la tabla existente.
+Los alcances iniciales de SECOP II aceptados por el importador son `antioquia` (enero de 2026), `caldas`, `quindio` y `risaralda` (12–18 de enero de 2026). Sin `--scope` se conserva el alcance y el checkpoint de Antioquia. Cada alcance tiene su propio checkpoint en la tabla existente.
 
 ```sh
 npm run secop:pilot -- --scope=caldas --limit=105 --batches=2
 npm run secop:pilot -- --scope=quindio --limit=105 --batches=2
 ```
 
-Estos comandos solo leen Datos.gov.co. Durante la validación territorial, reservar `--apply` para una base aislada con las migraciones aplicadas. La cobertura del portal público continúa en Antioquia mientras se verifican los nuevos lotes.
+Estos comandos solo leen Datos.gov.co. Durante la validación territorial, reservar `--apply` para una base aislada con las migraciones aplicadas. La cobertura publicada se verifica por separado después de cargar cada ventana.

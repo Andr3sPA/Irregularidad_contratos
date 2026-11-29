@@ -36,6 +36,8 @@ describe("piloto SECOP II", () => {
   it("conserva el checkpoint de Antioquia y separa los departamentos de una misma semana", () => {
     expect(resolvePilotScope("antioquia").checkpoint).toBe("secop-ii-antioquia-2026-01-v1");
     expect(resolvePilotScope("caldas").checkpoint).not.toBe(resolvePilotScope("quindio").checkpoint);
+    expect(resolvePilotScope("risaralda")).toMatchObject({ department: "Risaralda", from: "2026-01-12", until: "2026-01-19" });
+    expect(resolvePilotScope("risaralda").checkpoint).not.toBe(resolvePilotScope("caldas").checkpoint);
   });
 
   it("aplica las fronteras de la semana y mantiene el desempate por ID al reanudar", async () => {

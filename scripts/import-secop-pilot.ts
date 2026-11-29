@@ -9,7 +9,7 @@ try {
   if (!/^\d+$/.test(values.limit) || !/^\d+$/.test(values.batches)) throw new Error("El límite debe ser un número entero.");
   const scope = pilotScopeName.safeParse(values.scope);
   if (!scope.success) {
-    console.error("Usa --scope=antioquia, --scope=caldas o --scope=quindio.");
+    console.error("Valores válidos para --scope: " + pilotScopeName.options.join(", ") + ".");
     process.exitCode = 1;
   } else {
     console.log(await importPilot(Number(values.limit), values.apply ?? false, {

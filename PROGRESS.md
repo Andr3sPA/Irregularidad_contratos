@@ -275,3 +275,12 @@
 - Una consulta agrupada sustituye los dos agregados globales. La vista conserva la revalidación de cinco minutos y los totales se derivan de los grupos.
 - La conciliación de solo lectura dio Antioquia 66 de 5.000 contratos y 104 eventos, Caldas 14 de 1.545 y 21 eventos, Quindío 21 de 3.062 y 34 eventos. No se modificaron Neon, variables ni Vercel en esta iteración.
 - Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, el build y diez pruebas Playwright de Riesgos y Estadísticas.
+
+### Ampliación a Risaralda
+
+- Se agregó el alcance Risaralda a SECOP II para firmas del 12 al 18 de enero de 2026. La consulta oficial devolvió 2.956 filas.
+- El ensayo aislado cargó 2.956 IDs únicos con enlaces de ruta oficial, reanudó tras el primer lote y repitió sin escrituras. Conservó el checkpoint de Antioquia.
+- Se cargó y concilió la misma ventana en Neon. La fuente, los contratos almacenados y el checkpoint agotado coincidieron en 2.956. El total de SECOP II llegó a 12.563 en cuatro departamentos.
+- PostgreSQL pasó de 18.497.536 a 20.176.896 bytes de tamaño lógico, un incremento de 1.679.360 bytes. Se usó el control de almacenamiento existente. La muestra de Risaralda comparte fechas con Caldas y Quindío. No se cambiaron credenciales, configuración ni código del despliegue.
+- Contratos, Estadísticas y Riesgos mostraron las mismas fechas y recuentos para Risaralda en Vercel. El CSV público devolvió 20 contratos de Risaralda y enlaces a SECOP. Pasaron 24 pruebas unitarias.
+- Pasaron TypeScript y ESLint de los archivos modificados.
