@@ -92,3 +92,7 @@ npm run secop:pilot -- --scope=quindio --limit=5000 --batches=5 --apply
 ```
 
 La ingesta consulta el tamaño lógico antes de iniciar y antes de escribir cada lote. Se pausa a partir de 799.000.000 bytes para reservar 1 MB por debajo del corte operativo de 800.000.000 bytes. El margen es conservador frente al ensayo aislado y no representa la cuota del proveedor. Si la carga se pausa, revisar el almacenamiento y conservar el checkpoint para continuar. Los agregados del portal pueden tardar hasta el siguiente ciclo de revalidación en reflejar la carga.
+
+### Conciliar cada ventana cargada
+
+Usar `npm run secop:reconcile -- --scope=caldas` antes de la carga para registrar el punto de partida. Al terminar, repetir con `--require-complete` y luego hacer lo mismo con `--scope=quindio`. El modo estricto devuelve error si los recuentos de la fuente, los contratos almacenados en la ventana y el checkpoint difieren, o si la fuente aún no se ha agotado. La comprobación concilia cantidades, usa la conexión local existente y solo lee datos. Sirve para ventanas completas como las propuestas para Caldas y Quindío. El piloto parcial de Antioquia se consulta en modo informativo.

@@ -246,3 +246,9 @@
 - Cada fila enlaza al buscador con coincidencia exacta en ambos campos y sin precarga automática. La búsqueda de texto anterior sigue disponible y el filtro exacto se conserva al paginar o exportar. El agregado se incluye en el lote SQL y la caché existentes de Estadísticas.
 - No se cambiaron registros de Neon, credenciales ni configuración de Vercel.
 - Neon confirmó 2.401 contratos para Medellín, Antioquia, mediante el recuento exacto. Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, build y el caso de Playwright de municipio en escritorio y móvil tras arrancar Next.js directamente.
+
+### Conciliación territorial previa a publicar
+
+- Se agregó npm run secop:reconcile para comparar, por ventana y departamento, el recuento actual en Socrata, el conteo local y el checkpoint de ingesta. El modo estricto exige que coincidan y que la ventana se haya agotado.
+- La consulta de solo lectura confirmó 1.545 filas de fuente para Caldas y 3.062 para Quindío, cero contratos locales en ambos alcances y 14.761.984 bytes lógicos en Neon. El modo estricto rechazó el alcance aún vacío.
+- El endpoint público de despliegues de GitHub devolvió 404. La verificación de Vercel sigue pendiente de conocer la URL pública del proyecto. No se modificaron datos, variables ni despliegues.
