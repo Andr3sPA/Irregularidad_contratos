@@ -10,9 +10,14 @@ async function queryRiskExplorer() {
   const db = connectDatabase();
   const general = eq(modifications.kind, riskRules.modifications.kind);
   const eventCount = count(modifications.id);
-  const [pilot, loadedModifications, incompleteCount, incompleteRows, repeatCount, repeatRows] = await db.batch([
-    db.select({ total: count() }).from(contracts),
-    db.select({ total: count(), contracts: sql<number>`count(distinct ${modifications.contractId})::int` }).from(modifications),
+  const [territorialEvidence, incompleteCount, incompleteRows, repeatCount, repeatRows] = await db.batch([
+    db.select({
+      department: contracts.department,
+      contracts: sql<number>`count(distinct ${contracts.id})::int`,
+      contractsWithModifications: sql<number>`count(distinct ${modifications.contractId})::int`,
+      modificationEvents: count(modifications.id),
+    }).from(contracts).leftJoin(modifications, eq(contracts.id, modifications.contractId))
+      .groupBy(contracts.department).orderBy(asc(contracts.department)),
     db.select({ total: count() }).from(contracts).where(incompleteContract),
     db.select({
       id: contracts.id, reference: contracts.reference, subject: contracts.subject, modality: contracts.modality,
@@ -28,11 +33,14 @@ async function queryRiskExplorer() {
       .orderBy(desc(eventCount), asc(contracts.id)).limit(20),
   ]);
   return {
-    contracts: pilot[0].total, modificationEvents: loadedModifications[0].total, contractsWithModifications: loadedModifications[0].contracts,
+    contracts: territorialEvidence.reduce((sum, row) => sum + row.contracts, 0),
+    modificationEvents: territorialEvidence.reduce((sum, row) => sum + row.modificationEvents, 0),
+    contractsWithModifications: territorialEvidence.reduce((sum, row) => sum + row.contractsWithModifications, 0),
+    territorialEvidence,
     incompleteTotal: incompleteCount[0].total, repeatedTotal: repeatCount[0].total,
     incomplete: incompleteRows.map((record) => ({ ...record, signal: evaluateCompleteness(record) })).filter((record) => record.signal.triggered),
     repeated: repeatRows.map((record) => ({ ...record, signal: evaluateModifications(record.eventIds) })).filter((record) => record.signal.triggered),
   };
 }
 
-export const readRiskExplorer = cachePublicAggregate("risk-explorer-v1", queryRiskExplorer);
+export const readRiskExplorer = cachePublicAggregate("risk-explorer-v2", queryRiskExplorer);

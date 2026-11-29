@@ -16,6 +16,9 @@ test("muestra la evidencia de una coincidencia real del piloto", async ({ page }
   test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
   await page.goto("/riesgos");
   await expect(page.getByRole("region", { name: "Cobertura de señales" })).toContainText(/\d+ eventos en \d+ contratos/);
+  const territorial = page.getByRole("region", { name: "Evidencia de modificaciones por departamento" });
+  const antioquia = territorial.getByRole("listitem").filter({ hasText: "Antioquia" });
+  await expect(antioquia).toContainText(/\d+ de [\d.]+ contratos con evidencia/);
   const repeat = page.getByRole("region", { name: "Modificaciones generales repetidas" });
   const record = repeat.getByRole("listitem").first();
   await expect(record).toContainText("eventos distintos. Identificadores:");

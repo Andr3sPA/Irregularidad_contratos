@@ -268,3 +268,10 @@
 - Las vistas previas y la conciliación en Neon coincidieron para una muestra de 25 contratos por departamento. Se añadieron 21 modificaciones de Caldas y 34 de Quindío. Se añadieron 40 filas de ejecución de Quindío. Caldas devolvió cero filas de ejecución en la muestra consultada.
 - Las fichas públicas de ejemplo respondieron HTTP 200. Se verificó la sección de modificaciones en ambos territorios y la ejecución en Quindío. Se ajustaron dos aserciones de navegador para admitir el crecimiento de la evidencia. No se agregaron variables, servicios ni cambios de despliegue.
 - Pasaron 24 pruebas unitarias, TypeScript, ESLint del importador y diez pruebas Playwright de riesgos y estadísticas en el portal público.
+
+### Cobertura de evidencia por departamento
+
+- Riesgos muestra contratos con modificaciones cargadas frente al total de cada departamento, junto con el número de eventos. El desglose describe el alcance de la evidencia para interpretar señales.
+- Una consulta agrupada sustituye los dos agregados globales. La vista conserva la revalidación de cinco minutos y los totales se derivan de los grupos.
+- La conciliación de solo lectura dio Antioquia 66 de 5.000 contratos y 104 eventos, Caldas 14 de 1.545 y 21 eventos, Quindío 21 de 3.062 y 34 eventos. No se modificaron Neon, variables ni Vercel en esta iteración.
+- Pasaron 24 pruebas unitarias, ESLint de los archivos modificados, TypeScript, el build y diez pruebas Playwright de Riesgos y Estadísticas.

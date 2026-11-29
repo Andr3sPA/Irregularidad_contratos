@@ -24,6 +24,25 @@ export default async function RiskPage() {
             <p className="mt-2">La regla de completitud se aplica a {view.contracts.toLocaleString("es-CO")} contratos cargados.</p>
             <p className="mt-2">La evidencia de modificaciones contiene {view.modificationEvents} eventos en {view.contractsWithModifications} contratos. Los eventos pueden haberse registrado después del mes de firma.</p>
           </section>
+          <section aria-labelledby="evidencia-territorial" className="mb-8 rounded border border-slate-300 bg-white p-5">
+            <h2 id="evidencia-territorial" className="text-xl font-semibold">Evidencia de modificaciones por departamento</h2>
+            <p className="mt-2 text-sm text-slate-700">
+              Los recuentos corresponden a la evidencia cargada. Un contrato sin eventos en esta muestra puede tenerlos en SECOP II.
+            </p>
+            {view.territorialEvidence.length ? (
+              <ul className="mt-3 divide-y divide-slate-200">
+                {view.territorialEvidence.map(({ department, contracts, contractsWithModifications, modificationEvents }) => (
+                  <li key={department} className="flex flex-wrap justify-between gap-x-4 py-2">
+                    <strong>{department}</strong>
+                    <span>
+                      {contractsWithModifications.toLocaleString("es-CO")} de {contracts.toLocaleString("es-CO")} contratos con evidencia ·{" "}
+                      {modificationEvents.toLocaleString("es-CO")} eventos
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-3">La muestra aún no tiene contratos cargados.</p>}
+          </section>
           <section aria-labelledby="repetidas" className="mb-8">
             <h2 id="repetidas" className="text-xl font-semibold">{riskRules.modifications.name}</h2>
             <p className="mt-2">{view.repeatedTotal} coincidencias · Umbral: {riskRules.modifications.threshold} eventos · Versión {riskRules.modifications.version}</p>
