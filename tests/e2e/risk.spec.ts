@@ -15,7 +15,7 @@ test("publica reglas, umbrales y fuentes de la metodología", async ({ page }) =
 test("muestra la evidencia de una coincidencia real del piloto", async ({ page }) => {
   test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
   await page.goto("/riesgos");
-  await expect(page.getByRole("region", { name: "Cobertura de señales" })).toContainText("104 eventos en 66 contratos");
+  await expect(page.getByRole("region", { name: "Cobertura de señales" })).toContainText(/\d+ eventos en \d+ contratos/);
   const repeat = page.getByRole("region", { name: "Modificaciones generales repetidas" });
   const record = repeat.getByRole("listitem").first();
   await expect(record).toContainText("eventos distintos. Identificadores:");

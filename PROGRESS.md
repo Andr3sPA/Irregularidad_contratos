@@ -261,3 +261,10 @@
 - Pasaron 24 pruebas unitarias, TypeScript y ESLint del nuevo comando. Se probó el modo estricto con una ventana incompleta real y con una ventana completa en PostgreSQL aislado. No se cambiaron credenciales ni la configuración de Vercel.
 - Tras la revalidación de la caché, Contratos, Estadísticas y Riesgos mostraron los mismos tres departamentos, recuentos y fechas en Vercel.
 - Se actualizó la aserción de Estadísticas que suponía nueve días en toda la base. Pasaron seis pruebas Playwright de estadísticas y filtros sobre el despliegue público, en escritorio y móvil.
+
+### Evidencia contractual de Caldas y Quindío
+
+- Se añadió el alcance territorial al importador de evidencia y una comprobación de espacio antes de escribir. Se conservó el comportamiento anterior cuando se omite --scope.
+- Las vistas previas y la conciliación en Neon coincidieron para una muestra de 25 contratos por departamento. Se añadieron 21 modificaciones de Caldas y 34 de Quindío. Se añadieron 40 filas de ejecución de Quindío. Caldas devolvió cero filas de ejecución en la muestra consultada.
+- Las fichas públicas de ejemplo respondieron HTTP 200. Se verificó la sección de modificaciones en ambos territorios y la ejecución en Quindío. Se ajustaron dos aserciones de navegador para admitir el crecimiento de la evidencia. No se agregaron variables, servicios ni cambios de despliegue.
+- Pasaron 24 pruebas unitarias, TypeScript, ESLint del importador y diez pruebas Playwright de riesgos y estadísticas en el portal público.

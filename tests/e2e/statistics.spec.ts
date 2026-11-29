@@ -23,7 +23,7 @@ test("muestra cobertura, distribuciones y vínculos de las estadísticas del pil
   const relationships = page.getByRole("region", { name: "Contrataciones recurrentes" });
   await expect(relationships.getByRole("listitem").first()).toContainText("contratos de la entidad");
   await expect(relationships.getByRole("link", { name: /^Proveedor / }).first()).toHaveAttribute("href", /^\/proveedores\//);
-  await expect(page.getByRole("region", { name: "Señales del piloto" })).toContainText("2 por modificaciones generales repetidas");
+  await expect(page.getByRole("region", { name: "Señales del piloto" })).toContainText(/[1-9]\d* por modificaciones generales repetidas/);
 });
 
 test("abre los contratos de la cobertura con sede exacta y fechas reutilizables", async ({ page }) => {

@@ -1,9 +1,11 @@
 import { parseArgs } from "node:util";
-import { asc, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { connectDatabase } from "../src/db/client.ts";
 import { secopContracts, secopExecution, secopModifications } from "../src/db/schema/index.ts";
 import { querySecop } from "../src/services/sources/secop.ts";
+import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
+import { checkStorageBudget, secopBatchReserveBytes, StorageBudgetError } from "../src/services/ingestion/storage-budget.ts";
 
 const id = z.string().regex(/^[A-Za-z0-9_.~-]{1,100}$/);
 const timestamp = z.iso.datetime({ local: true }).refine((value) => !value.endsWith("Z"));
@@ -37,11 +39,17 @@ function validatePage<T>(source: string, schema: z.ZodType<T>, payload: unknown)
 }
 
 try {
-  const { values } = parseArgs({ options: { limit: { type: "string", default: "25" }, apply: { type: "boolean" } } });
+  const { values } = parseArgs({ options: { limit: { type: "string", default: "25" }, apply: { type: "boolean" }, scope: { type: "string" } } });
   const limit = Number(values.limit);
   if (!/^\d+$/.test(values.limit) || limit < 1 || limit > 100) throw new Error("Límite inválido.");
+  const scope = values.scope === undefined ? undefined : resolvePilotScope(pilotScopeName.parse(values.scope));
   const db = connectDatabase();
   const contracts = await db.select({ id: secopContracts.id }).from(secopContracts)
+    .where(scope ? and(
+      eq(secopContracts.department, scope.department),
+      sql`${secopContracts.signedAt} >= ${scope.from}::date`,
+      sql`${secopContracts.signedAt} < ${scope.until}::date`,
+    ) : undefined)
     .orderBy(asc(secopContracts.signedAt), asc(secopContracts.id)).limit(limit);
   const modifications = new Map<string, typeof secopModifications.$inferInsert>();
   const executions = new Map<string, typeof secopExecution.$inferInsert>();
@@ -72,7 +80,8 @@ try {
 
   if (modifications.size > 5000 || executions.size > 5000) throw new Error("Reduce el límite de contratos para acotar la escritura.");
 
-  if (values.apply) {
+  if (values.apply && (modifications.size || executions.size)) {
+    await checkStorageBudget(db, secopBatchReserveBytes);
     const modificationWrite = modifications.size ? db.insert(secopModifications).values([...modifications.values()])
       .onConflictDoUpdate({ target: secopModifications.id, set: {
         contractId: sql`excluded.contract_id`, kind: sql`excluded.kind`, registeredAt: sql`excluded.registered_at`,
@@ -88,8 +97,9 @@ try {
     else if (executionWrite) await executionWrite;
   }
 
-  console.log({ contracts: contracts.length, modifications: modifications.size, executionRows: executions.size, wrote: Boolean(values.apply) });
-} catch {
-  console.error("No se completó la carga de evidencia SECOP II. Revisa la migración, las fuentes y el límite (1–100).");
+  console.log({ scope: scope?.checkpoint ?? null, contracts: contracts.length, modifications: modifications.size, executionRows: executions.size, wrote: Boolean(values.apply && (modifications.size || executions.size)) });
+} catch (error) {
+  if (error instanceof StorageBudgetError) console.error(error.message);
+  else console.error("No se completó la carga de evidencia SECOP II. Revisa la migración, las fuentes, el alcance y el límite (1–100).");
   process.exitCode = 1;
 }

@@ -82,3 +82,9 @@ El 28 de noviembre de 2026 se aplicaron las migraciones en PGlite y se prepararo
 4. La repetición de la limpieza retiró cero filas. Al abrir el respaldo en una segunda instancia, las seis tablas coincidieron fila por fila con el estado original.
 
 Antes de aplicar una política en Neon, validar el respaldo restaurable en una instancia aislada de ese proveedor, conciliar los candidatos con la vista previa y acordar los registros y la evidencia que se deben preservar. El ensayo local usó datos sintéticos y no verifica la restauración desde el historial de Neon ni el ahorro de espacio en su panel.
+
+### Evidencia para los nuevos territorios
+
+El importador de evidencia acepta `--scope=caldas` o `--scope=quindio` para seleccionar contratos de la ventana del 12 al 18 de enero de 2026. Las muestras se ordenan por fecha de firma e identificador. Sin --scope conserva la selección previa. La escritura requiere --apply y comprueba el espacio disponible antes de guardar.
+
+En la primera carga se consultaron 25 contratos por departamento. Caldas aportó 21 modificaciones y cero filas de ejecución para esa muestra. Quindío aportó 34 modificaciones y 40 filas de ejecución. La ausencia de filas en la muestra local no permite concluir que falte evidencia en el expediente oficial.
