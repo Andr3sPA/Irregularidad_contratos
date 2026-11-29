@@ -372,3 +372,8 @@
 - La simulación de retención de solo lectura con `--before=2026-02-01` contó 12.563 candidatos, 6 protegidos por señales vigentes y 12.557 elegibles. Al retirar hipotéticamente los elegibles, 60 procesos perderían todas sus referencias. Los elegibles incluyen 147 modificaciones y 744 filas de ejecución.
 - La auditoría midió 20.193.280 bytes de tamaño lógico PostgreSQL y 12.563 contratos SECOP II en cuatro departamentos. No equivale al almacenamiento facturable de Neon. No se borraron datos ni se aplicaron migraciones.
 - Pasaron 7 pruebas unitarias de retención y presupuesto; ESLint focalizado también pasó. La retención 10.2 continúa EN VALIDACIÓN hasta medir crecimiento real por lote y contrastar el consumo con la consola de Neon.
+
+### Siguiente vista previa de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8848055`, la consulta de solo lectura devolvió 25 contratos, 18 modificaciones y 67 filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8842195`.
+- La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
