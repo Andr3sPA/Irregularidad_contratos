@@ -310,3 +310,9 @@
 - Las modificaciones y filas de ejecución existentes ya no generan una actualización cuando todos los campos importados coinciden, incluyendo valores nulos. Esto reduce escrituras y versiones físicas innecesarias en Neon.
 - No se conectó ni escribió Neon, no se modificaron `.env` o Vercel y no se necesitaron claves nuevas. Los cambios permanecen locales, sin commit ni push.
 - Pasaron 26 pruebas unitarias, ESLint, TypeScript y el build de producción con Node.js 22.23.5.
+
+### Optimización de lectura de evidencia
+
+- Las consultas de modificaciones y ejecución se ejecutan en paralelo dentro de cada bloque de diez contratos. Se mantiene la misma cantidad de solicitudes, la validación de filas y el límite de lotes; no se aumentó la concurrencia entre bloques.
+- Una vista previa posterior de Risaralda procesó 25 contratos, encontró 34 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8840428`. No se aplicaron escrituras.
+- Pasaron 26 pruebas unitarias, ESLint y TypeScript en Node.js 22.23.5.

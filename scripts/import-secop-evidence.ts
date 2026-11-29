@@ -72,16 +72,20 @@ try {
     const batch = contracts.slice(start, start + 10).map((contract) => id.parse(contract.id));
     const keys = new Set(batch);
     const filter = " in (" + batch.map((key) => "'" + key + "'").join(",") + ")";
-    const modificationRows = validatePage("cb9c-h8sn", modification, await querySecop("cb9c-h8sn", {
-      $where: "id_contrato" + filter, $select: "identificador,id_contrato,tipo,fecharegistro", $limit: "2000",
-    }));
+    const [modificationPayload, executionPayload] = await Promise.all([
+      querySecop("cb9c-h8sn", {
+        $where: "id_contrato" + filter, $select: "identificador,id_contrato,tipo,fecharegistro", $limit: "2000",
+      }),
+      querySecop("mfmm-jqmq", {
+        $where: "identificadorcontrato" + filter, $select: ":id as fila,identificadorcontrato,tipoejecucion,fechacreacion,fechadeentregaesperada,fechadeentregareal,porcentajedeavanceesperado,porcentaje_de_avance_real", $limit: "2000",
+      }),
+    ]);
+    const modificationRows = validatePage("cb9c-h8sn", modification, modificationPayload);
     for (const row of modificationRows) {
       if (!keys.has(row.id_contrato) || modifications.has(row.identificador)) throw new Error("Clave de modificación no inequívoca.");
       modifications.set(row.identificador, { id: row.identificador, contractId: row.id_contrato, kind: row.tipo, registeredAt: row.fecharegistro });
     }
-    const executionRows = validatePage("mfmm-jqmq", execution, await querySecop("mfmm-jqmq", {
-      $where: "identificadorcontrato" + filter, $select: ":id as fila,identificadorcontrato,tipoejecucion,fechacreacion,fechadeentregaesperada,fechadeentregareal,porcentajedeavanceesperado,porcentaje_de_avance_real", $limit: "2000",
-    }));
+    const executionRows = validatePage("mfmm-jqmq", execution, executionPayload);
     for (const row of executionRows) {
       if (!keys.has(row.identificadorcontrato) || executions.has(row.fila)) throw new Error("Clave de ejecución no inequívoca.");
       executions.set(row.fila, {

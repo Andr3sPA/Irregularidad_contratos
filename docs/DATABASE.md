@@ -89,6 +89,8 @@ Antes de aplicar una política en Neon, validar el respaldo restaurable en una i
 
 El importador de evidencia acepta `--scope=caldas`, `--scope=quindio` o `--scope=risaralda` para seleccionar contratos de la ventana del 12 al 18 de enero de 2026. Las muestras se ordenan por fecha de firma e identificador. Sin --scope conserva la selección previa. La escritura requiere --apply y comprueba el espacio disponible antes de guardar.
 
+Para cada bloque de diez contratos, las consultas a modificaciones y ejecución se esperan en paralelo. Se conserva el mismo número de solicitudes y los bloques siguen siendo secuenciales para no aumentar la concurrencia total de la importación.
+
 En la primera carga se consultaron 25 contratos por departamento. Caldas aportó 21 modificaciones y cero filas de ejecución para esa muestra. Quindío aportó 34 modificaciones y 40 filas de ejecución. La ausencia de filas en la muestra local no permite concluir que falte evidencia en el expediente oficial.
 
 En Risaralda, los primeros 25 contratos de la ventana aportaron 12 modificaciones asociadas a ocho contratos y cero filas de ejecución en la consulta. Se comprobó una ficha pública con modificaciones después de escribir en Neon.
