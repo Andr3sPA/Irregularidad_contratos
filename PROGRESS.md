@@ -365,3 +365,10 @@
 - La salida confirmó `wrote: false`; no se pasó `--apply`, no se aplicaron migraciones ni se escribieron datos en Neon.
 - La prueba `tests/unit/public-aggregate-cache.test.ts` pasó (1/1). `npm run typecheck` pasó y ESLint focalizado no reportó problemas.
 - `npm ci` completó con 416 paquetes en 19 minutos; los logs mostraron revalidación lenta del registro npm y una extracción larga. No se imprimieron valores del entorno.
+
+### Continuación de evidencia y validación de retención
+
+- Desde `CO1.PCCNTR.8805778`, la vista previa SECOP II de Risaralda devolvió 25 contratos, 23 modificaciones y 91 filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8848055`; `wrote: false`.
+- La simulación de retención de solo lectura con `--before=2026-02-01` contó 12.563 candidatos, 6 protegidos por señales vigentes y 12.557 elegibles. Al retirar hipotéticamente los elegibles, 60 procesos perderían todas sus referencias. Los elegibles incluyen 147 modificaciones y 744 filas de ejecución.
+- La auditoría midió 20.193.280 bytes de tamaño lógico PostgreSQL y 12.563 contratos SECOP II en cuatro departamentos. No equivale al almacenamiento facturable de Neon. No se borraron datos ni se aplicaron migraciones.
+- Pasaron 7 pruebas unitarias de retención y presupuesto; ESLint focalizado también pasó. La retención 10.2 continúa EN VALIDACIÓN hasta medir crecimiento real por lote y contrastar el consumo con la consola de Neon.
