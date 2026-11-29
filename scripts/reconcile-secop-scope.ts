@@ -1,0 +1,50 @@
+import { parseArgs } from "node:util";
+import { sql } from "drizzle-orm";
+import { z } from "zod";
+import { connectDatabase } from "../src/db/client.ts";
+import { contractSource, querySecop } from "../src/services/sources/secop.ts";
+import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
+
+const sourceCount = z.tuple([z.object({ total: z.string().regex(/^\d+$/) })]);
+
+try {
+  const { values } = parseArgs({
+    options: { scope: { type: "string", default: "antioquia" }, "require-complete": { type: "boolean" } },
+  });
+  const scope = resolvePilotScope(pilotScopeName.parse(values.scope));
+  const db = connectDatabase();
+  const [upstream, local] = await Promise.all([
+    querySecop(contractSource, {
+      $select: "count(*) as total",
+      $where: `departamento = '${scope.department}' AND fecha_de_firma >= '${scope.from}T00:00:00' AND fecha_de_firma < '${scope.until}T00:00:00'`,
+    }),
+    db.execute<{ stored: string; read: number | null; exhausted: boolean | null }>(sql`
+      select (select count(*)::text from secop_ii_contracts
+        where department = ${scope.department} and signed_at >= ${scope.from}::date and signed_at < ${scope.until}::date
+      ) as stored, c.rows_read as read, c.exhausted
+      from (select 1) as report
+      left join secop_ii_pilot_checkpoint c on c.scope = ${scope.checkpoint}
+    `),
+  ]);
+  const [{ total }] = sourceCount.parse(upstream);
+  const [snapshot] = local.rows;
+  const complete = snapshot.exhausted === true && snapshot.stored === total && String(snapshot.read) === total;
+
+  console.log({
+    departamento: scope.department,
+    desde: scope.from,
+    finExcluyente: scope.until,
+    filasFuente: total,
+    contratosLocales: snapshot.stored,
+    filasCheckpoint: snapshot.read,
+    ventanaAgotada: snapshot.exhausted,
+    conciliado: complete,
+  });
+  if (values["require-complete"] && !complete) {
+    console.error("La ventana aún no está conciliada con la fuente y el checkpoint.");
+    process.exitCode = 1;
+  }
+} catch {
+  console.error("No se pudo conciliar SECOP II. Verifica --scope, la conectividad y el permiso de lectura del checkpoint.");
+  process.exitCode = 1;
+}
