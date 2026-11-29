@@ -12,7 +12,7 @@ test("muestra cobertura, distribuciones y vínculos de las estadísticas del pil
   await expect(page.getByRole("region", { name: "Cobertura de estadísticas" }))
     .toContainText("9 de 9 días del rango con contratos cargados");
   await expect(page.getByRole("region", { name: "Departamento de la entidad" })).toContainText("Antioquia");
-  await expect(page.getByRole("region", { name: "Contratos por día de firma" }).getByRole("listitem")).toHaveCount(9);
+  await expect(page.getByRole("region", { name: "Contratos por día de firma" }).getByText("09/01/2026", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Entidades con más contratos en el piloto" }).getByRole("link").first())
     .toHaveAttribute("href", /^\/entidades\//);
   const weekly = page.getByRole("table", { name: "Contratos por semana y departamento" });
@@ -47,7 +47,7 @@ test("abre contratos de un municipio con coincidencia exacta para ambas sedes", 
   await page.goto("/estadisticas");
   const municipalities = page.getByRole("region", { name: "Municipios con más contratos cargados" });
   await expect(municipalities.getByText("No Definido", { exact: false })).toHaveCount(0);
-  await municipalities.getByRole("link").first().click();
+  await municipalities.getByRole("link", { name: /, Antioquia$/ }).first().click();
   await expect(page.getByRole("heading", { name: "Resultados" })).toBeVisible();
   const params = new URL(page.url()).searchParams;
   expect(params.get("departamentoExacto")).toBe("Antioquia");

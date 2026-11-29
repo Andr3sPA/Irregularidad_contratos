@@ -252,3 +252,12 @@
 - Se agregó npm run secop:reconcile para comparar, por ventana y departamento, el recuento actual en Socrata, el conteo local y el checkpoint de ingesta. El modo estricto exige que coincidan y que la ventana se haya agotado.
 - La consulta de solo lectura confirmó 1.545 filas de fuente para Caldas y 3.062 para Quindío, cero contratos locales en ambos alcances y 14.761.984 bytes lógicos en Neon. El modo estricto rechazó el alcance aún vacío.
 - El endpoint público de despliegues de GitHub devolvió 404. La verificación de Vercel sigue pendiente de conocer la URL pública del proyecto. No se modificaron datos, variables ni despliegues.
+
+### Publicación inicial de Caldas y Quindío
+
+- Se verificó la cobertura de Antioquia en el despliegue público de Vercel. Después, se cargaron Caldas y Quindío en ese orden, en lotes reanudables y con el control de espacio activo.
+- El recuento de origen, PostgreSQL y el checkpoint coincidió en 1.545 contratos para Caldas y 3.062 para Quindío. Ambos checkpoints quedaron agotados. La ventana de firma fue del 12 al 18 de enero de 2026. Con los 5.000 contratos de Antioquia, SECOP II suma 9.607.
+- PostgreSQL pasó de 14.761.984 a 18.481.152 bytes lógicos, un aumento de 3.719.168 bytes. Falta contrastar el consumo del proveedor en el panel de Neon. Se verificaron los CSV públicos de Caldas y Quindío con 20 contratos y enlaces SECOP por cada sede.
+- Pasaron 24 pruebas unitarias, TypeScript y ESLint del nuevo comando. Se probó el modo estricto con una ventana incompleta real y con una ventana completa en PostgreSQL aislado. No se cambiaron credenciales ni la configuración de Vercel.
+- Tras la revalidación de la caché, Contratos, Estadísticas y Riesgos mostraron los mismos tres departamentos, recuentos y fechas en Vercel.
+- Se actualizó la aserción de Estadísticas que suponía nueve días en toda la base. Pasaron seis pruebas Playwright de estadísticas y filtros sobre el despliegue público, en escritorio y móvil.
