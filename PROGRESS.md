@@ -284,3 +284,9 @@
 - PostgreSQL pasó de 18.497.536 a 20.176.896 bytes de tamaño lógico, un incremento de 1.679.360 bytes. Se usó el control de almacenamiento existente. La muestra de Risaralda comparte fechas con Caldas y Quindío. No se cambiaron credenciales, configuración ni código del despliegue.
 - Contratos, Estadísticas y Riesgos mostraron las mismas fechas y recuentos para Risaralda en Vercel. El CSV público devolvió 20 contratos de Risaralda y enlaces a SECOP. Pasaron 24 pruebas unitarias.
 - Pasaron TypeScript y ESLint de los archivos modificados.
+
+### Evidencia contractual de Risaralda
+
+- Se revisaron los primeros 25 contratos de la ventana del 12 al 18 de enero de 2026. La vista previa y la carga acotada coincidieron en 12 modificaciones y cero filas de ejecución. Se verificó en Neon que las modificaciones corresponden a ocho contratos de Risaralda.
+- La ficha pública CO1.PCCNTR.8823090 respondió HTTP 200 con la sección de modificaciones poblada. PostgreSQL reportó 20.193.280 bytes lógicos después de la carga, 16.384 bytes más que la medición anterior.
+- La muestra abarca 25 de los 2.956 contratos de Risaralda. Se reutilizó el importador existente y no cambió el código, .env o la configuración de Vercel.
