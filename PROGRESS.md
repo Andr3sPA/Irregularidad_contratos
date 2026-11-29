@@ -352,3 +352,16 @@
 - No se pasó `--apply`, no se consultó Neon ni se escribió información. No se requiere una variable nueva; la ejecución con base local necesitará `DATABASE_URL` en el entorno correspondiente.
 - Tras instalar dependencias y configurar `DATABASE_URL`, el siguiente comando acotado puede continuar sin escrituras:
   `npm run secop:evidence -- --scope=risaralda --after=CO1.PCCNTR.8823987 --limit=25`
+
+### Caché de directorios y fichas
+
+- La utilidad compartida de agregados públicos acepta ahora argumentos de caché y conserva el TTL de 300 segundos.
+- Directorios, perfiles y fichas reutilizan consultas públicas durante cinco minutos, reduciendo solicitudes repetidas a Neon en Vercel Free/Hobby.
+- Se añadió una prueba unitaria enfocada a la propagación de argumentos y el TTL. La primera ejecución descubrió que el test no esperaba su promesa y verificaba metadatos sobre el wrapper en vez de sobre la llamada a `unstable_cache`; se corrigió.
+
+### Vista previa de evidencia de Risaralda reanudada
+
+- Desde `CO1.PCCNTR.8823987`, la vista previa de solo lectura devolvió 25 contratos, 30 modificaciones y 48 filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8805778`.
+- La salida confirmó `wrote: false`; no se pasó `--apply`, no se aplicaron migraciones ni se escribieron datos en Neon.
+- La prueba `tests/unit/public-aggregate-cache.test.ts` pasó (1/1). `npm run typecheck` pasó y ESLint focalizado no reportó problemas.
+- `npm ci` completó con 416 paquetes en 19 minutos; los logs mostraron revalidación lenta del registro npm y una extracción larga. No se imprimieron valores del entorno.
