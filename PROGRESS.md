@@ -415,3 +415,9 @@
 - Desde `CO1.PCCNTR.8846445`, la vista previa de solo lectura devolvió 25 contratos, 21 modificaciones y 24 filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8839055`.
 - La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
 - La cuenta activa de GitHub se verificó como `Andr3sPA`; no hay una PR abierta para esta rama. La tarea 9.5 sigue en progreso y 10.2/10.3 requieren medición de almacenamiento en Neon o validación en una base aislada.
+
+### Continuación de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8839055`, la vista previa de solo lectura devolvió 25 contratos, 32 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8856089`.
+- La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
+- El avance seguro disponible sigue siendo continuar 9.5 con vistas previas limitadas. Las tareas 10.2/10.3 no pueden cerrarse sin contrastar crecimiento con Neon o validar la retención en una base aislada; no se realizaron cambios remotos ni borrados.
