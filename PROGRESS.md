@@ -463,3 +463,9 @@
 - Desde `CO1.PCCNTR.8870789`, la vista previa de solo lectura devolvió 25 contratos, 19 modificaciones y 12 filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8821668`.
 - La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
 - La PR anterior de seguimiento (#27) ya está fusionada. La tarea 9.5 continúa con vistas previas seguras; 10.2/10.3 siguen pendientes de mediciones reales de Neon o validación en una base aislada.
+
+### Continuación de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8821668`, la vista previa de solo lectura devolvió 25 contratos, 23 modificaciones y 85 filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8854978`.
+- La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
+- La PR anterior de seguimiento (#28) está fusionada. La tarea 9.5 continúa con vistas previas seguras; 10.2/10.3 siguen pendientes de mediciones reales de Neon o validación en una base aislada.
