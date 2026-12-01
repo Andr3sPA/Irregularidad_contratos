@@ -403,3 +403,9 @@
 - Desde `CO1.PCCNTR.8836915`, la consulta de solo lectura devolvió 25 contratos, 34 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8852630`.
 - La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
 - La cuenta activa de GitHub se verificó como `Andr3sPA`, no como la solicitada `penaAndres`; no se abrió ni publicó un PR bajo otra cuenta.
+
+### Continuación de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8852630`, la consulta de solo lectura devolvió 25 contratos, 33 modificaciones y cero filas de ejecución. El cursor siguiente es `CO1.PCCNTR.8846445`.
+- La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
+- La tarea 9.5 continúa en progreso. La siguiente vista previa puede seguir desde el cursor reportado; 10.2/10.3 siguen pendientes de medición real de crecimiento o validación en una base aislada.
