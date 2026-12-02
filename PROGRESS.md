@@ -723,3 +723,9 @@
 
 - Desde `CO1.PCCNTR.8760589`, la vista previa de solo lectura devolvió 25 contratos, 17 modificaciones y cero filas de ejecución. El cursor siguiente (`nextAfter`) es `CO1.PCCNTR.8921838`.
 - La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
+
+### Continuación de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8921838`, la vista previa de solo lectura devolvió 25 contratos, 24 modificaciones y cero filas de ejecución. El cursor siguiente (`nextAfter`) es `CO1.PCCNTR.8913295`.
+- La salida confirmó `wrote: false`; no se usó `--apply`, no se aplicaron migraciones ni hubo escrituras en Neon.
+- Se usó el archivo de entorno proporcionado solo para esta lectura; no se copió al repositorio. El `.env` del repositorio está excluido por `.gitignore`.
