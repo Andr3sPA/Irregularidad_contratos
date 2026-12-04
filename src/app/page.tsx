@@ -22,8 +22,8 @@ export default function HomePage() {
             </div>
           </form>
           <div className="front-actions">
-            <Link href="/contratos">Consultar contratos</Link>
-            <Link href="/riesgos">Explorar señales de riesgo</Link>
+            <Link href="/contratos" prefetch={false}>Consultar contratos</Link>
+            <Link href="/riesgos" prefetch={false}>Explorar señales de riesgo</Link>
           </div>
         </div>
         <aside className="front-scope" aria-labelledby="pilot-coverage">
@@ -32,7 +32,7 @@ export default function HomePage() {
             <div><dt>Fuente</dt><dd>SECOP II</dd></div>
             <div><dt>Alcance</dt><dd>Muestra parcial de contratos</dd></div>
           </dl>
-          <Link href="/contratos#cobertura">Ver departamentos y fechas de la muestra →</Link>
+          <Link href="/contratos#cobertura" prefetch={false}>Ver departamentos y fechas de la muestra →</Link>
           <Link href="/fuentes">Consultar las fuentes →</Link>
         </aside>
       </section>
@@ -41,7 +41,7 @@ export default function HomePage() {
         <ul>
           {approaches.map(({ href, title, description }) => (
             <li key={href}>
-              <Link href={href}>{title} <span aria-hidden="true">→</span></Link>
+              <Link href={href} prefetch={false}>{title} <span aria-hidden="true">→</span></Link>
               <p>{description}</p>
             </li>
           ))}
