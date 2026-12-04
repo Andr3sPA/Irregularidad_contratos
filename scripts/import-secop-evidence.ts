@@ -7,6 +7,7 @@ import { querySecop } from "../src/services/sources/secop.ts";
 import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
 import { changedByImport } from "../src/services/ingestion/changed-by-import.ts";
 import { checkStorageBudget, secopBatchReserveBytes, StorageBudgetError } from "../src/services/ingestion/storage-budget.ts";
+import { assertSecopWindowRetained, secopRetentionCutoff, SecopRetentionError } from "../src/services/ingestion/secop-retention.ts";
 
 const id = z.string().regex(/^[A-Za-z0-9_.~-]{1,100}$/);
 const timestamp = z.iso.datetime({ local: true }).refine((value) => !value.endsWith("Z"));
@@ -46,22 +47,24 @@ try {
   const limit = Number(values.limit);
   if (!/^\d+$/.test(values.limit) || limit < 1 || limit > 100) throw new Error("Límite inválido.");
   const scope = values.scope === undefined ? undefined : resolvePilotScope(pilotScopeName.parse(values.scope));
+  const after = id.optional().parse(values.after);
+  const cutoff = values.apply ? secopRetentionCutoff : null;
+  if (cutoff !== null) assertSecopWindowRetained(scope?.from ?? cutoff, cutoff);
   const db = connectDatabase();
-  const territory = scope ? and(
+  const eligibleContracts = scope ? and(
     eq(secopContracts.department, scope.department),
     sql`${secopContracts.signedAt} >= ${scope.from}::date`,
     sql`${secopContracts.signedAt} < ${scope.until}::date`,
-  ) : undefined;
-  const after = id.optional().parse(values.after);
+  ) : cutoff ? sql`${secopContracts.signedAt} >= ${cutoff}::date` : undefined;
   let boundary;
   if (after) {
     const [previous] = await db.select({ signedAt: secopContracts.signedAt }).from(secopContracts)
-      .where(and(territory, eq(secopContracts.id, after))).limit(1);
+      .where(and(eligibleContracts, eq(secopContracts.id, after))).limit(1);
     if (!previous) throw new EvidenceCursorError("El contrato indicado en --after no está en el alcance solicitado.");
     boundary = sql`(${secopContracts.signedAt}, ${secopContracts.id}) > (${previous.signedAt}::timestamp, ${after})`;
   }
   const rows = await db.select({ id: secopContracts.id }).from(secopContracts)
-    .where(and(territory, boundary))
+    .where(and(eligibleContracts, boundary))
     .orderBy(asc(secopContracts.signedAt), asc(secopContracts.id)).limit(limit + 1);
   const contracts = rows.slice(0, limit);
   const nextAfter = rows.length > limit ? contracts.at(-1)?.id ?? null : null;
@@ -113,7 +116,7 @@ try {
 
   console.log({ scope: scope?.checkpoint ?? null, nextAfter, contracts: contracts.length, modifications: modifications.size, executionRows: executions.size, wrote: Boolean(values.apply && (modifications.size || executions.size)) });
 } catch (error) {
-  if (error instanceof StorageBudgetError || error instanceof EvidenceCursorError) console.error(error.message);
+  if (error instanceof StorageBudgetError || error instanceof EvidenceCursorError || error instanceof SecopRetentionError) console.error(error.message);
   else console.error("No se completó la carga de evidencia SECOP II. Revisa la migración, las fuentes, el alcance y el límite (1–100).");
   process.exitCode = 1;
 }
