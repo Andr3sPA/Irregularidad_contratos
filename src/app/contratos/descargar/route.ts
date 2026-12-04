@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   if (!filters.success) return new Response("Filtros inválidos.", { status: 400 });
 
   try {
-    const { results } = await listContracts(filters.data);
+    const { results } = await listContracts(filters.data, { exportCsv: true });
     const csv = contractCsv([
       ["ID SECOP II", "Referencia", "Entidad", "Departamento de la entidad", "Municipio de la entidad", "Fecha de firma", "Modalidad", "Estado", "Valor reportado", "Fuente oficial"],
       ...results.map((item) => [

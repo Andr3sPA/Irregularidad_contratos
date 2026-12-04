@@ -930,3 +930,8 @@
 - Se verificó el formato JSON del CLI con una respuesta simulada del cliente de PostgreSQL. Pasaron 27 pruebas unitarias, ESLint, TypeScript y el build con Node 22. No se modificó la consulta ni se realizaron escrituras en Neon.
 
 - Se añadieron tres pruebas de regresión del CLI para la salida JSON global y territorial, la parametrización del departamento y el rechazo de un corte inválido antes de consultar PostgreSQL. Pasaron las 30 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
+
+### Descarga CSV con menos datos de PostgreSQL
+
+- La descarga consulta solo las columnas que exporta y pide hasta 20 filas. El buscador conserva el objeto contractual y solicita una fila adicional para detectar la siguiente página.
+- Se comparó el SQL generado: la descarga conserva los filtros, el orden y el cursor del buscador, incluida la búsqueda por objeto. Pasaron 30 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.
