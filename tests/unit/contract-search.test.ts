@@ -15,6 +15,8 @@ describe("buscador de contratos", () => {
   it("rechaza filtros repetidos, parámetros inválidos y fechas invertidas", () => {
     expect(parseContractSearch({ q: ["a", "b"] }).success).toBe(false);
     expect(parseContractSearch({ cursor: "invalido" }).success).toBe(false);
+    expect(parseContractSearch({ cursor: "2026-02-29 03:04:05|CO1.TEST" }).success).toBe(false);
+    expect(parseContractSearch({ cursor: "2026-01-09 25:00:00|CO1.TEST" }).success).toBe(false);
     expect(parseContractSearch({ minimo: "-10" }).success).toBe(false);
     expect(parseContractSearch({ desde: "2026-01-09", hasta: "2026-01-01" }).success).toBe(false);
   });

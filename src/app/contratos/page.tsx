@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
 import { contractPageLink, parseContractSearch, type ContractSearch } from "@/lib/contract-search";
 import { amountLabel, dateLabel, safeSource } from "@/lib/public-contract";
-import { searchContracts } from "@/repositories/contracts";
+import { listContracts } from "@/repositories/contracts";
+import { readCoverage } from "@/repositories/coverage";
 
 export const metadata = { title: "Contratos" };
 
@@ -59,7 +60,7 @@ function Filters({ values, departments }: { values?: ContractSearch; departments
           </select>
         </label>
         <button type="submit" className="rounded bg-teal-800 px-5 py-2 font-semibold text-white hover:bg-teal-950">Buscar</button>
-        <Link href="/contratos" className="py-2 underline">Limpiar filtros</Link>
+        <Link href="/contratos" prefetch={false} className="py-2 underline">Limpiar filtros</Link>
       </div>
     </form>
   );
@@ -69,19 +70,21 @@ export default async function Page({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const parsed = parseContractSearch(await searchParams);
-  let search: Awaited<ReturnType<typeof searchContracts>> | null = null;
-  if (parsed.success) {
-    try { search = await searchContracts(parsed.data); } catch { /* La página mantiene disponible el formulario. */ }
-  }
+  const [results, territorialCoverage] = await Promise.allSettled([
+    parsed.success ? listContracts(parsed.data) : undefined,
+    readCoverage(),
+  ]);
+  const search = results.status === "fulfilled" ? results.value : undefined;
+  const coverage = territorialCoverage.status === "fulfilled" ? territorialCoverage.value : undefined;
 
   return (
     <>
       <PageHeading title="Contratos">Busca contratos cargados desde SECOP II por entidad, proveedor o territorio.</PageHeading>
       <section id="cobertura" className="mb-6 border-l-4 border-teal-700 bg-white p-4" aria-label="Cobertura del piloto">
-        <TerritorialCoverageList rows={search?.coverage} />
+        <TerritorialCoverageList rows={coverage} />
         <Link className="mt-2 inline-block underline" href="/fuentes">Consultar fuentes oficiales</Link>
       </section>
-      <Filters values={parsed.success ? parsed.data : undefined} departments={search?.coverage.map(({ department }) => department)} />
+      <Filters values={parsed.success ? parsed.data : undefined} departments={coverage?.map(({ department }) => department)} />
       {!parsed.success ? <p role="alert">Revisa los filtros o vuelve a la primera página.</p> : null}
       {parsed.success && !search ? <p role="status">La consulta de contratos no está disponible en este momento.</p> : null}
       {search && search.results.length === 0 ? <p role="status">No hay contratos para estos filtros.</p> : null}
@@ -109,7 +112,7 @@ export default async function Page({ searchParams }: {
               );
             })}
           </ul>
-          {search.nextCursor && parsed.success && <Link className="mt-6 inline-block underline" href={contractPageLink(parsed.data, search.nextCursor)}>Siguiente página</Link>}
+          {search.nextCursor && parsed.success && <Link prefetch={false} className="mt-6 inline-block underline" href={contractPageLink(parsed.data, search.nextCursor)}>Siguiente página</Link>}
         </section>
       )}
     </>

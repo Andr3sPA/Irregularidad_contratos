@@ -905,3 +905,9 @@
 
 - El agregado cuenta las modificaciones por contrato antes de calcular la cobertura por departamento. En PGlite, con 12.000 contratos y 36.000 modificaciones sintéticas, la unión intermedia pasó de 45.000 a 12.000 filas. Coincidieron los tres recuentos por departamento, incluido uno sin modificaciones.
 - Pasaron 27 pruebas unitarias, ESLint, TypeScript, el build de producción con Node 22.23.5 y 16 casos de Playwright en escritorio y móvil. Los otros 16 casos y la vista previa de Risaralda requieren `DATABASE_URL` de solo lectura. No se cambió el esquema ni la caché de cinco minutos.
+
+### Disponibilidad del buscador y validación de cursores
+
+- Desde `main` con el PR #105 fusionado, Contratos carga la cobertura y los resultados en paralelo y puede mostrar cada parte si la otra falla. Mantiene visible la cobertura cuando los filtros son inválidos y evita lanzar la consulta de resultados en ese caso.
+- El buscador y el CSV rechazan cursores con fechas u horas imposibles antes de consultar PostgreSQL. Los enlaces para limpiar filtros y avanzar de página esperan a que el usuario los active antes de solicitar el destino.
+- Pasaron 27 pruebas unitarias, ESLint, TypeScript, el build de producción con Node 22.23.5 y 16 casos de Playwright. Se omitieron los 16 casos que requieren datos de Neon. Se intentó relanzar la vista previa de Risaralda desde `CO1.PCCNTR.8894193`, pero faltaba `.env` con `DATABASE_URL` y el comando no obtuvo un lote.

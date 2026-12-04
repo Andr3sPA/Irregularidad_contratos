@@ -1,4 +1,3 @@
-import { readCoverage } from "./coverage";
 import { and, asc, desc, eq, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts } from "../db/schema";
@@ -57,9 +56,4 @@ export async function listContracts(filters: ContractSearch) {
     results,
     nextCursor: rows.length > contractPageSize && last ? last.signedAt + "|" + last.id : null,
   };
-}
-
-export async function searchContracts(filters: ContractSearch) {
-  const [page, coverage] = await Promise.all([listContracts(filters), readCoverage()]);
-  return { ...page, coverage };
 }
