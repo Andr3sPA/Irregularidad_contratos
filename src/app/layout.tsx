@@ -22,7 +22,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <span className="masthead-context">Colombia <span aria-hidden="true">/</span> Datos SECOP</span>
             </div>
             <nav aria-label="Principal" className="masthead-nav">
-              {links.map(({ path, title }) => <Link key={path} href={path}>{title}</Link>)}
+              {links.map(({ path, title }) => (
+                <Link key={path} href={path} prefetch={path === "/metodologia" || path === "/fuentes" ? undefined : false}>
+                  {title}
+                </Link>
+              ))}
             </nav>
           </div>
         </header>

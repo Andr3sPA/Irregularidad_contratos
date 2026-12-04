@@ -96,3 +96,5 @@ La unidad de expansión será fuente, territorio de registro de la entidad y ven
 ## Rendimiento del portal
 
 En cada iteración del portal, medir el trabajo de las rutas afectadas con caché fría y caliente cuando corresponda. Priorizar agregados reutilizables y acotados, evitar precargas costosas y comprobar que cobertura y evidencia sigan visibles. Antes del despliegue, revisar los recursos de Hobby documentados en docs/DEPLOYMENT.md.
+
+La paginación con departamento exacto aprovecha el índice existente por departamento, fecha de firma e ID. El buscador y el CSV comparten el cursor. La navegación principal y la portada desactivan la precarga de destinos que consultan Neon.

@@ -1,6 +1,6 @@
 # Contratación Pública Colombia
 
-Portal público para consultar registros del SECOP y, en fases posteriores, explorar señales de riesgo con evidencia verificable.
+Portal público para consultar contratos, estadísticas y señales de riesgo con evidencia verificable de SECOP II.
 
 ## Desarrollo local
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Abre http://localhost:3000. La fase 1 contiene las rutas públicas y sus estados vacíos. La primera importación corresponde a la fase 2.
+Abre http://localhost:3000. El portal muestra estados vacíos si no se configura `DATABASE_URL`. Usa una conexión Neon de solo lectura para probar las rutas públicas con datos.
 
 ## Calidad
 
@@ -24,7 +24,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright usa el build de producción. La comprobación opcional de Neon es `npm run db:check` con `DATABASE_URL` en .env. Consulta [la configuración de entorno](docs/ENVIRONMENT.md) y [el plan maestro](PLAN.md).
+Playwright usa el build de producción. Las pruebas que necesitan datos del piloto requieren `DATABASE_URL` en `.env`. La comprobación de conexión es `npm run db:check`. Consulta [la configuración de entorno](docs/ENVIRONMENT.md), [el despliegue en Vercel](docs/DEPLOYMENT.md) y [el plan maestro](PLAN.md).
 
 ## Piloto SECOP II
 

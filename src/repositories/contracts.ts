@@ -1,5 +1,5 @@
 import { readCoverage } from "./coverage";
-import { and, asc, desc, eq, gt, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts } from "../db/schema";
 import { contractPageSize, type ContractSearch } from "../lib/contract-search";
@@ -15,15 +15,13 @@ function signedDate(value: string) {
 export async function listContracts(filters: ContractSearch) {
   const db = connectDatabase();
   const recent = filters.orden === "recientes";
-  const boundary = recent ? lt : gt;
+  const boundary = recent ? sql`<` : sql`>`;
   const sort = recent ? desc : asc;
   let after;
   if (filters.cursor) {
     const [signedAt, id] = filters.cursor.split("|");
-    after = or(
-      boundary(contracts.signedAt, signedAt),
-      and(eq(contracts.signedAt, signedAt), boundary(contracts.id, id)),
-    );
+    // Compare the indexed columns as a pair so PostgreSQL can seek to the cursor.
+    after = sql`(${contracts.signedAt}, ${contracts.id}) ${boundary} (${signedDate(signedAt)}, ${id})`;
   }
 
   const q = contains(filters.q);

@@ -893,3 +893,15 @@
 ### Continuación de evidencia de Risaralda
 
 - Desde `CO1.PCCNTR.8952704`, la vista previa de solo lectura devolvió 25 contratos, 21 modificaciones y cero filas de ejecución. El cursor siguiente (`nextAfter`) es `CO1.PCCNTR.8894193`; la salida confirmó `wrote: false`. No se usó `--apply` ni se ejecutaron migraciones.
+
+### Rendimiento de la navegación y la paginación
+
+- Se desactivó la precarga de destinos dinámicos en la portada y la navegación principal. El buscador y el CSV comparan fecha e ID como una tupla para que PostgreSQL pueda localizar el cursor con el índice territorial existente.
+- Con 12.000 filas sintéticas en PGlite, ambos órdenes devolvieron las mismas filas antes y después, incluidos empates de fecha. `EXPLAIN ANALYZE` pasó de descartar 6.005 filas en ascendente y 5.996 en descendente a usar el cursor como condición del índice.
+- En Node 22.23.5 pasaron 27 pruebas unitarias, ESLint, TypeScript y el build de producción. Pasaron 16 casos Playwright en escritorio y móvil con Chromium del sistema. Los otros 16 requieren los datos del piloto en Neon.
+- La vista previa desde `CO1.PCCNTR.8894193` sigue pendiente porque este entorno carece de `DATABASE_URL`. No se requieren variables nuevas ni migraciones para este cambio.
+
+### Agregado territorial de modificaciones en Riesgos
+
+- El agregado cuenta las modificaciones por contrato antes de calcular la cobertura por departamento. En PGlite, con 12.000 contratos y 36.000 modificaciones sintéticas, la unión intermedia pasó de 45.000 a 12.000 filas. Coincidieron los tres recuentos por departamento, incluido uno sin modificaciones.
+- Pasaron 27 pruebas unitarias, ESLint, TypeScript, el build de producción con Node 22.23.5 y 16 casos de Playwright en escritorio y móvil. Los otros 16 casos y la vista previa de Risaralda requieren `DATABASE_URL` de solo lectura. No se cambió el esquema ni la caché de cinco minutos.
