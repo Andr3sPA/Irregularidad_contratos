@@ -6,8 +6,11 @@ import { incompleteContract } from "../src/services/risk-engine/contract-predica
 import { riskRules } from "../src/services/risk-engine/rules.ts";
 
 try {
-  const { values } = parseArgs({ options: { before: { type: "string" } } });
+  const { values } = parseArgs({ options: { before: { type: "string" }, department: { type: "string" } } });
   const cutoff = z.iso.date().parse(values.before);
+  const department = z.string().trim().min(1).max(120).optional().parse(values.department);
+  const candidateScope = department ? sql`and department = ${department}` : sql.empty();
+  const coverageScope = department ? sql`where c.department = ${department}` : sql.empty();
   const result = await connectDatabase().execute<{
     territorios: Record<string, string | null>[];
     procesos_sin_referencias_restantes: string;
@@ -15,7 +18,7 @@ try {
     with candidates as (
       select id, department, process_id, ${incompleteContract} as incomplete
       from secop_ii_contracts
-      where signed_at < ${cutoff}::date
+      where signed_at < ${cutoff}::date ${candidateScope}
     ), modifications as (
       select m.contract_id, count(*) as events,
         count(*) filter (where m.kind = ${riskRules.modifications.kind}) as general_events
@@ -49,6 +52,7 @@ try {
         min(c.signed_at::date) filter (where e.id is null) as first_remaining,
         max(c.signed_at::date) filter (where e.id is null) as last_remaining
       from secop_ii_contracts c left join eligible e on e.id = c.id
+      ${coverageScope}
       group by c.department
     )
     select coalesce((
@@ -80,12 +84,13 @@ try {
   `);
   const [report] = result.rows;
   console.log(`Simulación SECOP II · firmas anteriores a ${cutoff} · solo lectura`);
+  if (department) console.log(`Departamento de registro: ${department}`);
   console.log("Protección simulada: contratos con al menos una señal vigente del portal.");
   console.table(report.territorios);
   console.log(`Procesos que perderían todas sus referencias: ${report.procesos_sin_referencias_restantes}.`);
 } catch (error) {
   if (error instanceof z.ZodError || (error instanceof TypeError && "code" in error && typeof error.code === "string" && error.code.startsWith("ERR_PARSE_ARGS"))) {
-    console.error("Indica únicamente --before=AAAA-MM-DD con una fecha válida.");
+    console.error("Indica --before=AAAA-MM-DD con una fecha válida y, si corresponde, --department con el nombre exacto del departamento.");
   } else {
     console.error("No se pudo simular el corte. Revisa la conexión y permisos de lectura de SECOP II.");
   }

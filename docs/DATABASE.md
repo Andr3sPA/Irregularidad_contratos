@@ -39,9 +39,12 @@ El retiro futuro de detalle debe tratar primero las referencias en modificacione
 
 ```sh
 npm run db:retention:preview -- --before=2026-02-01
+npm run db:retention:preview -- --before=2026-02-01 --department=Risaralda
 ```
 
 El corte se interpreta como medianoche del día indicado y solo considera firmas estrictamente anteriores. La simulación muestra el universo actual, los candidatos por fecha y los contratos restantes por sede si se preservan todas las coincidencias de las reglas actuales. Un contrato con varias señales cuenta una sola vez como protegido. Las modificaciones y filas de ejecución del reporte corresponden a los contratos elegibles. Los procesos compartidos con cualquier contrato que permanezca quedan fuera del recuento de retiro. Se consulta SECOP II con la conexión existente y solo se devuelven agregados.
+
+`--department` limita los contratos candidatos y el informe al nombre exacto de la sede en SECOP II. Si la etiqueta no aparece en la base, el informe queda vacío. La comprobación de procesos conserva las referencias de todos los departamentos.
 
 El corte de ejemplo abarca el piloto de enero completo. El 28 de noviembre de 2026, de 5.000 candidatos, dos quedaron protegidos por modificaciones generales repetidas y 4.998 resultaron elegibles en la simulación. Para SECOP II, la conservación por señales es una propuesta inicial y requiere revisión junto con la cobertura pública, el respaldo y otras excepciones. El reporte no estima bytes liberados.
 
