@@ -935,3 +935,8 @@
 
 - La descarga consulta solo las columnas que exporta y pide hasta 20 filas. El buscador conserva el objeto contractual y solicita una fila adicional para detectar la siguiente página.
 - Se comparó el SQL generado: la descarga conserva los filtros, el orden y el cursor del buscador, incluida la búsqueda por objeto. Pasaron 30 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.
+
+### Corte de retención en la ingesta de evidencia
+
+- El importador de evidencia SECOP II aplica el corte de retención en modo escritura. Rechaza los alcances vencidos y, para cargas sin alcance, usa el mismo límite de firma al buscar el cursor y seleccionar contratos. La vista previa sigue disponible antes del corte y la política continúa desactivada.
+- Pasaron 33 pruebas unitarias, incluida la verificación del SQL enviado a PostgreSQL en ambos modos, ESLint, TypeScript y el build con Node 22. Las pruebas usaron un cliente simulado y no escribieron en Neon.

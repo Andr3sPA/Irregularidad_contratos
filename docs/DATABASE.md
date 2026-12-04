@@ -77,6 +77,8 @@ La política de escritura de SECOP II consulta el corte explícito de `src/servi
 
 La vista previa continúa disponible para auditar datos de origen. Activar el control solo protege escrituras futuras del importador SECOP II y deja los datos existentes para el procedimiento de retención aprobado.
 
+El importador de evidencia también aplica el corte al escribir con `--apply`. Si se solicita un alcance con inicio anterior al corte, rechaza el lote antes de conectarse. Sin `--scope`, solo carga evidencia para contratos con firma a partir del corte y valida `--after` sobre ese mismo conjunto. Las vistas previas conservan acceso de lectura a las ventanas anteriores.
+
 Antes de aplicar un retiro futuro, pausar la sincronización y comprobar que no queden ejecuciones con la versión anterior del importador. Reanudar desde el nuevo alcance una vez validada la cobertura.
 
 ### Ensayo de retiro y restauración
