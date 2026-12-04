@@ -11,7 +11,7 @@ function signedDate(value: string) {
   return sql`cast(${value} as timestamp)`;
 }
 
-export async function listContracts(filters: ContractSearch) {
+export async function listContracts(filters: ContractSearch, { exportCsv = false } = {}) {
   const db = connectDatabase();
   const recent = filters.orden === "recientes";
   const boundary = recent ? sql`<` : sql`>`;
@@ -46,10 +46,12 @@ export async function listContracts(filters: ContractSearch) {
   const rows = await db
     .select({
       id: contracts.id, reference: contracts.reference, entity: contracts.entityName,
-      department: contracts.department, municipality: contracts.municipality, subject: contracts.subject,
+      department: contracts.department, municipality: contracts.municipality,
+      ...(!exportCsv ? { subject: contracts.subject } : {}),
       status: contracts.status, modality: contracts.modality, publishedValue: contracts.publishedValue,
       signedAt: contracts.signedAt, sourceUrl: contracts.sourceUrl,
-    }).from(contracts).where(where).orderBy(sort(contracts.signedAt), sort(contracts.id)).limit(contractPageSize + 1);
+    }).from(contracts).where(where).orderBy(sort(contracts.signedAt), sort(contracts.id))
+    .limit(exportCsv ? contractPageSize : contractPageSize + 1);
   const results = rows.slice(0, contractPageSize);
   const last = results.at(-1);
   return {
