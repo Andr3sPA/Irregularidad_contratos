@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { contractPageLink, parseContractSearch } from "../../src/lib/contract-search";
+import { contractDateRangeLink, contractPageLink, monthlyContractsLink, parseContractSearch } from "../../src/lib/contract-search";
 
 describe("buscador de contratos", () => {
+  it("enlaza el día completo de firma", () => {
+    expect(contractDateRangeLink("2026-01-12", "2026-01-12")).toBe("/contratos?desde=2026-01-12&hasta=2026-01-12");
+  });
+
+  it.each([["2024-02", "29"], ["2026-02", "28"], ["2026-12", "31"]])("enlaza todas las fechas de %s", (month, end) => {
+    expect(monthlyContractsLink(month)).toBe(`/contratos?desde=${month}-01&hasta=${month}-${end}`);
+  });
+
   it("normaliza los filtros compartibles y conserva el orden al paginar", () => {
     const parsed = parseContractSearch({ q: "  hospital  ", departamento: "Antioquia", orden: "antiguos" });
     expect(parsed.success).toBe(true);

@@ -1,4 +1,4 @@
-import { territorialContractsLink } from "@/lib/contract-search";
+import { contractDateRangeLink, monthlyContractsLink, territorialContractsLink } from "@/lib/contract-search";
 import { TerritorialCoverageList } from "@/components/territorial-coverage";
 import { readCoverage } from "@/repositories/coverage";
 import Link from "next/link";
@@ -111,8 +111,12 @@ export default async function Page() {
             <Distribution id="entidades" title="Entidades con más contratos en el piloto" rows={data.entities.map((entry) => ({
               ...entry, label: entry.label || entry.code, href: isPublicCode(entry.code) ? "/entidades/" + encodeURIComponent(entry.code) : undefined,
             }))} />
-            <Distribution id="dias" title="Contratos por día de firma" rows={data.daily.map((entry) => ({ ...entry, label: dateLabel(entry.label) }))} />
-            <Distribution id="meses" title="Contratos por mes de firma" rows={data.monthly.map((entry) => ({ ...entry, label: entry.label.split("-").reverse().join("/") }))} />
+            <Distribution id="dias" title="Contratos por día de firma" rows={data.daily.map(({ label, total }) => ({
+              label: dateLabel(label), total, href: contractDateRangeLink(label, label),
+            }))} />
+            <Distribution id="meses" title="Contratos por mes de firma" rows={data.monthly.map(({ label, total }) => ({
+              label: label.split("-").reverse().join("/"), total, href: monthlyContractsLink(label),
+            }))} />
             <Distribution id="cambios" title="Tipos de modificación en la evidencia cargada" rows={data.modifications} />
           </div>
           <div className="mt-4">
