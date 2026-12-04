@@ -917,3 +917,9 @@
 - Sobre `main` con el PR #106 fusionado, la simulación de retención (10.2) incorpora la primera y última firma que quedarían por departamento. El mismo agregado calcula el número de contratos restantes y devuelve fechas nulas si el corte deja un departamento vacío.
 - En PGlite se ejecutó la consulta del script para verificar un departamento que perdería todos sus contratos, otro sin candidatos y otro con un contrato antiguo protegido por una señal y una firma en la fecha del corte. La simulación sigue siendo de solo lectura y la política de retención continúa en validación.
 - Pasaron 27 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.23.5. Pasaron 16 pruebas Playwright y se omitieron las 16 que requieren Neon. La validación con el piloto real sigue pendiente de `DATABASE_URL`.
+
+### Simulación de retención por departamento
+
+- La opción `--department` acota por sede exacta los candidatos y la cobertura resultante. Los procesos se comprueban contra todos los contratos para preservar las referencias de otros departamentos.
+- En PGlite se comprobó la consulta global, dos alcances exactos, un alcance sin coincidencias y la conservación de un proceso compartido entre Caldas y Risaralda. El CLI rechazó un departamento vacío antes de conectar.
+- Pasaron 27 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22 y 16 casos Playwright. Se omitieron 16 casos que requieren Neon. El `.env` está disponible. La política de red del entorno impide acceder a Neon y Datos.gov.co, por lo que siguen pendientes las comprobaciones con el piloto real.
