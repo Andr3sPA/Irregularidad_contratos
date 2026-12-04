@@ -911,3 +911,9 @@
 - Desde `main` con el PR #105 fusionado, Contratos carga la cobertura y los resultados en paralelo y puede mostrar cada parte si la otra falla. Mantiene visible la cobertura cuando los filtros son inválidos y evita lanzar la consulta de resultados en ese caso.
 - El buscador y el CSV rechazan cursores con fechas u horas imposibles antes de consultar PostgreSQL. Los enlaces para limpiar filtros y avanzar de página esperan a que el usuario los active antes de solicitar el destino.
 - Pasaron 27 pruebas unitarias, ESLint, TypeScript, el build de producción con Node 22.23.5 y 16 casos de Playwright. Se omitieron los 16 casos que requieren datos de Neon. Se intentó relanzar la vista previa de Risaralda desde `CO1.PCCNTR.8894193`, pero faltaba `.env` con `DATABASE_URL` y el comando no obtuvo un lote.
+
+### Cobertura territorial tras un corte simulado
+
+- Sobre `main` con el PR #106 fusionado, la simulación de retención (10.2) incorpora la primera y última firma que quedarían por departamento. El mismo agregado calcula el número de contratos restantes y devuelve fechas nulas si el corte deja un departamento vacío.
+- En PGlite se ejecutó la consulta del script para verificar un departamento que perdería todos sus contratos, otro sin candidatos y otro con un contrato antiguo protegido por una señal y una firma en la fecha del corte. La simulación sigue siendo de solo lectura y la política de retención continúa en validación.
+- Pasaron 27 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.23.5. Pasaron 16 pruebas Playwright y se omitieron las 16 que requieren Neon. La validación con el piloto real sigue pendiente de `DATABASE_URL`.

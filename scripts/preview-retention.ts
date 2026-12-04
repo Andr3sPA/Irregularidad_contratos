@@ -9,7 +9,7 @@ try {
   const { values } = parseArgs({ options: { before: { type: "string" } } });
   const cutoff = z.iso.date().parse(values.before);
   const result = await connectDatabase().execute<{
-    territorios: Record<string, string>[];
+    territorios: Record<string, string | null>[];
     procesos_sin_referencias_restantes: string;
   }>(sql`
     with candidates as (
@@ -44,9 +44,12 @@ try {
       from classified
       group by department
     ), territory as (
-      select department, count(*) as total
-      from secop_ii_contracts
-      group by department
+      select c.department, count(*) as total,
+        count(*) filter (where e.id is null) as remaining,
+        min(c.signed_at::date) filter (where e.id is null) as first_remaining,
+        max(c.signed_at::date) filter (where e.id is null) as last_remaining
+      from secop_ii_contracts c left join eligible e on e.id = c.id
+      group by c.department
     )
     select coalesce((
       select json_agg(row_to_json(summary) order by summary.departamento)
@@ -55,7 +58,9 @@ try {
           coalesce(i.candidatos, 0)::text as candidatos,
           coalesce(i.protegidos, 0)::text as protegidos,
           coalesce(i.elegibles, 0)::text as elegibles,
-          (t.total - coalesce(i.elegibles, 0))::text as restantes,
+          t.remaining::text as restantes,
+          to_char(t.first_remaining, 'YYYY-MM-DD') as primera_firma_restante,
+          to_char(t.last_remaining, 'YYYY-MM-DD') as ultima_firma_restante,
           coalesce(i.modificaciones, 0)::text as modificaciones,
           coalesce(i.filas_ejecucion, 0)::text as filas_ejecucion,
           coalesce(i.senales_completitud, 0)::text as senales_completitud,
