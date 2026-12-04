@@ -1,5 +1,5 @@
 import { cachePublicAggregate } from "../lib/public-aggregate-cache";
-import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
+import { asc, count, desc, eq, gte, sql, sum } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopModifications as modifications } from "../db/schema";
 import { evaluateCompleteness, evaluateModifications, riskRules } from "../services/risk-engine/rules";
@@ -10,13 +10,17 @@ async function queryRiskExplorer() {
   const db = connectDatabase();
   const general = eq(modifications.kind, riskRules.modifications.kind);
   const eventCount = count(modifications.id);
+  const modificationsByContract = db.select({
+    contractId: modifications.contractId,
+    events: eventCount.as("events"),
+  }).from(modifications).groupBy(modifications.contractId).as("modifications_by_contract");
   const [territorialEvidence, incompleteCount, incompleteRows, repeatCount, repeatRows] = await db.batch([
     db.select({
       department: contracts.department,
-      contracts: sql<number>`count(distinct ${contracts.id})::int`,
-      contractsWithModifications: sql<number>`count(distinct ${modifications.contractId})::int`,
-      modificationEvents: count(modifications.id),
-    }).from(contracts).leftJoin(modifications, eq(contracts.id, modifications.contractId))
+      contracts: count(),
+      contractsWithModifications: count(modificationsByContract.contractId),
+      modificationEvents: sql<number>`coalesce(${sum(modificationsByContract.events)}, 0)`.mapWith(Number),
+    }).from(contracts).leftJoin(modificationsByContract, eq(contracts.id, modificationsByContract.contractId))
       .groupBy(contracts.department).orderBy(asc(contracts.department)),
     db.select({ total: count() }).from(contracts).where(incompleteContract),
     db.select({
