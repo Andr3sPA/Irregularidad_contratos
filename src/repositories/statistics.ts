@@ -14,9 +14,9 @@ export type WeeklyTerritory = {
 async function queryStatistics() {
   const db = connectDatabase();
   const total = count();
-  const day = sql<string>`to_char(${contracts.signedAt}, 'YYYY-MM-DD')`;
-  const month = sql<string>`to_char(${contracts.signedAt}, 'YYYY-MM')`;
-  const [summary, modalities, entities, daily, monthly, modifications, weekly, municipalities] = await db.batch([
+  const signedDay = sql`${contracts.signedAt}::date`;
+  const dayLabel = sql<string>`to_char(${signedDay}, 'YYYY-MM-DD')`;
+  const [summary, modalities, entities, daily, modifications, weekly, municipalities] = await db.batch([
     db.select({
       total,
       reportedAmount: sum(contracts.publishedValue), amountsPresent: count(contracts.publishedValue),
@@ -25,8 +25,7 @@ async function queryStatistics() {
       .groupBy(contracts.modality).orderBy(desc(total), asc(contracts.modality)),
     db.select({ label: max(contracts.entityName), code: contracts.entityCode, total }).from(contracts)
       .groupBy(contracts.entityCode).orderBy(desc(total), asc(contracts.entityCode)).limit(10),
-    db.select({ label: day, total }).from(contracts).groupBy(day).orderBy(asc(day)),
-    db.select({ label: month, total }).from(contracts).groupBy(month).orderBy(asc(month)),
+    db.select({ label: dayLabel, total }).from(contracts).groupBy(signedDay).orderBy(asc(signedDay)),
     db.select({ label: secopModifications.kind, total }).from(secopModifications)
       .groupBy(secopModifications.kind).orderBy(desc(total), asc(secopModifications.kind)),
     db.execute<WeeklyTerritory>(sql`
@@ -48,6 +47,12 @@ async function queryStatistics() {
       .groupBy(contracts.department, contracts.municipality)
       .orderBy(desc(total), asc(contracts.department), asc(contracts.municipality)).limit(10),
   ]);
+  const monthlyTotals = new Map<string, number>();
+  for (const { label, total } of daily) {
+    const month = label.slice(0, 7);
+    monthlyTotals.set(month, (monthlyTotals.get(month) ?? 0) + total);
+  }
+  const monthly = Array.from(monthlyTotals, ([label, total]) => ({ label, total }));
   return { summary: summary[0], modalities, entities, daily, monthly, modifications, weekly: weekly.rows, municipalities };
 }
 

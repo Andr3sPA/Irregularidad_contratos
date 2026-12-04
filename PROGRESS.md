@@ -940,3 +940,8 @@
 
 - El importador de evidencia SECOP II aplica el corte de retención en modo escritura. Rechaza los alcances vencidos y, para cargas sin alcance, usa el mismo límite de firma al buscar el cursor y seleccionar contratos. La vista previa sigue disponible antes del corte y la política continúa desactivada.
 - Pasaron 33 pruebas unitarias, incluida la verificación del SQL enviado a PostgreSQL en ambos modos, ESLint, TypeScript y el build con Node 22. Las pruebas usaron un cliente simulado y no escribieron en Neon.
+
+### Estadísticas mensuales a partir del recuento diario
+
+- Estadísticas agrupa por fecha de firma y obtiene los totales mensuales de esos mismos recuentos. El lote SQL tiene una consulta menos y el formato de fecha se aplica a los grupos diarios.
+- PGlite confirmó que los desgloses coinciden con las consultas anteriores al cambiar de año, con varias firmas el mismo día y con un mes sin firmas. Pasaron 33 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.
