@@ -46,6 +46,8 @@ El corte se interpreta como medianoche del día indicado y solo considera firmas
 
 `--department` limita los contratos candidatos y el informe al nombre exacto de la sede en SECOP II. Si la etiqueta no aparece en la base, el informe queda vacío. La comprobación de procesos conserva las referencias de todos los departamentos.
 
+Para guardar o comparar resultados, `npm run --silent db:retention:preview -- --before=2026-02-01 --department=Risaralda --json` devuelve un objeto JSON con el corte, el departamento, la cobertura y el recuento de procesos. Si el alcance es nacional, `departamento` vale `null`. Los recuentos se conservan como cadenas decimales.
+
 El corte de ejemplo abarca el piloto de enero completo. El 28 de noviembre de 2026, de 5.000 candidatos, dos quedaron protegidos por modificaciones generales repetidas y 4.998 resultaron elegibles en la simulación. Para SECOP II, la conservación por señales es una propuesta inicial y requiere revisión junto con la cobertura pública, el respaldo y otras excepciones. El reporte no estima bytes liberados.
 
 ### Ensayo aislado de expansión SECOP II

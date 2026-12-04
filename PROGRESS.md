@@ -923,3 +923,10 @@
 - La opción `--department` acota por sede exacta los candidatos y la cobertura resultante. Los procesos se comprueban contra todos los contratos para preservar las referencias de otros departamentos.
 - En PGlite se comprobó la consulta global, dos alcances exactos, un alcance sin coincidencias y la conservación de un proceso compartido entre Caldas y Risaralda. El CLI rechazó un departamento vacío antes de conectar.
 - Pasaron 27 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22 y 16 casos Playwright. Se omitieron 16 casos que requieren Neon. El `.env` está disponible. La política de red del entorno impide acceder a Neon y Datos.gov.co, por lo que siguen pendientes las comprobaciones con el piloto real.
+
+### Exportación de la simulación de retención
+
+- Desde main con el PR #108 fusionado, el comando admite `--json` para guardar el corte, el alcance y los resultados y comparar corridas. Se conserva la salida de tabla por defecto.
+- Se verificó el formato JSON del CLI con una respuesta simulada del cliente de PostgreSQL. Pasaron 27 pruebas unitarias, ESLint, TypeScript y el build con Node 22. No se modificó la consulta ni se realizaron escrituras en Neon.
+
+- Se añadieron tres pruebas de regresión del CLI para la salida JSON global y territorial, la parametrización del departamento y el rechazo de un corte inválido antes de consultar PostgreSQL. Pasaron las 30 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
