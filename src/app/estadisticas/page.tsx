@@ -129,15 +129,15 @@ export default async function Page() {
             }))} />
           </div>
           <WeeklyBreakdown rows={data.weekly} />
-          <Relationships data={relationships.status === "fulfilled" ? relationships.value : null} />
-          <section aria-labelledby="senales" className="mt-6 rounded border border-slate-300 bg-white p-5">
-            <h2 id="senales" className="text-xl font-semibold">Señales del piloto</h2>
-            <p className="mt-2">{risk ? `${risk.incompleteTotal} coincidencias de completitud y ${risk.repeatedTotal} por modificaciones generales repetidas.` : "El recuento de señales no está disponible."}</p>
-            {risk && <p className="mt-1 text-sm">La evidencia de modificaciones contiene {risk.modificationEvents} eventos en {risk.contractsWithModifications} contratos.</p>}
-            <Link href="/riesgos" className="mt-2 inline-block underline">Ver señales y evidencia</Link>
-          </section>
         </>
       )}
+      <Relationships data={relationships.status === "fulfilled" ? relationships.value : null} />
+      <section aria-labelledby="senales" className="mt-6 rounded border border-slate-300 bg-white p-5">
+        <h2 id="senales" className="text-xl font-semibold">Señales del piloto</h2>
+        <p className="mt-2">{risk ? `${risk.incompleteTotal} coincidencias de completitud y ${risk.repeatedTotal} por modificaciones generales repetidas.` : "El recuento de señales no está disponible."}</p>
+        {risk && <p className="mt-1 text-sm">La evidencia de modificaciones contiene {risk.modificationEvents} eventos en {risk.contractsWithModifications} contratos.</p>}
+        <Link prefetch={false} href="/riesgos" className="mt-2 inline-block underline">Ver señales y evidencia</Link>
+      </section>
     </>
   );
 }

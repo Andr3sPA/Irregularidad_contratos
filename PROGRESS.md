@@ -1021,3 +1021,8 @@
 
 - Riesgos conserva la cobertura territorial disponible si falla el cálculo de señales. Los enlaces a fichas esperan el clic antes de solicitar su destino.
 - Se comprobó el HTML con un fallo simulado de señales y cobertura disponible. Pasaron 39 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 24 casos Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Disponibilidad parcial del tablero de Estadísticas
+
+- El tablero conserva las relaciones y las señales del piloto aunque fallen el resumen y las distribuciones. El enlace a Riesgos espera la interacción para cargar.
+- Se comprobó el HTML con un fallo simulado de la consulta principal y datos de relaciones y señales disponibles. Pasaron 39 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 26 casos Playwright. Se omitieron 18 casos que requieren Neon.
