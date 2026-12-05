@@ -1000,3 +1000,9 @@
 
 - Los directorios ofrecen volver a la primera página conservando el término de búsqueda. Un cursor inválido muestra un mensaje específico y el enlace de recuperación si el término es válido. La paginación espera la interacción antes de cargar el destino.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright, incluida la recuperación en ambos directorios en escritorio y móvil. Se omitieron 18 casos que requieren Neon.
+
+### Una sola consulta para los perfiles públicos
+
+- Los perfiles de Entidades y Proveedores filtran sus contratos una vez y reutilizan ese conjunto para el resumen, las modalidades, las contrapartes y los contratos recientes.
+- PostgreSQL aislado verificó la equivalencia para una entidad, un proveedor y un código sin registros, con 12.500 contratos sintéticos. El plan mostró un solo recorrido de la tabla base por perfil.
+- Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright. Se omitieron 18 casos que requieren Neon.

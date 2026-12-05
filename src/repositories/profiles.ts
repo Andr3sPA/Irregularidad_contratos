@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, min, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopExecution, secopModifications } from "../db/schema";
 import { cachePublicAggregate } from "../lib/public-aggregate-cache";
@@ -19,23 +19,45 @@ async function queryDirectory(kind: DirectoryKind, query: string, cursor: string
     .orderBy(asc(code)).limit(directoryPageSize + 1);
 }
 
+type Profile = {
+  summary: { total: number; departments: string[]; first: string | null; last: string | null; name: string | null };
+  records: { id: string; reference: string | null; signedAt: string; entity: string | null }[];
+  modalities: { label: string | null; total: number }[];
+  peers: { code: string; label: string | null; total: number }[];
+};
+
 async function queryProfile(kind: DirectoryKind, id: string) {
   const db = connectDatabase();
   const entities = kind === "entidades";
   const filter = eq(entities ? contracts.entityCode : contracts.supplierCode, id);
   const peerCode = entities ? contracts.supplierCode : contracts.entityCode;
-  const [summary, records, modalities, peers] = await db.batch([
-    db.select({ total: count(), departments: sql<string[]>`coalesce(json_agg(distinct ${contracts.department} order by ${contracts.department}), '[]'::json)`, first: min(contracts.signedAt), last: max(contracts.signedAt), ...(entities ? { name: max(contracts.entityName) } : {}) })
-      .from(contracts).where(filter),
-    db.select({ id: contracts.id, reference: contracts.reference, signedAt: contracts.signedAt, entity: contracts.entityName })
-      .from(contracts).where(filter).orderBy(desc(contracts.signedAt), desc(contracts.id)).limit(20),
-    db.select({ label: contracts.modality, total: count() }).from(contracts).where(filter)
-      .groupBy(contracts.modality).orderBy(desc(count()), asc(contracts.modality)),
-    db.select({ code: peerCode, ...(entities ? {} : { label: max(contracts.entityName) }), total: count() })
-      .from(contracts).where(and(filter, isNotNull(peerCode), ne(peerCode, "")))
-      .groupBy(peerCode).orderBy(desc(count()), asc(peerCode)).limit(5),
-  ]);
-  return { summary: summary[0], records, modalities, peers };
+  const { rows: [profile] } = await db.execute<Profile>(sql`
+    with profile_contracts as materialized (
+      select id, reference, signed_at, entity_name, department, modality, ${peerCode} as peer_code
+      from ${contracts}
+      where ${filter}
+    ), summary as (
+      select count(*)::int as total,
+        coalesce(json_agg(distinct department order by department), '[]'::json) as departments,
+        min(signed_at)::text as first, max(signed_at)::text as last,
+        case when ${entities} then max(entity_name) end as name
+      from profile_contracts
+    ), recent as (
+      select id, reference, signed_at::text as "signedAt", entity_name as entity
+      from profile_contracts order by signed_at desc, id desc limit 20
+    ), modalities as (
+      select modality as label, count(*)::int as total from profile_contracts group by modality
+    ), peers as (
+      select peer_code as code, case when not ${entities} then max(entity_name) end as label, count(*)::int as total
+      from profile_contracts where peer_code is not null and peer_code <> ''
+      group by peer_code order by total desc, code limit 5
+    )
+    select (select row_to_json(s) from summary s) as summary,
+      coalesce((select json_agg(r order by r."signedAt"::timestamp desc, r.id desc) from recent r), '[]'::json) as records,
+      coalesce((select json_agg(m order by m.total desc, m.label) from modalities m), '[]'::json) as modalities,
+      coalesce((select json_agg(p order by p.total desc, p.code) from peers p), '[]'::json) as peers
+  `);
+  return profile;
 }
 
 async function queryContract(id: string) {
