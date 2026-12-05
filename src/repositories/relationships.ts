@@ -12,34 +12,40 @@ type Reach = { supplier_code: string; entities: number; contracts: number };
 
 async function queryRelationships() {
   const db = connectDatabase();
-  const [pairs, suppliers] = await db.batch([
-    db.execute<Relationship>(sql`
+  const { rows: [report] } = await db.execute<{ pairs: Relationship[]; suppliers: Reach[] }>(sql`
       with cohort as (
         select entity_code, max(entity_name) as entity_name, count(*)::int as total
         from ${contracts} group by entity_code
       ), pairs as (
-        select entity_code, supplier_code, count(*)::int as contracts,
-          mode() within group (order by modality) as leading_modality
+        select entity_code, supplier_code, count(*)::int as contracts
         from ${contracts} where nullif(btrim(supplier_code), '') is not null
         group by entity_code, supplier_code
+      ), top_pairs as (
+        select entity_code, supplier_code, contracts from pairs
+        where pairs.contracts > 1
+        order by pairs.contracts desc, pairs.entity_code, pairs.supplier_code
+        limit 10
+      ), modalities as (
+        select c.entity_code, c.supplier_code, mode() within group (order by c.modality) as leading_modality
+        from ${contracts} c join top_pairs using (entity_code, supplier_code)
+        group by c.entity_code, c.supplier_code
+      ), relationship_report as (
+        select p.entity_code, cohort.entity_name, p.supplier_code, p.contracts,
+          cohort.total as entity_total, modalities.leading_modality
+        from top_pairs p join cohort using (entity_code) join modalities using (entity_code, supplier_code)
+      ), top_suppliers as (
+        select supplier_code, count(*)::int as entities, sum(contracts)::int as contracts
+        from pairs
+        group by supplier_code
         having count(*) > 1
+        order by entities desc, contracts desc, supplier_code
+        limit 10
       )
-      select pairs.entity_code, cohort.entity_name, pairs.supplier_code, pairs.contracts,
-        cohort.total as entity_total, pairs.leading_modality
-      from pairs join cohort using (entity_code)
-      order by pairs.contracts desc, pairs.entity_code, pairs.supplier_code
-      limit 10
-    `),
-    db.execute<Reach>(sql`
-      select supplier_code, count(distinct entity_code)::int as entities, count(*)::int as contracts
-      from ${contracts} where nullif(btrim(supplier_code), '') is not null
-      group by supplier_code
-      having count(distinct entity_code) > 1
-      order by entities desc, contracts desc, supplier_code
-      limit 10
-    `),
-  ]);
-  return { pairs: pairs.rows, suppliers: suppliers.rows };
+      select
+        coalesce((select json_agg(p order by p.contracts desc, p.entity_code, p.supplier_code) from relationship_report p), '[]'::json) as pairs,
+        coalesce((select json_agg(s order by s.entities desc, s.contracts desc, s.supplier_code) from top_suppliers s), '[]'::json) as suppliers
+  `);
+  return report;
 }
 
 export const readRelationships = cachePublicAggregate("relationships-v1", queryRelationships);
