@@ -29,13 +29,17 @@ async function queryStatistics() {
     db.select({ label: secopModifications.kind, total }).from(secopModifications)
       .groupBy(secopModifications.kind).orderBy(desc(total), asc(secopModifications.kind)),
     db.execute<WeeklyTerritory>(sql`
-      with weekly as (
-        select department, date_trunc('week', signed_at)::date as week_start,
-          count(*)::int as total, count(distinct signed_at::date)::int as observed_days
+      with daily_by_department as (
+        select department, signed_at::date as signed_day, count(*) as total
         from ${contracts}
         where signed_at >= (
           select date_trunc('week', max(signed_at)) - interval '7 weeks' from ${contracts}
         )
+        group by department, signed_day
+      ), weekly as (
+        select department, date_trunc('week', signed_day::timestamp)::date as week_start,
+          sum(total)::int as total, count(*)::int as observed_days
+        from daily_by_department
         group by department, week_start
       )
       select department, week_start::text as "weekStart", (week_start + 6)::text as "weekEnd",
