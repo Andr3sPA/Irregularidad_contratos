@@ -57,6 +57,9 @@ Desde la raíz y con Node.js 22, ejecutar:
 
 ```sh
 node --env-file-if-exists=.env --experimental-strip-types scripts/inspect-secop-departments.ts --month=2026-01
+node --env-file-if-exists=.env --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19
 ```
 
 El script devuelve recuentos de filas desde el endpoint público sin descargar contratos ni conectarse a Neon. Una consulta independiente sin credenciales confirmó los volúmenes semanales de Caldas y Quindío. Consultar el plan para los valores de referencia y su fecha.
+
+La segunda forma inspecciona una ventana común para todos los departamentos. Incluye las firmas desde la medianoche de `--from` y excluye las firmas desde la medianoche de `--until`. Usa una sola forma por ejecución.
