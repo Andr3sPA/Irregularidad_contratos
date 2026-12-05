@@ -16,17 +16,21 @@ const fields = [
   ["minimo", "Valor mínimo", "text"], ["maximo", "Valor máximo", "text"],
 ] as const;
 
-function Filters({ values, departments }: { values?: ContractSearch; departments?: string[] }) {
-  const exactDepartment = values?.departamentoExacto;
-  const exactMunicipality = values?.municipioExacto;
+function Filters({ values, departments }: { values: Record<string, string | string[] | undefined>; departments?: string[] }) {
+  const fieldValue = (name: keyof ContractSearch) => {
+    const value = values[name];
+    return typeof value === "string" ? value.slice(0, 120) : undefined;
+  };
+  const exactDepartment = fieldValue("departamentoExacto");
+  const exactMunicipality = fieldValue("municipioExacto");
   const inputStyle = "mt-1 w-full rounded border border-slate-400 bg-white p-2";
   return (
     <form action="/contratos" className="mb-8 rounded border border-slate-300 bg-white p-5">
       <label className="block font-semibold">
         Buscar por número, entidad u objeto
-        <input name="q" defaultValue={values?.q} maxLength={120} className={inputStyle} />
+        <input name="q" defaultValue={fieldValue("q")} maxLength={120} className={inputStyle} />
       </label>
-      <details className="mt-4" open={Boolean(exactDepartment) || fields.some(([name]) => Boolean(values?.[name]))}>
+      <details className="mt-4" open={Boolean(exactDepartment || exactMunicipality) || fields.some(([name]) => Boolean(fieldValue(name)))}>
         <summary className="cursor-pointer font-semibold">Filtros avanzados</summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {fields.map(([name, label, type]) => {
@@ -38,7 +42,7 @@ function Filters({ values, departments }: { values?: ContractSearch; departments
                   name={exact ? name + "Exacto" : name}
                   list={name === "departamento" && departments?.length ? "departamentos-cargados" : undefined}
                   type={type}
-                  defaultValue={exact ?? values?.[name]}
+                  defaultValue={exact || fieldValue(name)}
                   maxLength={120}
                   inputMode={name === "minimo" || name === "maximo" ? "decimal" : undefined}
                   className={inputStyle}
@@ -54,7 +58,7 @@ function Filters({ values, departments }: { values?: ContractSearch; departments
       <div className="mt-5 flex flex-wrap items-end gap-4">
         <label className="text-sm font-medium">
           Orden
-          <select name="orden" defaultValue={values?.orden ?? "recientes"} className={inputStyle}>
+          <select name="orden" defaultValue={fieldValue("orden") === "antiguos" ? "antiguos" : "recientes"} className={inputStyle}>
             <option value="recientes">Firma más reciente</option>
             <option value="antiguos">Firma más antigua</option>
           </select>
@@ -69,7 +73,9 @@ function Filters({ values, departments }: { values?: ContractSearch; departments
 export default async function Page({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const parsed = parseContractSearch(await searchParams);
+  const params = await searchParams;
+  const parsed = parseContractSearch(params);
+  const rangeError = parsed.error?.issues.find(({ code, path }) => code === "custom" && (path[0] === "hasta" || path[0] === "maximo"));
   const [results, territorialCoverage] = await Promise.allSettled([
     parsed.success ? listContracts(parsed.data) : undefined,
     readCoverage(),
@@ -84,8 +90,8 @@ export default async function Page({ searchParams }: {
         <TerritorialCoverageList rows={coverage} />
         <Link className="mt-2 inline-block underline" href="/fuentes">Consultar fuentes oficiales</Link>
       </section>
-      <Filters values={parsed.success ? parsed.data : undefined} departments={coverage?.map(({ department }) => department)} />
-      {!parsed.success ? <p role="alert">Revisa los filtros o vuelve a la primera página.</p> : null}
+      <Filters values={parsed.success ? parsed.data : params} departments={coverage?.map(({ department }) => department)} />
+      {!parsed.success ? <p role="alert">{rangeError?.message ?? "Revisa los filtros o vuelve a la primera página."}</p> : null}
       {parsed.success && !search ? <p role="status">La consulta de contratos no está disponible en este momento.</p> : null}
       {search && search.results.length === 0 ? <p role="status">No hay contratos para estos filtros.</p> : null}
       {search && search.results.length > 0 && (

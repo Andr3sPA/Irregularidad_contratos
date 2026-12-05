@@ -951,3 +951,9 @@
 - Los recuentos por día y por mes de firma enlazan al buscador con el rango completo del periodo. Los enlaces comparten los filtros de fecha existentes, no precargan resultados y permiten exportar el mismo periodo desde el buscador.
 - Las pruebas verifican el rango de un día, febrero bisiesto y no bisiesto, y diciembre al cambiar de año.
 - Pasaron 37 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 16 casos Playwright. Los 16 casos que requieren Neon se omitieron.
+
+### Corrección de filtros de fecha y valor
+
+- Contratos conserva los valores editables cuando un filtro no pasa la validación y da un mensaje específico si las fechas o los importes están invertidos.
+- El buscador y el CSV rechazan los rangos de importes invertidos antes de consultar PostgreSQL. La comparación conserva hasta 18 dígitos enteros y seis decimales, incluso cuando ambos valores producirían el mismo número de punto flotante.
+- Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 16 pruebas Playwright en escritorio y móvil. Las otras 16 requieren Neon.

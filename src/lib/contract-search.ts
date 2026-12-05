@@ -3,6 +3,11 @@ import { z } from "zod";
 const text = z.string().trim().max(120).optional().default("");
 const date = z.iso.date().or(z.literal("")).optional().default("");
 const amount = z.string().regex(/^\d{1,18}(?:\.\d{1,6})?$/).or(z.literal("")).optional().default("");
+
+function amountInMillionths(value: string) {
+  const [integer, fraction = ""] = value.split(".");
+  return BigInt(integer + fraction.padEnd(6, "0"));
+}
 const cursorTimestamp = z.iso.datetime({ local: true });
 const cursor = z.string()
   .regex(/^(?!0000)\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,3})?\|[A-Za-z0-9_.-]{1,100}$/)
@@ -14,7 +19,12 @@ const searchSchema = z.object({
   desde: date, hasta: date, minimo: amount, maximo: amount,
   orden: z.enum(["recientes", "antiguos"]).optional().default("recientes"),
   cursor,
-}).refine(({ desde, hasta }) => !desde || !hasta || desde <= hasta)
+}).refine(({ desde, hasta }) => !desde || !hasta || desde <= hasta, {
+  path: ["hasta"], message: "La fecha final debe ser igual o posterior a la inicial.",
+}).refine(({ minimo, maximo }) => !minimo || !maximo || amountInMillionths(minimo) <= amountInMillionths(maximo), {
+  path: ["maximo"], message: "El valor máximo debe ser igual o mayor al mínimo.",
+  when: ({ value }) => z.object({ minimo: amount, maximo: amount }).safeParse(value).success,
+})
   .refine(({ departamento, departamentoExacto }) => !departamento || !departamentoExacto)
   .refine(({ departamentoExacto, municipio, municipioExacto }) => !municipioExacto || Boolean(departamentoExacto && !municipio));
 

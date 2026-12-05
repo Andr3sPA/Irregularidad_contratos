@@ -6,7 +6,9 @@ if (existsSync(".env")) loadEnvFile(".env");
 
 test("valida filtros y mantiene disponible el formulario", async ({ page }) => {
   await page.goto("/contratos?desde=2026-01-09&hasta=2026-01-01");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Revisa los filtros");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("La fecha final debe ser igual o posterior a la inicial");
+  await expect(page.getByLabel("Firma desde")).toHaveValue("2026-01-09");
+  await expect(page.getByLabel("Firma hasta")).toHaveValue("2026-01-01");
   await expect(page.getByRole("button", { name: "Buscar" })).toBeVisible();
 });
 
