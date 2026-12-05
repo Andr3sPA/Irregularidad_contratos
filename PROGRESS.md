@@ -957,3 +957,8 @@
 - Contratos conserva los valores editables cuando un filtro no pasa la validación y da un mensaje específico si las fechas o los importes están invertidos.
 - El buscador y el CSV rechazan los rangos de importes invertidos antes de consultar PostgreSQL. La comparación conserva hasta 18 dígitos enteros y seis decimales, incluso cuando ambos valores producirían el mismo número de punto flotante.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 16 pruebas Playwright en escritorio y móvil. Las otras 16 requieren Neon.
+
+### Volver a la primera página de Contratos
+
+- La navegación de resultados permite quitar el cursor sin perder los filtros ni el orden. Si llega un cursor inválido y los demás filtros son válidos, el buscador explica el error y ofrece el mismo enlace sin consultar los resultados de esa página.
+- Pasaron 38 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 18 casos Playwright. Se omitieron 16 casos que requieren Neon.
