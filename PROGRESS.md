@@ -945,3 +945,9 @@
 
 - Estadísticas agrupa por fecha de firma y obtiene los totales mensuales de esos mismos recuentos. El lote SQL tiene una consulta menos y el formato de fecha se aplica a los grupos diarios.
 - PGlite confirmó que los desgloses coinciden con las consultas anteriores al cambiar de año, con varias firmas el mismo día y con un mes sin firmas. Pasaron 33 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.
+
+### Navegación por fecha desde Estadísticas
+
+- Los recuentos por día y por mes de firma enlazan al buscador con el rango completo del periodo. Los enlaces comparten los filtros de fecha existentes, no precargan resultados y permiten exportar el mismo periodo desde el buscador.
+- Las pruebas verifican el rango de un día, febrero bisiesto y no bisiesto, y diciembre al cambiar de año.
+- Pasaron 37 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 16 casos Playwright. Los 16 casos que requieren Neon se omitieron.

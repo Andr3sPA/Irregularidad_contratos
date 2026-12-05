@@ -32,9 +32,20 @@ export function contractPageLink(filters: ContractSearch, nextCursor: string) {
 }
 
 export function territorialContractsLink(department: string, from: string, until: string) {
+  return contractDateRangeLink(from, until, department);
+}
+
+export function contractDateRangeLink(from: string, until: string, department?: string) {
   return "/contratos?" + new URLSearchParams({
-    departamentoExacto: department,
+    ...(department === undefined ? {} : { departamentoExacto: department }),
     desde: from.slice(0, 10),
     hasta: until.slice(0, 10),
   });
+}
+
+export function monthlyContractsLink(month: string) {
+  const first = month + "-01";
+  const last = new Date(first + "T00:00:00Z");
+  last.setUTCMonth(last.getUTCMonth() + 1, 0);
+  return contractDateRangeLink(first, last.toISOString());
 }
