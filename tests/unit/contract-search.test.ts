@@ -28,4 +28,12 @@ describe("buscador de contratos", () => {
     expect(parseContractSearch({ minimo: "-10" }).success).toBe(false);
     expect(parseContractSearch({ desde: "2026-01-09", hasta: "2026-01-01" }).success).toBe(false);
   });
+
+  it("compara rangos de valor sin perder precisión decimal", () => {
+    const minimo = "999999999999999999.000002";
+    expect(parseContractSearch({ minimo, maximo: "999999999999999999.000001" }).success).toBe(false);
+    expect(parseContractSearch({ minimo, maximo: "999999999999999999.000003" }).success).toBe(true);
+    expect(parseContractSearch({ minimo: "0001.0", maximo: "1" }).success).toBe(true);
+    expect(parseContractSearch({ minimo: "uno", maximo: "1" }).success).toBe(false);
+  });
 });
