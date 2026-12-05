@@ -100,3 +100,5 @@ Usar `npm run secop:reconcile -- --scope=caldas` antes de la carga para registra
 El informe muestra la primera y la última firma almacenadas dentro de la ventana. Ambas son `null` si no hay contratos. `diferenciaLocalRespectoFuente` resta las filas de origen del recuento local. Un valor negativo indica que el recuento local es menor.
 
 Para guardar una salida estable en automatizaciones, usa `npm run --silent secop:reconcile -- --scope=caldas --json`. El informe incluye `pendientes`, con los motivos que impiden conciliar la ventana. Con `--require-complete`, el comando emite el informe y termina con código 1 si hay pendientes.
+
+El campo `checkpoint` muestra la revisión guardada, el recuento de filas vinculadas a un proceso y el cursor confirmado de firma e ID. Si la ventana todavía no tiene checkpoint, el campo vale `null`. Un checkpoint recién iniciado tiene revisión cero y el cursor vacío.

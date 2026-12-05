@@ -7,6 +7,18 @@ import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop
 
 const sourceCount = z.tuple([z.object({ total: z.string().regex(/^\d+$/) })]);
 
+type ScopeSnapshot = {
+  stored: string;
+  first: string | null;
+  last: string | null;
+  read: number | null;
+  exhausted: boolean | null;
+  revision: number | null;
+  linked: number | null;
+  cursor_signature: string | null;
+  cursor_contract: string | null;
+};
+
 try {
   const { values } = parseArgs({
     options: { scope: { type: "string", default: "antioquia" }, "require-complete": { type: "boolean" }, json: { type: "boolean" } },
@@ -18,8 +30,9 @@ try {
       $select: "count(*) as total",
       $where: `departamento = '${scope.department}' AND fecha_de_firma >= '${scope.from}T00:00:00' AND fecha_de_firma < '${scope.until}T00:00:00'`,
     }),
-    db.execute<{ stored: string; first: string | null; last: string | null; read: number | null; exhausted: boolean | null }>(sql`
-      select report.*, c.rows_read as read, c.exhausted
+    db.execute<ScopeSnapshot>(sql`
+      select report.*, c.rows_read as read, c.exhausted, c.revision, c.rows_linked as linked,
+        c.signed_at as cursor_signature, c.contract_id as cursor_contract
       from (
         select count(*)::text as stored, min(signed_at)::text as first, max(signed_at)::text as last
         from secop_ii_contracts
@@ -50,6 +63,12 @@ try {
     diferenciaLocalRespectoFuente: (BigInt(snapshot.stored) - BigInt(total)).toString(),
     filasCheckpoint: snapshot.read,
     ventanaAgotada: snapshot.exhausted,
+    checkpoint: snapshot.revision === null ? null : {
+      revision: snapshot.revision,
+      filasVinculadas: snapshot.linked,
+      ultimaFirma: snapshot.cursor_signature,
+      ultimoContrato: snapshot.cursor_contract,
+    },
     conciliado: complete,
     pendientes: pending,
   };
