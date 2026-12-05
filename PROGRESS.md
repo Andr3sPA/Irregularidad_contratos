@@ -1016,3 +1016,8 @@
 
 - Las fichas muestran primero las modificaciones y registros de ejecución con fecha más reciente. Los registros sin fecha siguen siendo visibles si quedan dentro del límite de diez. Se versionó la clave de caché para aplicar el orden actualizado.
 - Se ejecutó la consulta de Drizzle en PostgreSQL aislado con nulos, empates y más de diez filas por tipo. Pasaron 39 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Cobertura territorial independiente en Riesgos
+
+- Riesgos conserva la cobertura territorial disponible si falla el cálculo de señales. Los enlaces a fichas esperan el clic antes de solicitar su destino.
+- Se comprobó el HTML con un fallo simulado de señales y cobertura disponible. Pasaron 39 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 24 casos Playwright. Se omitieron 18 casos que requieren Neon.

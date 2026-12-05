@@ -12,6 +12,12 @@ test("publica reglas, umbrales y fuentes de la metodología", async ({ page }) =
   await expect(page.getByRole("link", { name: "Ficha del conjunto en Datos Abiertos" })).toHaveCount(2);
 });
 
+test("mantiene visible la sección de cobertura de Riesgos", async ({ page }) => {
+  await page.goto("/riesgos");
+  await expect(page.getByRole("region", { name: "Cobertura de señales" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Consultar metodología y umbrales" })).toHaveAttribute("href", "/metodologia");
+});
+
 test("muestra la evidencia de una coincidencia real del piloto", async ({ page }) => {
   test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
   await page.goto("/riesgos");
