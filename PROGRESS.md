@@ -967,3 +967,8 @@
 
 - La descarga procesa los parámetros en una sola pasada y conserva el rechazo de filtros repetidos. Las respuestas 400 para rangos de fechas o importes invertidos explican qué corregir con el mismo mensaje que el formulario.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 20 casos Playwright. Se omitieron los 16 casos que requieren Neon.
+
+### Recuentos y muestras de Riesgos en la misma consulta
+
+- Riesgos calcula el total de cada regla en la misma consulta que lista sus primeras 20 coincidencias. El lote de PostgreSQL pasa de cinco consultas a tres y conserva el orden, la evidencia visible y el recuento de cero cuando no hay resultados.
+- PGlite confirmó la equivalencia con más de 20 coincidencias y con cero, para ambas reglas. Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 20 pruebas Playwright. Se omitieron 16 casos que requieren Neon.
