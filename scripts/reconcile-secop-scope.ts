@@ -9,7 +9,7 @@ const sourceCount = z.tuple([z.object({ total: z.string().regex(/^\d+$/) })]);
 
 try {
   const { values } = parseArgs({
-    options: { scope: { type: "string", default: "antioquia" }, "require-complete": { type: "boolean" } },
+    options: { scope: { type: "string", default: "antioquia" }, "require-complete": { type: "boolean" }, json: { type: "boolean" } },
   });
   const scope = resolvePilotScope(pilotScopeName.parse(values.scope));
   const db = connectDatabase();
@@ -30,9 +30,16 @@ try {
   ]);
   const [{ total }] = sourceCount.parse(upstream);
   const [snapshot] = local.rows;
-  const complete = snapshot.exhausted === true && snapshot.stored === total && String(snapshot.read) === total;
+  const pending: string[] = [];
+  if (snapshot.read === null) pending.push("Falta el checkpoint de la ventana.");
+  else {
+    if (!snapshot.exhausted) pending.push("El checkpoint aún no llegó al final de la ventana.");
+    if (String(snapshot.read) !== total) pending.push("El recuento del checkpoint difiere del recuento de origen.");
+  }
+  if (snapshot.stored !== total) pending.push("El recuento local difiere del recuento de origen.");
+  const complete = pending.length === 0;
 
-  console.log({
+  const report = {
     departamento: scope.department,
     desde: scope.from,
     finExcluyente: scope.until,
@@ -44,7 +51,9 @@ try {
     filasCheckpoint: snapshot.read,
     ventanaAgotada: snapshot.exhausted,
     conciliado: complete,
-  });
+    pendientes: pending,
+  };
+  console.log(values.json ? JSON.stringify(report) : report);
   if (values["require-complete"] && !complete) {
     console.error("La ventana aún no está conciliada con la fuente y el checkpoint.");
     process.exitCode = 1;
