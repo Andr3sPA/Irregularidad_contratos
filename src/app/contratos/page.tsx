@@ -1,7 +1,7 @@
 import { TerritorialCoverageList } from "@/components/territorial-coverage";
 import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
-import { contractPageLink, parseContractSearch, type ContractSearch } from "@/lib/contract-search";
+import { contractPageLink, contractRangeError, parseContractSearch, type ContractSearch } from "@/lib/contract-search";
 import { amountLabel, dateLabel, safeSource } from "@/lib/public-contract";
 import { listContracts } from "@/repositories/contracts";
 import { readCoverage } from "@/repositories/coverage";
@@ -77,7 +77,7 @@ export default async function Page({ searchParams }: {
   const parsed = parseContractSearch(params);
   const { cursor, ...firstPageParams } = params;
   const firstPage = cursor !== undefined ? (parsed.success ? parsed : parseContractSearch(firstPageParams)) : undefined;
-  const rangeError = parsed.error?.issues.find(({ code, path }) => code === "custom" && (path[0] === "hasta" || path[0] === "maximo"));
+  const rangeError = contractRangeError(parsed.error);
   const [results, territorialCoverage] = await Promise.allSettled([
     parsed.success ? listContracts(parsed.data) : undefined,
     readCoverage(),
@@ -93,7 +93,7 @@ export default async function Page({ searchParams }: {
         <Link className="mt-2 inline-block underline" href="/fuentes">Consultar fuentes oficiales</Link>
       </section>
       <Filters values={parsed.success ? parsed.data : params} departments={coverage?.map(({ department }) => department)} />
-      {!parsed.success ? <p role="alert">{rangeError?.message ?? (firstPage?.success ? "El cursor de esta página no es válido." : "Revisa los filtros para continuar.")}</p> : null}
+      {!parsed.success ? <p role="alert">{rangeError ?? (firstPage?.success ? "El cursor de esta página no es válido." : "Revisa los filtros para continuar.")}</p> : null}
       {parsed.success && !search ? <p role="status">La consulta de contratos no está disponible en este momento.</p> : null}
       {search && search.results.length === 0 ? <p role="status">No hay contratos para estos filtros.</p> : null}
       {search && search.results.length > 0 && (

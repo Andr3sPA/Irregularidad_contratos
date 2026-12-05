@@ -1,14 +1,17 @@
 import { contractCsv } from "@/lib/contract-csv";
-import { parseContractSearch } from "@/lib/contract-search";
+import { contractRangeError, parseContractSearch } from "@/lib/contract-search";
 import { safeSource } from "@/lib/public-contract";
 import { listContracts } from "@/repositories/contracts";
 
 export async function GET(request: Request) {
-  const params = new URL(request.url).searchParams;
-  const filters = parseContractSearch(Object.fromEntries(
-    [...new Set(params.keys())].map((key) => [key, params.getAll(key).length > 1 ? params.getAll(key) : params.get(key)!]),
-  ));
-  if (!filters.success) return new Response("Filtros inválidos.", { status: 400 });
+  const params = new Map<string, string | string[]>();
+  for (const [name, value] of new URL(request.url).searchParams) {
+    const previous = params.get(name);
+    if (Array.isArray(previous)) previous.push(value);
+    else params.set(name, previous === undefined ? value : [previous, value]);
+  }
+  const filters = parseContractSearch(Object.fromEntries(params));
+  if (!filters.success) return new Response(contractRangeError(filters.error) ?? "Filtros inválidos.", { status: 400 });
 
   try {
     const { results } = await listContracts(filters.data, { exportCsv: true });

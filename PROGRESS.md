@@ -962,3 +962,8 @@
 
 - La navegación de resultados permite quitar el cursor sin perder los filtros ni el orden. Si llega un cursor inválido y los demás filtros son válidos, el buscador explica el error y ofrece el mismo enlace sin consultar los resultados de esa página.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 18 casos Playwright. Se omitieron 16 casos que requieren Neon.
+
+### Validación de la descarga CSV
+
+- La descarga procesa los parámetros en una sola pasada y conserva el rechazo de filtros repetidos. Las respuestas 400 para rangos de fechas o importes invertidos explican qué corregir con el mismo mensaje que el formulario.
+- Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 20 casos Playwright. Se omitieron los 16 casos que requieren Neon.

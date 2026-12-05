@@ -32,6 +32,10 @@ export type ContractSearch = z.output<typeof searchSchema>;
 export const parseContractSearch = (params: Record<string, string | string[] | undefined>) => searchSchema.safeParse(params);
 export const contractPageSize = 20;
 
+export function contractRangeError(error: z.ZodError | undefined) {
+  return error?.issues.find(({ code, path }) => code === "custom" && (path[0] === "hasta" || path[0] === "maximo"))?.message;
+}
+
 export function contractPageLink(filters: ContractSearch, nextCursor?: string) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
