@@ -978,3 +978,9 @@
 - Estadísticas agrupa las firmas por sede y día antes de resumir las ocho semanas. El recuento semanal usa el número de días agrupados y la suma de sus contratos.
 - PGlite confirmó los resultados con una base vacía, días repetidos, el límite de ocho semanas y un cambio de domingo a lunes. En esa prueba el plan dejó de ordenar las 12.565 firmas incluidas y ordenó únicamente las tres filas resultantes.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build de producción con Node 22 y 20 pruebas Playwright. Se omitieron 16 casos que requieren Neon.
+
+### Agregación diaria de la cobertura territorial compartida
+
+- La cobertura de Contratos, Estadísticas y Riesgos agrupa primero por departamento y día. Conserva los totales, los días observados y calendario, y la precisión de la primera y última firma.
+- Se ejecutó el SQL generado por Drizzle en PGlite. Coincidieron los resultados en una base vacía y con días repetidos, huecos y firmas con milisegundos. En la muestra poblada, el plan pasó de ordenar 12.502 firmas a ordenar dos filas finales.
+- Pasaron 38 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 20 casos Playwright. Se omitieron los 16 casos que requieren Neon.
