@@ -17,13 +17,17 @@ export default async function RiskPage() {
     <>
       <PageHeading title="Señales de riesgo">Observaciones verificables sobre calidad de datos y cambios registrados en los contratos cargados de SECOP II.</PageHeading>
       <Link href="/metodologia" className="mb-6 inline-block underline">Consultar metodología y umbrales</Link>
-      {!view ? <p role="status">Los resultados no están disponibles en este momento.</p> : (
-        <>
-          <section className="mb-8 border-l-4 border-teal-700 bg-white p-4" aria-label="Cobertura de señales">
-            <TerritorialCoverageList rows={coverage.status === "fulfilled" ? coverage.value : undefined} />
+      <section className="mb-8 border-l-4 border-teal-700 bg-white p-4" aria-label="Cobertura de señales">
+        <TerritorialCoverageList rows={coverage.status === "fulfilled" ? coverage.value : undefined} />
+        {view && (
+          <>
             <p className="mt-2">La regla de completitud se aplica a {view.contracts.toLocaleString("es-CO")} contratos cargados.</p>
             <p className="mt-2">La evidencia de modificaciones contiene {view.modificationEvents} eventos en {view.contractsWithModifications} contratos. Los eventos pueden haberse registrado después del mes de firma.</p>
-          </section>
+          </>
+        )}
+      </section>
+      {!view ? <p role="status">Los resultados no están disponibles en este momento.</p> : (
+        <>
           <section aria-labelledby="evidencia-territorial" className="mb-8 rounded border border-slate-300 bg-white p-5">
             <h2 id="evidencia-territorial" className="text-xl font-semibold">Evidencia de modificaciones por departamento</h2>
             <p className="mt-2 text-sm text-slate-700">
@@ -51,7 +55,7 @@ export default async function RiskPage() {
               <ul className="mt-4 divide-y divide-slate-200 rounded border border-slate-300 bg-white">
                 {view.repeated.map(({ id, reference, signal }) => (
                   <li key={id} className="break-words p-4">
-                    <Link href={"/contratos/" + encodeURIComponent(id)} className="font-semibold underline">{reference || id}</Link>
+                    <Link prefetch={false} href={"/contratos/" + encodeURIComponent(id)} className="font-semibold underline">{reference || id}</Link>
                     <p className="mt-1">{signal.count} eventos distintos. Identificadores: {signal.eventIds.join(", ")}.</p>
                     <a href={riskEvidenceUrl(riskRules.modifications.source, id)} className="text-sm underline">Consultar registros oficiales</a>
                   </li>
@@ -67,7 +71,7 @@ export default async function RiskPage() {
               <ul className="mt-4 divide-y divide-slate-200 rounded border border-slate-300 bg-white">
                 {view.incomplete.map(({ id, reference, signal }) => (
                   <li key={id} className="p-4">
-                    <Link href={"/contratos/" + encodeURIComponent(id)} className="font-semibold underline">{reference || id}</Link>
+                    <Link prefetch={false} href={"/contratos/" + encodeURIComponent(id)} className="font-semibold underline">{reference || id}</Link>
                     <p>Campos ausentes: {signal.absent.join(", ")}.</p>
                     <a href={riskEvidenceUrl(riskRules.completeness.source, id)} className="text-sm underline">Consultar registro oficial</a>
                   </li>
