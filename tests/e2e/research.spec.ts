@@ -21,4 +21,15 @@ test("pasa de un perfil a su búsqueda exacta y descarga el CSV", async ({ page,
 
 test("rechaza filtros CSV repetidos", async ({ request }) => {
   expect((await request.get("/contratos/descargar?estado=a&estado=b")).status()).toBe(400);
+  expect((await request.get("/contratos/descargar?estado=&estado=a&estado=b")).status()).toBe(400);
+});
+
+test("explica por qué la descarga CSV rechaza un rango invertido", async ({ request }) => {
+  const dates = await request.get("/contratos/descargar?desde=2026-02-01&hasta=2026-01-31");
+  expect(dates.status()).toBe(400);
+  expect(await dates.text()).toBe("La fecha final debe ser igual o posterior a la inicial.");
+
+  const amounts = await request.get("/contratos/descargar?minimo=100.000002&maximo=100.000001");
+  expect(amounts.status()).toBe(400);
+  expect(await amounts.text()).toBe("El valor máximo debe ser igual o mayor al mínimo.");
 });
