@@ -1,8 +1,12 @@
 import { sql } from "drizzle-orm";
 import { connectDatabase } from "../../db/client.ts";
 
-const databaseSizeLimit = 800_000_000;
+export const databaseSizeLimit = 800_000_000;
 export const secopBatchReserveBytes = 1_000_000;
+
+export function fitsStorageBudget(size: bigint, reserve: number) {
+  return size + BigInt(reserve) < BigInt(databaseSizeLimit);
+}
 
 export class StorageBudgetError extends Error {
   constructor(size: number, reserve: number) {
@@ -13,7 +17,7 @@ export class StorageBudgetError extends Error {
 export function assertStorageBudget(size: number, reserve = 0) {
   if (!Number.isSafeInteger(size) || size < 0) throw new Error("No fue posible verificar el tamaño de PostgreSQL.");
   if (!Number.isSafeInteger(reserve) || reserve < 0) throw new Error("Margen de almacenamiento inválido.");
-  if (size >= databaseSizeLimit - reserve) throw new StorageBudgetError(size, reserve);
+  if (!fitsStorageBudget(BigInt(size), reserve)) throw new StorageBudgetError(size, reserve);
 }
 
 export async function checkStorageBudget(db: ReturnType<typeof connectDatabase>, reserve = 0) {

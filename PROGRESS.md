@@ -1046,3 +1046,8 @@
 
 - La inspección territorial admite `--from` y `--until` para comparar recuentos de origen en la misma ventana de firma. Conserva el modo mensual y consulta solo agregados.
 - Una prueba con Socrata simulado confirmó enero por defecto, el cambio de año al consultar diciembre, una semana explícita y el rechazo de fechas o combinaciones inválidas sin llamar a la fuente. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
+
+### Presupuesto operativo en la auditoría de almacenamiento
+
+- La auditoría muestra el límite, la reserva y si el tamaño medido admite otro lote SECOP II. La auditoría y la ingesta comparten la condición de pausa.
+- Se verificó el formato JSON con mediciones simuladas, incluida una superior a la precisión entera segura de JavaScript. Pasaron 40 pruebas unitarias, ESLint, TypeScript y el build con Node 22.

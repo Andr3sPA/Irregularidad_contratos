@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { sql } from "drizzle-orm";
 import { connectDatabase } from "../src/db/client.ts";
+import { databaseSizeLimit, fitsStorageBudget, secopBatchReserveBytes } from "../src/services/ingestion/storage-budget.ts";
 
 try {
   const { values } = parseArgs({ options: { json: { type: "boolean" } } });
@@ -28,10 +29,17 @@ try {
   ]);
 
   const bytes = database.rows[0].bytes;
+  const budget = {
+    limite_bytes: String(databaseSizeLimit),
+    reserva_por_lote_bytes: String(secopBatchReserveBytes),
+    admite_lote: fitsStorageBudget(BigInt(bytes), secopBatchReserveBytes),
+  };
   if (values.json) {
-    console.log(JSON.stringify({ bytes_logicos: bytes, tablas: tables.rows, cobertura: coverage.rows }));
+    console.log(JSON.stringify({ bytes_logicos: bytes, presupuesto_operativo: budget, tablas: tables.rows, cobertura: coverage.rows }));
   } else {
     console.log(`Tamaño lógico de PostgreSQL: ${bytes} bytes.`);
+    console.log(`Límite operativo: ${databaseSizeLimit} bytes. Reserva por lote: ${secopBatchReserveBytes} bytes.`);
+    console.log(budget.admite_lote ? "El tamaño medido admite un lote de SECOP II." : "El tamaño medido requiere pausar la ingesta de SECOP II.");
     console.log("Tablas del esquema público (las filas son estimadas):");
     console.table(tables.rows);
     console.log("Cobertura local de SECOP II por sede de la entidad y mes de firma:");
