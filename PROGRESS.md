@@ -1026,3 +1026,8 @@
 
 - El tablero conserva las relaciones y las señales del piloto aunque fallen el resumen y las distribuciones. El enlace a Riesgos espera la interacción para cargar.
 - Se comprobó el HTML con un fallo simulado de la consulta principal y datos de relaciones y señales disponibles. Pasaron 39 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 26 casos Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Línea base de almacenamiento en JSON
+
+- La auditoría de almacenamiento admite `--json` para guardar y comparar el tamaño lógico, las tablas y la cobertura antes y después de una carga. Conserva la salida tabular por defecto y las cifras exactas como texto en JSON.
+- La cobertura agrupa por mes antes de formatear la fecha. PostgreSQL aislado confirmó los mismos recuentos en fronteras mensuales. Se verificaron ambos formatos del CLI y el rechazo de opciones inválidas con una respuesta simulada. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
