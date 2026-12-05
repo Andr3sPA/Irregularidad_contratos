@@ -6,7 +6,7 @@ const percent = new Intl.NumberFormat("es-CO", { style: "percent", maximumFracti
 
 function ProfileLink({ kind, code, label }: { kind: "entidades" | "proveedores"; code: string; label: string }) {
   return isPublicCode(code)
-    ? <Link className="break-words underline" href={`/${kind}/${encodeURIComponent(code)}`}>{label}</Link>
+    ? <Link prefetch={false} className="break-words underline" href={`/${kind}/${encodeURIComponent(code)}`}>{label}</Link>
     : <span>{label}</span>;
 }
 
@@ -28,6 +28,11 @@ export function Relationships({ data }: { data: Awaited<ReturnType<typeof readRe
                     <ProfileLink kind="proveedores" code={row.supplier_code} label={"Proveedor " + row.supplier_code} />
                     <p className="mt-1">{row.contracts} de {row.entity_total} contratos de la entidad ({percent.format(row.contracts / row.entity_total)}).</p>
                     {row.leading_modality && <p className="mt-1">Modalidad más frecuente del vínculo: {row.leading_modality}.</p>}
+                    {isPublicCode(row.entity_code) && isPublicCode(row.supplier_code) && (
+                      <Link prefetch={false} className="mt-2 inline-block underline" href={"/contratos?" + new URLSearchParams({
+                        codigoEntidad: row.entity_code, proveedor: row.supplier_code,
+                      })}>Consultar contratos del vínculo</Link>
+                    )}
                   </li>
                 ))}
               </ul>
