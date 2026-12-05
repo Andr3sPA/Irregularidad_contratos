@@ -42,6 +42,23 @@ test("abre los contratos de la cobertura con sede exacta y fechas reutilizables"
   await expect(page.getByRole("status")).toContainText("No hay contratos para estos filtros.");
 });
 
+test("abre los contratos de una pareja entidad-proveedor y conserva ambos códigos en el CSV", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
+  await page.goto("/estadisticas");
+  const pair = page.getByRole("region", { name: "Contrataciones recurrentes" }).getByRole("listitem").first();
+  const entityHref = await pair.getByRole("link", { name: /.+/ }).first().getAttribute("href");
+  const supplierHref = await pair.getByRole("link", { name: /^Proveedor / }).getAttribute("href");
+  await pair.getByRole("link", { name: "Consultar contratos del vínculo" }).click();
+  await expect(page.getByRole("heading", { name: "Resultados" })).toBeVisible();
+  const filters = new URL(page.url()).searchParams;
+  expect(filters.get("codigoEntidad")).toBe(decodeURIComponent(entityHref!.split("/").at(-1)!));
+  expect(filters.get("proveedor")).toBe(decodeURIComponent(supplierHref!.split("/").at(-1)!));
+  const csvHref = await page.getByRole("link", { name: "Descargar esta página (CSV)" }).getAttribute("href");
+  const csv = new URL(csvHref!, page.url()).searchParams;
+  expect(csv.get("codigoEntidad")).toBe(filters.get("codigoEntidad"));
+  expect(csv.get("proveedor")).toBe(filters.get("proveedor"));
+});
+
 test("abre contratos de un municipio con coincidencia exacta para ambas sedes", async ({ page }) => {
   test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
   await page.goto("/estadisticas");

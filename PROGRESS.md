@@ -984,3 +984,8 @@
 - La cobertura de Contratos, Estadísticas y Riesgos agrupa primero por departamento y día. Conserva los totales, los días observados y calendario, y la precisión de la primera y última firma.
 - Se ejecutó el SQL generado por Drizzle en PGlite. Coincidieron los resultados en una base vacía y con días repetidos, huecos y firmas con milisegundos. En la muestra poblada, el plan pasó de ordenar 12.502 firmas a ordenar dos filas finales.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 20 casos Playwright. Se omitieron los 16 casos que requieren Neon.
+
+### Consulta de contratos de una relación recurrente
+
+- Estadísticas enlaza cada pareja con códigos válidos a una búsqueda exacta por entidad y proveedor. El buscador conserva ambos filtros al paginar y al descargar el CSV de la página. Los enlaces de relaciones cargan el destino cuando se activan.
+- Se verificó el HTML con datos de prueba y se añadió una comprobación de navegador del recorrido hasta el CSV. Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 20 casos Playwright. Se omitieron los 18 casos que requieren Neon, incluido el recorrido nuevo.
