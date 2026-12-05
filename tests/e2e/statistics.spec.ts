@@ -4,6 +4,13 @@ import { expect, test } from "@playwright/test";
 
 if (existsSync(".env")) loadEnvFile(".env");
 
+test("mantiene accesibles las secciones de relaciones y señales", async ({ page }) => {
+  await page.goto("/estadisticas");
+  await expect(page.getByRole("region", { name: "Relaciones entre entidades y proveedores" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Señales del piloto" }).getByRole("link", { name: "Ver señales y evidencia" }))
+    .toHaveAttribute("href", "/riesgos");
+});
+
 test("muestra cobertura, distribuciones y vínculos de las estadísticas del piloto", async ({ page }) => {
   test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
   await page.goto("/estadisticas");
