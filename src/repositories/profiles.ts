@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, ilike, isNotNull, max, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, ilike, isNotNull, max, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopExecution, secopModifications } from "../db/schema";
 import { cachePublicAggregate } from "../lib/public-aggregate-cache";
@@ -72,12 +72,12 @@ async function queryContract(id: string) {
     }).from(contracts).where(eq(contracts.id, id)).limit(1),
     db.select({ id: secopModifications.id, kind: secopModifications.kind, date: secopModifications.registeredAt })
       .from(secopModifications).where(eq(secopModifications.contractId, id))
-      .orderBy(desc(secopModifications.registeredAt), secopModifications.id).limit(10),
+      .orderBy(sql`${secopModifications.registeredAt} desc nulls last`, secopModifications.id).limit(10),
     db.select({
       id: secopExecution.id, kind: secopExecution.kind, date: secopExecution.createdAt,
       expected: secopExecution.expectedProgress, reported: secopExecution.reportedProgress,
     }).from(secopExecution).where(eq(secopExecution.contractId, id))
-      .orderBy(desc(secopExecution.createdAt), secopExecution.id).limit(10),
+      .orderBy(sql`${secopExecution.createdAt} desc nulls last`, secopExecution.id).limit(10),
   ]);
   return { contract: contractsFound[0], modifications, execution };
 }
@@ -96,6 +96,6 @@ export const readProfile = cachePublicAggregate<Awaited<ReturnType<typeof queryP
   queryProfile,
 );
 export const readContract = cachePublicAggregate<Awaited<ReturnType<typeof queryContract>>, [string]>(
-  "contract-v1",
+  "contract-v2",
   queryContract,
 );
