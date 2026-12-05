@@ -18,11 +18,13 @@ try {
       $select: "count(*) as total",
       $where: `departamento = '${scope.department}' AND fecha_de_firma >= '${scope.from}T00:00:00' AND fecha_de_firma < '${scope.until}T00:00:00'`,
     }),
-    db.execute<{ stored: string; read: number | null; exhausted: boolean | null }>(sql`
-      select (select count(*)::text from secop_ii_contracts
+    db.execute<{ stored: string; first: string | null; last: string | null; read: number | null; exhausted: boolean | null }>(sql`
+      select report.*, c.rows_read as read, c.exhausted
+      from (
+        select count(*)::text as stored, min(signed_at)::text as first, max(signed_at)::text as last
+        from secop_ii_contracts
         where department = ${scope.department} and signed_at >= ${scope.from}::date and signed_at < ${scope.until}::date
-      ) as stored, c.rows_read as read, c.exhausted
-      from (select 1) as report
+      ) as report
       left join secop_ii_pilot_checkpoint c on c.scope = ${scope.checkpoint}
     `),
   ]);
@@ -36,6 +38,9 @@ try {
     finExcluyente: scope.until,
     filasFuente: total,
     contratosLocales: snapshot.stored,
+    primeraFirmaLocal: snapshot.first,
+    ultimaFirmaLocal: snapshot.last,
+    diferenciaLocalRespectoFuente: (BigInt(snapshot.stored) - BigInt(total)).toString(),
     filasCheckpoint: snapshot.read,
     ventanaAgotada: snapshot.exhausted,
     conciliado: complete,

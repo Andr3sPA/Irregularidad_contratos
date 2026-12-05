@@ -1031,3 +1031,8 @@
 
 - La auditoría de almacenamiento admite `--json` para guardar y comparar el tamaño lógico, las tablas y la cobertura antes y después de una carga. Conserva la salida tabular por defecto y las cifras exactas como texto en JSON.
 - La cobertura agrupa por mes antes de formatear la fecha. PostgreSQL aislado confirmó los mismos recuentos en fronteras mensuales. Se verificaron ambos formatos del CLI y el rechazo de opciones inválidas con una respuesta simulada. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
+
+### Cobertura observada en la conciliación territorial
+
+- `secop:reconcile` muestra las firmas extremas locales y la diferencia con el recuento de origen. PostgreSQL obtiene el recuento y las fechas en un solo agregado sobre la ventana del departamento.
+- Se probó el CLI contra PostgreSQL aislado y una respuesta de SECOP II simulada con una ventana completa, un desfase en modo estricto y una ventana vacía. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
