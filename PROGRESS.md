@@ -1036,3 +1036,8 @@
 
 - `secop:reconcile` muestra las firmas extremas locales y la diferencia con el recuento de origen. PostgreSQL obtiene el recuento y las fechas en un solo agregado sobre la ventana del departamento.
 - Se probó el CLI contra PostgreSQL aislado y una respuesta de SECOP II simulada con una ventana completa, un desfase en modo estricto y una ventana vacía. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
+
+### Diagnóstico exportable de conciliación
+
+- La conciliación SECOP II admite `--json` y detalla si falta el checkpoint, si la ventana aún no se agotó o si los recuentos difieren. El modo estricto conserva el informe antes de salir con error.
+- Se verificaron la salida JSON y el código de salida con respuestas simuladas para una ventana completa, un desfase y un checkpoint ausente. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
