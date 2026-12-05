@@ -995,3 +995,8 @@
 - Estadísticas obtiene los dos listados de relaciones en una consulta y reutiliza los recuentos por pareja. Calcula la modalidad más frecuente solo para las diez parejas que pueden aparecer en el listado.
 - La consulta anterior y la nueva devolvieron los mismos listados en PGlite con una base vacía y con 12.501 contratos sintéticos, incluidos proveedores vacíos y modalidades nulas. En la muestra, el agregado de modalidad pasó de 2.257 parejas a diez.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 20 pruebas Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Recuperación de páginas en Entidades y Proveedores
+
+- Los directorios ofrecen volver a la primera página conservando el término de búsqueda. Un cursor inválido muestra un mensaje específico y el enlace de recuperación si el término es válido. La paginación espera la interacción antes de cargar el destino.
+- Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright, incluida la recuperación en ambos directorios en escritorio y móvil. Se omitieron 18 casos que requieren Neon.
