@@ -1051,3 +1051,8 @@
 
 - La auditoría muestra el límite, la reserva y si el tamaño medido admite otro lote SECOP II. La auditoría y la ingesta comparten la condición de pausa.
 - Se verificó el formato JSON con mediciones simuladas, incluida una superior a la precisión entera segura de JavaScript. Pasaron 40 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
+
+### Cursor confirmado en la conciliación territorial
+
+- El informe muestra la revisión, las filas vinculadas a procesos y el cursor confirmado de firma e ID. Reutiliza la consulta existente y distingue un checkpoint inicial de una ventana sin checkpoint.
+- Se probó el CLI con la migración de checkpoints en PostgreSQL aislado y un recuento de origen simulado. Pasaron 40 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.
