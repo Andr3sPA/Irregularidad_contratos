@@ -1006,3 +1006,8 @@
 - Los perfiles de Entidades y Proveedores filtran sus contratos una vez y reutilizan ese conjunto para el resumen, las modalidades, las contrapartes y los contratos recientes.
 - PostgreSQL aislado verificó la equivalencia para una entidad, un proveedor y un código sin registros, con 12.500 contratos sintéticos. El plan mostró un solo recorrido de la tabla base por perfil.
 - Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Caché acotada en los directorios
+
+- Entidades y Proveedores conservan la caché de cinco minutos en sus portadas sin filtros, con dos claves fijas. Las páginas posteriores y búsquedas consultan PostgreSQL directamente. Esto evita escrituras de caché por entradas arbitrarias a cambio de repetir la consulta cuando se repite una búsqueda.
+- La prueba confirma que filtros y cursores llegan a PostgreSQL sin crear claves persistentes. Pasaron 39 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright. Se omitieron 18 casos que requieren Neon.

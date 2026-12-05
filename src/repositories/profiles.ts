@@ -82,10 +82,15 @@ async function queryContract(id: string) {
   return { contract: contractsFound[0], modifications, execution };
 }
 
-export const readDirectory = cachePublicAggregate<Awaited<ReturnType<typeof queryDirectory>>, [DirectoryKind, string, string]>(
-  "directory-v1",
-  queryDirectory,
+const readDirectoryFirstPage = cachePublicAggregate(
+  "directory-first-page-v1",
+  (kind: DirectoryKind) => queryDirectory(kind, "", ""),
 );
+
+export function readDirectory(kind: DirectoryKind, query: string, cursor: string) {
+  return query || cursor ? queryDirectory(kind, query, cursor) : readDirectoryFirstPage(kind);
+}
+
 export const readProfile = cachePublicAggregate<Awaited<ReturnType<typeof queryProfile>>, [DirectoryKind, string]>(
   "profile-v1",
   queryProfile,
