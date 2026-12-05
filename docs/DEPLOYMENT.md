@@ -96,3 +96,5 @@ La ingesta consulta el tamaño lógico antes de iniciar y antes de escribir cada
 ### Conciliar cada ventana cargada
 
 Usar `npm run secop:reconcile -- --scope=caldas` antes de la carga para registrar el punto de partida. Al terminar, repetir con `--require-complete` y luego hacer lo mismo con `--scope=quindio`. El modo estricto devuelve error si los recuentos de la fuente, los contratos almacenados en la ventana y el checkpoint difieren, o si la fuente aún no se ha agotado. La comprobación concilia cantidades, usa la conexión local existente y solo lee datos. Sirve para ventanas completas como las propuestas para Caldas y Quindío. El piloto parcial de Antioquia se consulta en modo informativo.
+
+El informe muestra la primera y la última firma almacenadas dentro de la ventana. Ambas son `null` si no hay contratos. `diferenciaLocalRespectoFuente` resta las filas de origen del recuento local. Un valor negativo indica que el recuento local es menor.
