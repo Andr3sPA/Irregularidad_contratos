@@ -972,3 +972,9 @@
 
 - Riesgos calcula el total de cada regla en la misma consulta que lista sus primeras 20 coincidencias. El lote de PostgreSQL pasa de cinco consultas a tres y conserva el orden, la evidencia visible y el recuento de cero cuando no hay resultados.
 - PGlite confirmó la equivalencia con más de 20 coincidencias y con cero, para ambas reglas. Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 20 pruebas Playwright. Se omitieron 16 casos que requieren Neon.
+
+### Agregación diaria para la cobertura semanal
+
+- Estadísticas agrupa las firmas por sede y día antes de resumir las ocho semanas. El recuento semanal usa el número de días agrupados y la suma de sus contratos.
+- PGlite confirmó los resultados con una base vacía, días repetidos, el límite de ocho semanas y un cambio de domingo a lunes. En esa prueba el plan dejó de ordenar las 12.565 firmas incluidas y ordenó únicamente las tres filas resultantes.
+- Pasaron 38 pruebas unitarias, ESLint, TypeScript, el build de producción con Node 22 y 20 pruebas Playwright. Se omitieron 16 casos que requieren Neon.
