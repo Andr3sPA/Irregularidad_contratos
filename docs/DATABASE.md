@@ -31,6 +31,8 @@ La migración `0003_safe_husk.sql` añade el checkpoint de SECOP II para la vent
 
 Ejecutar `npm run db:storage` para consultar tamaño lógico, peso de índices, filas estimadas por tabla y conteos exactos del detalle SECOP II por territorio y mes. Es de solo lectura y usa la conexión existente. Comparar su resultado con el panel de Neon. La métrica de PostgreSQL incluye el tamaño lógico de la base y el proveedor aplica su propia contabilidad.
 
+Para conservar una línea base antes de una carga y compararla después, usa `npm run --silent db:storage -- --json`. La salida contiene `bytes_logicos`, `tablas` y `cobertura`. Los bytes y los recuentos se devuelven como cadenas decimales para conservar la precisión.
+
 Línea base del 27 de noviembre de 2026. PostgreSQL reportó 14.761.984 bytes. La tabla de contratos SECOP II ocupó 4.661.248 bytes, incluidos 696.320 bytes de índices, y el conteo exacto devolvió 5.000 contratos de Antioquia firmados en enero de 2026.
 
 El retiro futuro de detalle debe tratar primero las referencias en modificaciones y ejecución y eliminar un proceso solo si ya no lo referencia ningún contrato. Cualquier resumen conservado llevará fuente y cobertura. PostgreSQL reutiliza espacio liberado mediante VACUUM ordinario y normalmente no reduce de inmediato el tamaño del archivo. No programar VACUUM FULL durante el servicio. [Documentación de PostgreSQL](https://www.postgresql.org/docs/current/routine-vacuuming.html)
