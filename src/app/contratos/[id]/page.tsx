@@ -59,16 +59,19 @@ export default async function ContractDetail({ params }: Props) {
           <section className="mb-8" aria-labelledby="modificaciones">
             <h2 id="modificaciones" className="mb-2 text-xl font-semibold">Modificaciones en la muestra</h2>
             {detail.modifications.length ? (
-              <ul className="list-disc pl-5">
-                {detail.modifications.map((item) => <li key={item.id}>{item.kind || "Tipo no disponible"} · {item.date ? dateLabel(item.date) : "Fecha no disponible"}</li>)}
-              </ul>
+              <>
+                <p className="mb-2">Hasta diez modificaciones, con las más recientes primero.</p>
+                <ul className="list-disc pl-5">
+                  {detail.modifications.map((item) => <li key={item.id}>{item.kind || "Tipo no disponible"} · {item.date ? dateLabel(item.date) : "Fecha no disponible"}</li>)}
+                </ul>
+              </>
             ) : <p>Sin registros de modificación en la evidencia cargada.</p>}
           </section>
           <section aria-labelledby="ejecucion">
             <h2 id="ejecucion" className="mb-2 text-xl font-semibold">Ejecución en la muestra</h2>
             {detail.execution.length ? (
               <>
-                <p className="mb-2">Hasta diez filas de origen. Cada fila representa un registro del dataset de ejecución.</p>
+                <p className="mb-2">Hasta diez registros de ejecución, con los más recientes primero.</p>
                 <ul className="list-disc space-y-2 pl-5">
                   {detail.execution.map((item) => (
                     <li key={item.id}>{item.kind || "Tipo no disponible"} · {item.date ? dateLabel(item.date) : "Fecha no disponible"} · Avance reportado {item.reported ?? "no disponible"} · Esperado {item.expected ?? "no disponible"}</li>

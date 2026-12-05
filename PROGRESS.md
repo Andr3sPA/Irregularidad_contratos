@@ -1011,3 +1011,8 @@
 
 - Entidades y Proveedores conservan la caché de cinco minutos en sus portadas sin filtros, con dos claves fijas. Las páginas posteriores y búsquedas consultan PostgreSQL directamente. Esto evita escrituras de caché por entradas arbitrarias a cambio de repetir la consulta cuando se repite una búsqueda.
 - La prueba confirma que filtros y cursores llegan a PostgreSQL sin crear claves persistentes. Pasaron 39 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Orden de la evidencia contractual
+
+- Las fichas muestran primero las modificaciones y registros de ejecución con fecha más reciente. Los registros sin fecha siguen siendo visibles si quedan dentro del límite de diez. Se versionó la clave de caché para aplicar el orden actualizado.
+- Se ejecutó la consulta de Drizzle en PostgreSQL aislado con nulos, empates y más de diez filas por tipo. Pasaron 39 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 22 pruebas Playwright. Se omitieron 18 casos que requieren Neon.
