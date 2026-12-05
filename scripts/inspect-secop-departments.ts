@@ -8,25 +8,39 @@ const rowSchema = z.object({
   registros: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative()),
 });
 
+const windowSchema = z.object({ from: z.iso.date(), until: z.iso.date() })
+  .refine(({ from, until }) => from < until);
+
 try {
-  const { values } = parseArgs({ options: { month: { type: "string", default: "2026-01" } } });
-  const month = monthSchema.parse(values.month);
-  const end = new Date(`${month}-01T00:00:00Z`);
-  end.setUTCMonth(end.getUTCMonth() + 1);
-  const nextMonth = end.toISOString().slice(0, 7);
+  const { values } = parseArgs({ options: { month: { type: "string" }, from: { type: "string" }, until: { type: "string" } } });
+  const explicitWindow = values.from !== undefined || values.until !== undefined;
+  let window;
+  if (explicitWindow) {
+    if (values.month !== undefined) throw new Error("Usa --month o el par --from y --until.");
+    const parsed = windowSchema.safeParse(values);
+    if (!parsed.success) throw new Error("Indica --from y --until en formato AAAA-MM-DD, con --until posterior a --from.");
+    window = parsed.data;
+  } else {
+    const month = monthSchema.safeParse(values.month ?? "2026-01");
+    if (!month.success) throw new Error("Indica --month en formato AAAA-MM.");
+    const from = month.data + "-01";
+    const end = new Date(from + "T00:00:00Z");
+    end.setUTCMonth(end.getUTCMonth() + 1);
+    window = { from, until: end.toISOString().slice(0, 10) };
+  }
   const limit = 100;
   const rows = z.array(rowSchema).max(limit - 1).parse(await querySecop(contractSource, {
     $select: "departamento,count(*) as registros",
-    $where: `fecha_de_firma >= '${month}-01T00:00:00' AND fecha_de_firma < '${nextMonth}-01T00:00:00'`,
+    $where: `fecha_de_firma >= '${window.from}T00:00:00' AND fecha_de_firma < '${window.until}T00:00:00'`,
     $group: "departamento",
     $order: "registros desc,departamento",
     $limit: String(limit),
   }));
-  console.log(`SECOP II · firmas en ${month} · registros de origen por sede de la entidad`);
+  console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad`);
   console.table(rows.map(({ departamento, registros }) => ({ departamento: departamento ?? "(sin dato)", registros })));
 } catch (error) {
   const message = error instanceof z.ZodError
-    ? "Mes inválido (formato AAAA-MM) o respuesta territorial inesperada o truncada."
+    ? "Respuesta territorial inesperada o truncada."
     : error instanceof Error ? error.message : "Error desconocido.";
   console.error(message);
   process.exitCode = 1;

@@ -1041,3 +1041,8 @@
 
 - La conciliación SECOP II admite `--json` y detalla si falta el checkpoint, si la ventana aún no se agotó o si los recuentos difieren. El modo estricto conserva el informe antes de salir con error.
 - Se verificaron la salida JSON y el código de salida con respuestas simuladas para una ventana completa, un desfase y un checkpoint ausente. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
+
+### Inspección de una ventana común por departamento
+
+- La inspección territorial admite `--from` y `--until` para comparar recuentos de origen en la misma ventana de firma. Conserva el modo mensual y consulta solo agregados.
+- Una prueba con Socrata simulado confirmó enero por defecto, el cambio de año al consultar diciembre, una semana explícita y el rechazo de fechas o combinaciones inválidas sin llamar a la fuente. Pasaron 39 pruebas unitarias, ESLint, TypeScript y el build con Node 22.
