@@ -2,6 +2,16 @@ import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
 import { expect, test } from "@playwright/test";
 
+test("recupera la primera página de los directorios conservando la búsqueda", async ({ page }) => {
+  for (const [directory, label] of [["entidades", "Nombre de entidad o código SECOP"], ["proveedores", "Código SECOP"]]) {
+    await page.goto(`/${directory}?q=SECOP-01&cursor=.`);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText("El cursor de esta página no es válido.");
+    await page.getByRole("link", { name: "Volver a la primera página" }).click();
+    await expect(page).toHaveURL(new RegExp(`/${directory}\\?q=SECOP-01$`));
+    await expect(page.getByLabel(label, { exact: true })).toHaveValue("SECOP-01");
+  }
+});
+
 if (existsSync(".env")) loadEnvFile(".env");
 
 test("conecta un resultado de contratos con su entidad y sus fuentes", async ({ page }) => {

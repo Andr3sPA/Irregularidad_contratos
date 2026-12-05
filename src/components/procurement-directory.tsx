@@ -12,7 +12,10 @@ export async function ProcurementDirectory({ kind, searchParams }: { kind: Direc
   const cursor = typeof params.cursor === "string" ? params.cursor : "";
   const entities = kind === "entidades";
   const title = entities ? "Entidades" : "Proveedores";
-  const valid = q.length <= 120 && (!cursor || isPublicCode(cursor)) && !Array.isArray(params.q) && !Array.isArray(params.cursor);
+  const validQuery = q.length <= 120 && !Array.isArray(params.q);
+  const validCursor = (!cursor || isPublicCode(cursor)) && !Array.isArray(params.cursor);
+  const valid = validQuery && validCursor;
+  const first = validQuery && (cursor || !validCursor) ? "/" + kind + (q ? "?" + new URLSearchParams({ q }) : "") : null;
   let rows: Awaited<ReturnType<typeof readDirectory>> | undefined;
   if (valid) {
     try { rows = await readDirectory(kind, q, cursor); } catch { /* Permite volver a consultar. */ }
@@ -32,7 +35,7 @@ export async function ProcurementDirectory({ kind, searchParams }: { kind: Direc
         </label>
         <button type="submit" className="rounded bg-teal-800 px-4 py-2 font-semibold text-white">Buscar</button>
       </form>
-      {!valid && <p role="alert">Revisa la búsqueda o vuelve a la primera página.</p>}
+      {!valid && <p role="alert">{validQuery ? "El cursor de esta página no es válido." : "Revisa la búsqueda para continuar."}</p>}
       {valid && !rows && <p role="status">El directorio no está disponible en este momento.</p>}
       {page?.length === 0 && <p role="status">No hay resultados en la muestra.</p>}
       {page && page.length > 0 && (
@@ -47,7 +50,12 @@ export async function ProcurementDirectory({ kind, searchParams }: { kind: Direc
           ))}
         </ul>
       )}
-      {next && <Link className="mt-6 inline-block underline" href={next}>Siguiente página</Link>}
+      {(first || next) && (
+        <nav aria-label="Paginación del directorio" className="mt-6 flex flex-wrap gap-4">
+          {first && <Link prefetch={false} className="underline" href={first}>Volver a la primera página</Link>}
+          {next && <Link prefetch={false} className="underline" href={next}>Siguiente página</Link>}
+        </nav>
+      )}
     </>
   );
 }
