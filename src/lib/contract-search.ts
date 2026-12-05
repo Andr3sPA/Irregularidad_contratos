@@ -32,12 +32,12 @@ export type ContractSearch = z.output<typeof searchSchema>;
 export const parseContractSearch = (params: Record<string, string | string[] | undefined>) => searchSchema.safeParse(params);
 export const contractPageSize = 20;
 
-export function contractPageLink(filters: ContractSearch, nextCursor: string) {
+export function contractPageLink(filters: ContractSearch, nextCursor?: string) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value && key !== "cursor") params.set(key, value);
   }
-  params.set("cursor", nextCursor);
+  if (nextCursor) params.set("cursor", nextCursor);
   return "/contratos?" + params.toString();
 }
 

@@ -12,6 +12,19 @@ test("valida filtros y mantiene disponible el formulario", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Buscar" })).toBeVisible();
 });
 
+test("recupera un enlace con cursor inválido y conserva los filtros", async ({ page }) => {
+  await page.goto("/contratos?departamentoExacto=Risaralda&desde=2026-01-12&orden=antiguos&cursor=invalido");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("El cursor de esta página no es válido.");
+  await page.getByRole("link", { name: "Volver a la primera página" }).click();
+  await expect(page).not.toHaveURL(/cursor=/);
+  const params = new URL(page.url()).searchParams;
+  expect(params.has("cursor")).toBe(false);
+  expect(params.get("departamentoExacto")).toBe("Risaralda");
+  await expect(page.getByLabel("Firma desde")).toHaveValue("2026-01-12");
+  await expect(page.getByLabel("Orden")).toHaveValue("antiguos");
+  await expect(page.getByRole("link", { name: "Volver a la primera página" })).toHaveCount(0);
+});
+
 test("usa filtros combinados, páginas acotadas y URLs compartibles", async ({ page }) => {
   test.skip(!process.env.DATABASE_URL, "La prueba de integración requiere datos del piloto en Neon.");
   await page.goto("/contratos?departamento=Antioquia&desde=2026-01-01&hasta=2026-01-09&orden=antiguos");

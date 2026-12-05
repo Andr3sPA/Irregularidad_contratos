@@ -75,6 +75,8 @@ export default async function Page({ searchParams }: {
 }) {
   const params = await searchParams;
   const parsed = parseContractSearch(params);
+  const { cursor, ...firstPageParams } = params;
+  const firstPage = cursor !== undefined ? (parsed.success ? parsed : parseContractSearch(firstPageParams)) : undefined;
   const rangeError = parsed.error?.issues.find(({ code, path }) => code === "custom" && (path[0] === "hasta" || path[0] === "maximo"));
   const [results, territorialCoverage] = await Promise.allSettled([
     parsed.success ? listContracts(parsed.data) : undefined,
@@ -91,7 +93,7 @@ export default async function Page({ searchParams }: {
         <Link className="mt-2 inline-block underline" href="/fuentes">Consultar fuentes oficiales</Link>
       </section>
       <Filters values={parsed.success ? parsed.data : params} departments={coverage?.map(({ department }) => department)} />
-      {!parsed.success ? <p role="alert">{rangeError?.message ?? "Revisa los filtros o vuelve a la primera página."}</p> : null}
+      {!parsed.success ? <p role="alert">{rangeError?.message ?? (firstPage?.success ? "El cursor de esta página no es válido." : "Revisa los filtros para continuar.")}</p> : null}
       {parsed.success && !search ? <p role="status">La consulta de contratos no está disponible en este momento.</p> : null}
       {search && search.results.length === 0 ? <p role="status">No hay contratos para estos filtros.</p> : null}
       {search && search.results.length > 0 && (
@@ -118,8 +120,13 @@ export default async function Page({ searchParams }: {
               );
             })}
           </ul>
-          {search.nextCursor && parsed.success && <Link prefetch={false} className="mt-6 inline-block underline" href={contractPageLink(parsed.data, search.nextCursor)}>Siguiente página</Link>}
         </section>
+      )}
+      {(firstPage?.success || search?.nextCursor) && (
+        <nav aria-label="Paginación de contratos" className="mt-6 flex flex-wrap gap-4">
+          {firstPage?.success && <Link prefetch={false} className="underline" href={contractPageLink(firstPage.data)}>Volver a la primera página</Link>}
+          {parsed.success && search?.nextCursor && <Link prefetch={false} className="underline" href={contractPageLink(parsed.data, search.nextCursor)}>Siguiente página</Link>}
+        </nav>
       )}
     </>
   );
