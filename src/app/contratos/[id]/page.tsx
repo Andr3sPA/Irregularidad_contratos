@@ -49,6 +49,9 @@ export default async function ContractDetail({ params }: Props) {
             <div><dt className="font-semibold">Categoría UNSPSC</dt><dd>{record.category || "No disponible"}</dd></div>
             <div className="sm:col-span-2"><dt className="font-semibold">Objeto contractual</dt><dd className="break-words">{record.subject || "No disponible"}</dd></div>
           </dl>
+          <a className="mb-8 inline-block underline" href={"/contratos/descargar?" + new URLSearchParams({ idContrato: id })}>
+            Descargar este contrato (CSV)
+          </a>
           <section className="mb-8" aria-labelledby="fuentes-contrato">
             <h2 id="fuentes-contrato" className="mb-2 text-xl font-semibold">Fuentes oficiales</h2>
             <ul className="space-y-2">

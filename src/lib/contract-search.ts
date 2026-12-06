@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contractAmountPattern, contractAmountScale } from "./contract-amount";
+import { isPublicCode } from "./public-contract";
 
 const text = z.string().trim().max(120).optional().default("");
 const date = z.iso.date().or(z.literal("")).optional().default("");
@@ -15,7 +16,7 @@ const cursor = z.string()
   .refine((value) => cursorTimestamp.safeParse(value.split("|", 1)[0].replace(" ", "T")).success)
   .optional();
 const searchSchema = z.object({
-  q: text, entidad: text, codigoEntidad: text, proveedor: text, departamento: text, departamentoExacto: text, municipio: text, municipioExacto: text,
+  q: text, idContrato: text.refine((value) => !value || isPublicCode(value)), entidad: text, codigoEntidad: text, proveedor: text, departamento: text, departamentoExacto: text, municipio: text, municipioExacto: text,
   modalidad: text, estado: text, categoria: text,
   desde: date, hasta: date, minimo: amount, maximo: amount,
   orden: z.enum(["recientes", "antiguos"]).optional().default("recientes"),

@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { contractDateRangeLink, contractPageLink, monthlyContractsLink, parseContractSearch } from "../../src/lib/contract-search";
 
 describe("buscador de contratos", () => {
+  it("acepta un ID exacto válido y rechaza patrones o valores repetidos", () => {
+    const idContrato = "CO1.PCCNTR.12345";
+    expect(parseContractSearch({ idContrato })).toMatchObject({ success: true, data: { idContrato } });
+    expect(parseContractSearch({ idContrato: "%CO1%" }).success).toBe(false);
+    expect(parseContractSearch({ idContrato: [idContrato, idContrato] }).success).toBe(false);
+  });
+
   it("enlaza el día completo de firma", () => {
     expect(contractDateRangeLink("2026-01-12", "2026-01-12")).toBe("/contratos?desde=2026-01-12&hasta=2026-01-12");
   });

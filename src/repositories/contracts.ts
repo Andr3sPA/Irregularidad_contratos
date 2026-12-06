@@ -26,6 +26,7 @@ export async function listContracts(filters: ContractSearch, { exportCsv = false
   const q = contains(filters.q);
   const where = and(
     filters.q ? or(ilike(contracts.id, q), ilike(contracts.reference, q), ilike(contracts.entityName, q), ilike(contracts.subject, q)) : undefined,
+    filters.idContrato ? eq(contracts.id, filters.idContrato) : undefined,
     filters.codigoEntidad ? eq(contracts.entityCode, filters.codigoEntidad) : undefined,
     filters.entidad ? ilike(contracts.entityName, contains(filters.entidad)) : undefined,
     filters.proveedor ? eq(contracts.supplierCode, filters.proveedor) : undefined,
