@@ -9,6 +9,7 @@ import { readCoverage } from "@/repositories/coverage";
 export const metadata = { title: "Contratos" };
 
 const fields = [
+  ["idContrato", "ID exacto del contrato SECOP II", "text"],
   ["entidad", "Entidad", "text"], ["codigoEntidad", "Código SECOP de la entidad", "text"], ["proveedor", "Código SECOP del proveedor", "text"],
   ["departamento", "Departamento de la entidad", "text"], ["municipio", "Municipio de la entidad", "text"],
   ["modalidad", "Modalidad", "text"], ["estado", "Estado", "text"], ["categoria", "Categoría UNSPSC", "text"],
