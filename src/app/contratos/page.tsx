@@ -1,7 +1,7 @@
 import { TerritorialCoverageList } from "@/components/territorial-coverage";
 import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
-import { contractPageLink, contractRangeError, parseContractSearch, type ContractSearch } from "@/lib/contract-search";
+import { contractPageLink, contractQueryString, contractRangeError, parseContractSearch, type ContractSearch } from "@/lib/contract-search";
 import { amountLabel, dateLabel, safeSource } from "@/lib/public-contract";
 import { listContracts } from "@/repositories/contracts";
 import { readCoverage } from "@/repositories/coverage";
@@ -85,6 +85,7 @@ export default async function Page({ searchParams }: {
   ]);
   const search = results.status === "fulfilled" ? results.value : undefined;
   const coverage = territorialCoverage.status === "fulfilled" ? territorialCoverage.value : undefined;
+  const currentQuery = parsed.success ? contractQueryString(parsed.data, parsed.data.cursor) : "";
 
   return (
     <>
@@ -101,17 +102,14 @@ export default async function Page({ searchParams }: {
         <section aria-labelledby="resultados">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="resultados" className="text-xl font-semibold">Resultados</h2>
-            {parsed.success && <a className="text-sm underline" href={"/contratos/descargar?" + new URLSearchParams(
-              Object.entries(parsed.data).filter((entry): entry is [string, string] => Boolean(entry[1]),
-              ),
-            ).toString()}>Descargar esta página (CSV)</a>}
+            {parsed.success && <a className="text-sm underline" href={"/contratos/descargar?" + currentQuery}>Descargar esta página (CSV)</a>}
           </div>
           <ul className="divide-y divide-slate-200 rounded border border-slate-300 bg-white">
             {search.results.map((record) => {
               const source = safeSource(record.sourceUrl);
               return (
                 <li key={record.id} className="break-words p-5">
-                  <h3 className="font-semibold"><Link prefetch={false} className="underline" href={"/contratos/" + encodeURIComponent(record.id)}>{record.reference || record.id}</Link></h3>
+                  <h3 className="font-semibold"><Link prefetch={false} className="underline" href={"/contratos/" + encodeURIComponent(record.id) + (currentQuery ? "?" + currentQuery : "")}>{record.reference || record.id}</Link></h3>
                   {record.reference && record.reference !== record.id && <p className="mt-1 text-sm text-slate-700">ID SECOP II {record.id}</p>}
                   <p className="mt-1 text-sm text-slate-700">{record.entity ?? "Entidad no disponible"} · {record.municipality ?? record.department} · {dateLabel(record.signedAt)}</p>
                   {record.subject && <p className="mt-2 line-clamp-3">{record.subject}</p>}

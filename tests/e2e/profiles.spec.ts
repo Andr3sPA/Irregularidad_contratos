@@ -34,6 +34,18 @@ test("conecta un resultado de contratos con su entidad y sus fuentes", async ({ 
   await expect(page.getByRole("heading", { name: "Contratos recientes" })).toBeVisible();
 });
 
+test("vuelve desde una ficha a la misma búsqueda y página", async ({ page }) => {
+  test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
+  await page.goto("/contratos?departamentoExacto=Antioquia&orden=antiguos");
+  await page.getByRole("link", { name: "Siguiente página" }).click();
+  await expect(page).toHaveURL(/cursor=/);
+  const resultsUrl = page.url();
+  const results = page.getByRole("region", { name: "Resultados" });
+  await results.getByRole("heading", { level: 3 }).first().getByRole("link").click();
+  await page.getByRole("link", { name: "Volver al buscador" }).click();
+  await expect(page).toHaveURL(resultsUrl);
+});
+
 test("permite abrir un proveedor del directorio por código SECOP", async ({ page }) => {
   test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
   await page.goto("/proveedores");

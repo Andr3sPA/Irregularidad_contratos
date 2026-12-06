@@ -2,19 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/ui/page-heading";
+import { contractPageLink, parseContractSearch } from "@/lib/contract-search";
 import { amountLabel, dateLabel, isPublicCode, safeSource } from "@/lib/public-contract";
 import { readContract } from "@/repositories/profiles";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   return { title: isPublicCode(id) ? "Contrato " + id : "Contrato" };
 }
 
-export default async function ContractDetail({ params }: Props) {
+export default async function ContractDetail({ params, searchParams }: Props) {
   const { id } = await params;
   if (!isPublicCode(id)) notFound();
+  const query = await searchParams;
+  const search = parseContractSearch(query);
+  const backHref = search.success && Object.keys(query).length ? contractPageLink(search.data, search.data.cursor) : "/contratos";
   let detail: Awaited<ReturnType<typeof readContract>> | undefined;
   try { detail = await readContract(id); } catch { /* Mantiene disponible el retorno al buscador. */ }
   if (detail && !detail.contract) notFound();
@@ -29,7 +33,7 @@ export default async function ContractDetail({ params }: Props) {
 
   return (
     <>
-      <Link href="/contratos" className="mb-5 inline-block underline">Volver al buscador</Link>
+      <Link prefetch={false} href={backHref} className="mb-5 inline-block underline">Volver al buscador</Link>
       <PageHeading title={record?.reference || id}>Contrato {id} · SECOP II{record ? ` · ${record.department}` : ""}.</PageHeading>
       {!record || !detail ? <p role="status">El contrato no está disponible en este momento.</p> : (
         <>

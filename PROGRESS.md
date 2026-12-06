@@ -1071,3 +1071,8 @@
 
 - Los resultados muestran el ID de SECOP II si difiere de la referencia visible. El CSV por ID exacto incluye dicho ID en el nombre del archivo y las demás descargas conservan el nombre general.
 - Se verificaron ambos nombres y el rechazo de un ID inválido en la ruta con datos simulados. Pasaron 42 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 26 casos Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Retorno desde la ficha a los resultados filtrados
+
+- Los enlaces de resultados transmiten filtros, orden y cursor a la ficha. El enlace de retorno reconstruye la búsqueda con parámetros validados y usa el buscador general cuando esos parámetros no son válidos.
+- Se verificó el recorrido con datos simulados. Pasaron 42 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 26 pruebas Playwright. Se omitieron 20 casos que requieren Neon, incluido el nuevo recorrido completo.

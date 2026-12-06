@@ -38,13 +38,17 @@ export function contractRangeError(error: z.ZodError | undefined) {
   return error?.issues.find(({ code, path }) => code === "custom" && (path[0] === "hasta" || path[0] === "maximo"))?.message;
 }
 
-export function contractPageLink(filters: ContractSearch, nextCursor?: string) {
+export function contractQueryString(filters: ContractSearch, cursor: string | undefined) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value && key !== "cursor") params.set(key, value);
   }
-  if (nextCursor) params.set("cursor", nextCursor);
-  return "/contratos?" + params.toString();
+  if (cursor) params.set("cursor", cursor);
+  return params.toString();
+}
+
+export function contractPageLink(filters: ContractSearch, nextCursor?: string) {
+  return "/contratos?" + contractQueryString(filters, nextCursor);
 }
 
 export function territorialContractsLink(department: string, from: string, until: string) {
