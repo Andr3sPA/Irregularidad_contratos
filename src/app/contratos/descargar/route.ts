@@ -15,6 +15,8 @@ export async function GET(request: Request) {
 
   try {
     const { results } = await listContracts(filters.data, { exportCsv: true });
+    const { idContrato } = filters.data;
+    const filename = idContrato ? `rastro-publico-secop-ii-${idContrato}.csv` : "rastro-publico-secop-ii.csv";
     const csv = contractCsv([
       ["ID SECOP II", "Referencia", "Entidad", "Departamento de la entidad", "Municipio de la entidad", "Fecha de firma", "Modalidad", "Estado", "Valor reportado", "Fuente oficial"],
       ...results.map((item) => [
@@ -25,7 +27,7 @@ export async function GET(request: Request) {
     return new Response(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="rastro-publico-secop-ii.csv"',
+        "Content-Disposition": `attachment; filename="${filename}"`,
         "Cache-Control": "private, no-store",
       },
     });
