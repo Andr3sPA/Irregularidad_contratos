@@ -1076,3 +1076,8 @@
 
 - Los enlaces de resultados transmiten filtros, orden y cursor a la ficha. El enlace de retorno reconstruye la búsqueda con parámetros validados y usa el buscador general cuando esos parámetros no son válidos.
 - Se verificó el recorrido con datos simulados. Pasaron 42 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 26 pruebas Playwright. Se omitieron 20 casos que requieren Neon, incluido el nuevo recorrido completo.
+
+### Continuación de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8894193`, la vista previa de solo lectura de SECOP II Risaralda devolvió 25 contratos, 18 modificaciones y cero filas de ejecución. El cursor siguiente (`nextAfter`) es `CO1.PCCNTR.8958625`; la salida confirmó `wrote: false`.
+- Se ejecutó con `--limit=25` sin `--apply` ni migraciones.
