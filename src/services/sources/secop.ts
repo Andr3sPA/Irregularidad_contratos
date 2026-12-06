@@ -1,5 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
+import { contractAmountPattern } from "../../lib/contract-amount.ts";
 import { resolvePilotScope, type PilotScopeName } from "./secop-scope.ts";
 
 export const contractSource = "jbjy-vk9h";
@@ -27,7 +28,7 @@ export const contractRow = z.object({
   estado_contrato: optionalText,
   modalidad_de_contratacion: optionalText,
   codigo_de_categoria_principal: optionalText,
-  valor_del_contrato: z.string().regex(/^\d{1,30}(?:\.\d{1,12})?$/).optional(),
+  valor_del_contrato: z.string().regex(contractAmountPattern).optional(),
   fecha_de_firma: localDate,
   ultima_actualizacion: localDate.optional(),
   urlproceso: officialLink,
