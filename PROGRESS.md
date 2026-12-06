@@ -1056,3 +1056,8 @@
 
 - El informe muestra la revisión, las filas vinculadas a procesos y el cursor confirmado de firma e ID. Reutiliza la consulta existente y distingue un checkpoint inicial de una ventana sin checkpoint.
 - Se probó el CLI con la migración de checkpoints en PostgreSQL aislado y un recuento de origen simulado. Pasaron 40 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22.
+
+### Precisión de SECOP II en los filtros de importe
+
+- Contratos y CSV aceptan hasta 30 dígitos enteros y 12 decimales, el mismo formato de la ingesta. La comparación de rangos usa enteros de precisión arbitraria y conserva los valores como texto al consultar PostgreSQL.
+- PostgreSQL aislado distinguió importes cuyo único cambio estaba en el duodécimo decimal. Pasaron 41 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 26 pruebas Playwright. Se omitieron 18 casos que requieren Neon.

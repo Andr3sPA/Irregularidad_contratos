@@ -1,12 +1,13 @@
 import { z } from "zod";
+import { contractAmountPattern, contractAmountScale } from "./contract-amount";
 
 const text = z.string().trim().max(120).optional().default("");
 const date = z.iso.date().or(z.literal("")).optional().default("");
-const amount = z.string().regex(/^\d{1,18}(?:\.\d{1,6})?$/).or(z.literal("")).optional().default("");
+const amount = z.string().regex(contractAmountPattern).or(z.literal("")).optional().default("");
 
-function amountInMillionths(value: string) {
+function scaledAmount(value: string) {
   const [integer, fraction = ""] = value.split(".");
-  return BigInt(integer + fraction.padEnd(6, "0"));
+  return BigInt(integer + fraction.padEnd(contractAmountScale, "0"));
 }
 const cursorTimestamp = z.iso.datetime({ local: true });
 const cursor = z.string()
@@ -21,7 +22,7 @@ const searchSchema = z.object({
   cursor,
 }).refine(({ desde, hasta }) => !desde || !hasta || desde <= hasta, {
   path: ["hasta"], message: "La fecha final debe ser igual o posterior a la inicial.",
-}).refine(({ minimo, maximo }) => !minimo || !maximo || amountInMillionths(minimo) <= amountInMillionths(maximo), {
+}).refine(({ minimo, maximo }) => !minimo || !maximo || scaledAmount(minimo) <= scaledAmount(maximo), {
   path: ["maximo"], message: "El valor máximo debe ser igual o mayor al mínimo.",
   when: ({ value }) => z.object({ minimo: amount, maximo: amount }).safeParse(value).success,
 })

@@ -36,4 +36,13 @@ describe("buscador de contratos", () => {
     expect(parseContractSearch({ minimo: "0001.0", maximo: "1" }).success).toBe(true);
     expect(parseContractSearch({ minimo: "uno", maximo: "1" }).success).toBe(false);
   });
+
+  it("admite toda la precisión de los importes de SECOP II", () => {
+    const minimo = "999999999999999999999999999999.000000000002";
+    const maximo = "999999999999999999999999999999.000000000003";
+    expect(parseContractSearch({ minimo, maximo })).toMatchObject({ success: true, data: { minimo, maximo } });
+    expect(parseContractSearch({ minimo: maximo, maximo: minimo }).success).toBe(false);
+    expect(parseContractSearch({ minimo: "1.0000000000001" }).success).toBe(false);
+    expect(parseContractSearch({ minimo: "1".repeat(31) }).success).toBe(false);
+  });
 });
