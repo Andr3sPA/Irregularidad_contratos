@@ -1066,3 +1066,8 @@
 
 - El buscador admite un filtro separado por ID exacto y la ficha permite descargar un CSV de ese contrato. PostgreSQL usa igualdad sobre la clave primaria y los demás filtros siguen siendo combinables.
 - Se probó la ruta CSV contra PostgreSQL aislado con dos IDs que comparten prefijo. Pasaron 42 pruebas unitarias, ESLint, TypeScript, el build con Node 22 y 26 casos Playwright. Se omitieron 18 casos que requieren Neon.
+
+### Identificación de contratos y descargas individuales
+
+- Los resultados muestran el ID de SECOP II si difiere de la referencia visible. El CSV por ID exacto incluye dicho ID en el nombre del archivo y las demás descargas conservan el nombre general.
+- Se verificaron ambos nombres y el rechazo de un ID inválido en la ruta con datos simulados. Pasaron 42 pruebas unitarias, ESLint, TypeScript, build de producción con Node 22 y 26 casos Playwright. Se omitieron 18 casos que requieren Neon.

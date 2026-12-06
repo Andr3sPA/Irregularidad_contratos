@@ -14,7 +14,7 @@ test("recupera la primera página de los directorios conservando la búsqueda", 
 
 if (existsSync(".env")) loadEnvFile(".env");
 
-test("conecta un resultado de contratos con su entidad y sus fuentes", async ({ page }) => {
+test("conecta un resultado de contratos con su entidad y sus fuentes", async ({ page, request }) => {
   test.skip(!process.env.DATABASE_URL, "La prueba requiere datos del piloto.");
   await page.goto("/contratos");
   const results = page.getByRole("region", { name: "Resultados" });
@@ -23,6 +23,11 @@ test("conecta un resultado de contratos con su entidad y sus fuentes", async ({ 
   await expect(page.getByRole("link", { name: "Ver proceso oficial" })).toHaveAttribute("href", /^https:\/\/community\.secop\.gov\.co\//);
   await expect(page.getByRole("link", { name: /índice oficial de documentos/ })).toHaveAttribute("href", /datos\.gov\.co\/resource\/dmgg-8hin/);
   await expect(page.getByRole("heading", { name: "Ejecución en la muestra" })).toBeVisible();
+  const id = decodeURIComponent(new URL(page.url()).pathname.split("/").at(-1)!);
+  const csvLink = await page.getByRole("link", { name: "Descargar este contrato (CSV)" }).getAttribute("href");
+  const csv = await request.get(csvLink!);
+  expect(csv.ok()).toBe(true);
+  expect(csv.headers()["content-disposition"]).toBe(`attachment; filename="rastro-publico-secop-ii-${id}.csv"`);
   await expect(page.getByText(/documento del proveedor|datos bancarios/i)).toHaveCount(0);
   await page.locator("main a[href^='/entidades/']").click();
   await expect(page).toHaveURL(/\/entidades\//);
