@@ -60,6 +60,7 @@ Fecha del ensayo: 28 de noviembre de 2026. Se aplicaron las cuatro migraciones e
 | --- | ---: | ---: | ---: | ---: |
 | Caldas | 1.545 | 1.545 | 0 | 1.245.184 bytes |
 | Quindío | 3.062 | 3.062 | 0 | 2.473.984 bytes |
+| Risaralda | 2.956 | 2.956 | 0 | 2.260.992 bytes |
 
 La base partió de 7.471.631 bytes. La tabla de contratos al final ocupó 3.727.360 bytes, incluidos 606.208 de índices. Los deltas de base por cada lote suman 3.719.168 bytes y sirven de referencia local, sujetos a verificación con la contabilidad real de Neon antes de publicar.
 
@@ -74,6 +75,14 @@ El 7 de diciembre de 2026, `npm run db:storage:bogota` consultó el conjunto pú
 La herramienta creó una instancia PGlite en memoria, aplicó las cuatro migraciones del proyecto y reutilizó el mapeo del importador. Cada contrato se insertó en lotes de 100, en orden por fecha e ID. `pg_database_size` pasó de 7.939.003 a 37.381.051 bytes: delta exacto de 29.442.048 bytes (28,078125 MiB). La relación `secop_ii_contracts` pasó de 24.576 a 29.466.624 bytes, con el mismo delta. Después de la carga reportó 24.698.880 bytes de heap, 4.734.976 de índices y 8.192 de TOAST. Una segunda ejecución produjo los mismos conteos y bytes.
 
 La medición incluye las filas contractuales, el índice de cursor y los campos almacenados por el esquema actual; `processId` queda nulo. No carga procesos relacionados, modificaciones, ejecución ni checkpoint, por lo que no representa la huella de una sincronización completa. Es tamaño lógico local de PostgreSQL, no consumo facturable de Neon ni garantía de producción. PGlite se cerró al terminar y no se persistió la descarga. El script falla si el recuento de origen ya no coincide con los 33.925 IDs verificados, si se alcanza el límite de 50.000, si hay IDs repetidos o si la descarga y el conteo difieren.
+
+### Medición local de los contratos de Risaralda
+
+El 7 de diciembre de 2026, `npm run db:storage:territory -- --department="Risaralda" --from=2026-01-12 --until=2026-01-19 --expected-rows=2956` consultó el conjunto público SECOP II `jbjy-vk9h` y confirmó 2.956 filas de origen y 2.956 IDs únicos. Los 2.956 contratos se cargaron en PGlite en memoria con las migraciones actuales. `pg_database_size` pasó de 7.939.003 a 10.199.995 bytes: delta exacto de 2.260.992 bytes (2.15625 MiB).
+
+La relación `secop_ii_contracts` pasó de 24.576 a 2.285.568 bytes: 2.260.992 bytes de aumento. Después de la carga, la relación reportó 1.875.968 bytes de heap, 376.832 bytes de índices y 8.192 bytes de TOAST. El conteo de `sourceRows`, `uniqueContractIds` y `loadedRows` coincidió en 2.956.
+
+Esta medición cubre solo contratos SECOP II y sus índices. No carga procesos, modificaciones, ejecución ni checkpoint, no persiste PGlite y no consulta ni escribe en Neon. Es tamaño lógico local, no almacenamiento facturable ni garantía del consumo incremental de una carga completa. Completa el hueco aislado de crecimiento por lote de Risaralda, pero no sustituye la comparación con el panel de consumo o facturación de Neon.
 
 ### Relecturas del importador SECOP II
 
