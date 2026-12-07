@@ -29,10 +29,18 @@ SODA permite parámetros SoQL, proyección y paginación; `$limit` por defecto 1
 | [TerriData DNP](https://terridata.dnp.gov.co/index-app.html) | Panel y descargas de estadísticas territoriales por indicador, municipio, departamento y periodo. | Seleccionar serie y archivo; verificar licencia aplicable, frecuencia, unidades, faltantes y acceso automatizado. |
 | [Contraloría](https://www.contraloria.gov.co/atencion-al-ciudadano/datos%2Babiertos/seccion-datos-abiertos) | Catálogo de datos abiertos para evaluar fuentes de control fiscal. | Elegir un conjunto pertinente, comprobar formato, licencia, campos, acceso, vigencia y criterios de enlace. |
 | [Procuraduría](https://www.procuraduria.gov.co/Pages/datos-abiertos.aspx) | Catálogo y [esquema de publicación 73t8-bnp5](https://www.datos.gov.co/Organismos-de-Control/Esquema-de-Publicaci-n-de-Informaci-n/73t8-bnp5/about_data) como referencia de inventario. | Elegir conjunto pertinente y evaluar licencia, cobertura, privacidad y acceso. El inventario describe publicaciones. |
-| [GDELT DOC 2.0](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) | API documentada con listado, URL y título de medios, JSON/RSS según modo y hasta 250 resultados de ArticleList según documentación. | Probar servicio, ventana disponible, cuotas, idioma y sesgo de cobertura. Confirmar derechos de redistribución por salida; usar enlaces. |
+| [GDELT DOC 2.0](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) | API documentada con listado, URL y título de medios, JSON/RSS según modo, hasta 250 resultados de ArticleList y una ventana móvil de tres meses. | El 7 de diciembre de 2026 una consulta de prueba recibió HTTP 429; no produjo muestra. La documentación llama libre y abierto al conjunto GDELT, pero no aclara aquí la licencia de cada salida ni los derechos de los artículos de terceros. Sin precisión muestral, cuota confirmada ni respuesta exitosa no se adopta la fuente. |
 | [Portal SECOP II](https://www.colombiacompra.gov.co/base-conocimiento/ciudadanos-secop-ii) y portales de entidades | Consulta pública de expedientes, documentos de ejecución, versiones y exportaciones PAA en Excel/CSV. | Validar enlaces estables, formato, licencia, autenticación y vigencia por portal. Priorizar archivos abiertos y conservar enlace a ficha oficial. |
 
 Cuando el canal complementario es un catálogo, su identificador, endpoint, formato final, cuotas, autenticación, frecuencia, licencia y cobertura se registrarán al elegir el archivo o conjunto. Las descargas y vínculos complementarios permanecen fuera de la ingestión del piloto.
+
+### Evaluación inicial de noticias (tarea 5.3)
+
+La documentación oficial de GDELT DOC 2.0 describe ArticleList en JSON, una ventana móvil de tres meses y búsquedas sobre cobertura en varios idiomas; la página general de GDELT declara libre y abierta su base de datos. Estas declaraciones no establecen por sí solas la licencia de los metadatos devueltos ni conceden derechos sobre artículos publicados por terceros. No se almacenará texto periodístico ni se afirmará una licencia de redistribución sin verificar las condiciones aplicables.
+
+El 7 de diciembre de 2026, una única consulta de prueba por `SECOP` o `contratación pública` recibió HTTP 429 después de 14,3 s y no devolvió artículos. No se reintentó. Sin resultados no fue posible revisar precisión ni medir el tamaño o latencia de una respuesta exitosa; el código HTTP y tiempo de esta solicitud fallida no determinan una cuota estable ni el comportamiento normal del servicio. La tarea 5.3 sigue pendiente de confirmar derechos por campo y revisar una muestra pertinente.
+
+Fuentes consultadas: [documentación DOC 2.0](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) y [página de datos GDELT](https://www.gdeltproject.org/data.html).
 
 Consulta el [perfilado del piloto SECOP II](SECOP_PILOT_PROFILE.md) para ver la cobertura observada, las pruebas de paginación y los cruces entre conjuntos.
 

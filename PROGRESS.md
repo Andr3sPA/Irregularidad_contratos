@@ -1153,3 +1153,9 @@
 - La auditoría midió 20.193.280 bytes lógicos. Los tamaños de relaciones SECOP II con índices incluidos fueron: contratos 9.969.664 bytes, modificaciones 90.112, ejecución 253.952 y procesos 65.536. La medición es una instantánea, no una variación por lote, y no equivale al consumo facturable de Neon.
 - El ensayo PGlite previo, documentado en docs/DATABASE.md, midió 3.719.168 bytes de aumento lógico conjunto al cargar las ventanas de Caldas y Quindío; el registro histórico de PostgreSQL muestra el mismo delta. No representa el crecimiento de Risaralda ni el consumo facturable de Neon.
 - No se modificaron datos ni se aplicaron migraciones. La tarea 10.2 sigue EN VALIDACIÓN: falta medir el delta específico de Risaralda y contrastar el consumo con el panel de Neon.
+
+### Evaluación inicial de noticias 5.3
+
+- La documentación oficial consultada describe la ventana móvil de tres meses de GDELT DOC 2.0 y presenta la base GDELT como libre y abierta, pero no resuelve los derechos aplicables a cada metadato o artículo de terceros.
+- Una consulta de prueba recibió HTTP 429 tras 14,3 s y no devolvió artículos. No hubo reintento, muestra de precisión ni medición de respuesta exitosa; el resultado no permite inferir una cuota estable.
+- La evaluación quedó registrada en docs/DATA_SOURCES.md. La tarea 5.3 permanece PENDIENTE hasta confirmar licencia aplicable y revisar una muestra pertinente.
