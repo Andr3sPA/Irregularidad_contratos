@@ -76,9 +76,9 @@ npm run db:migrate
 npm run secop:pilot -- --limit 5000 --apply --batches 5
 ```
 
-Repite el comando hasta completar el límite. Sin `--apply`, se obtiene una vista previa desde el inicio sin modificar el checkpoint. Para conciliar cambios de origen, `--restart --apply` reinicia solo el cursor y los contadores. Las filas existentes se actualizan por su ID oficial. Un registro ausente en una relectura se conserva hasta disponer de evidencia de cancelación o retiro. El programador automático se configura en la siguiente tarea.
+Repite el comando hasta completar el límite. Sin `--apply`, se obtiene una vista previa desde el inicio sin modificar el checkpoint. Para conciliar cambios de origen, `--restart --apply` reinicia solo el cursor y los contadores. Las filas existentes se actualizan por su ID oficial. Un registro ausente en una relectura se conserva hasta disponer de evidencia de cancelación o retiro.
 
-El workflow de GitHub preparado usa el mismo CLI. La opción `--cycle` reinicia la relectura solo cuando el cursor ya llegó al límite o se agotó la consulta. Antes de escribir, el CLI mide el tamaño PostgreSQL y pausa la ingesta a partir de 800.000.000 bytes. Consulta [cuotas y operación](docs/DEPLOYMENT.md#workflow-del-piloto).
+El workflow de GitHub usa el mismo CLI y tiene una ejecución diaria programada. Antes de instalar dependencias o sincronizar, comprueba que exista el secreto `DATABASE_URL` en Actions; si falta, omite esos pasos aunque el run termine en éxito. La ejecución manual o programada con escritura sigue pendiente de validación. La opción `--cycle` reinicia la relectura solo cuando el cursor ya llegó al límite o se agotó la consulta. Antes de escribir, el CLI mide el tamaño PostgreSQL y pausa la ingesta a partir de 800.000.000 bytes. Consulta [cuotas y operación](docs/DEPLOYMENT.md#workflow-del-piloto).
 
 ### Vista previa de Caldas, Quindío y Risaralda
 

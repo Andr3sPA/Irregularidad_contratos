@@ -1173,7 +1173,7 @@
 - El workflow está programado y registra la omisión, pero 7.2 permanece EN VALIDACIÓN hasta confirmar presupuesto y observar una ejecución autorizada de sincronización manual y programada. No se leyeron ni cambiaron secretos y no se escribieron datos.
 - El 7 de diciembre, `db:check` confirmó PostgreSQL con `SELECT 1`; `db:storage -- --json` midió 20.193.280 bytes lógicos y `admite_lote: true` con el límite de 800.000.000 bytes y reserva de 1.000.000. Estos valores son del tamaño lógico, no de la facturación de Neon.
 - `secop:pilot -- --scope=antioquia --limit=25 --batches=1` completó una vista previa real de Socrata: 25 filas, un lote, cero procesos vinculados en la muestra y `wrote: false`. Al no usar `--apply`, el importador no abrió conexión a la base (`databaseBytes: null`) ni modificó checkpoint o datos. La comprobación de base se hizo por separado y solo con lecturas.
-- No se disparó Actions ni se ejecutó una importación que escribiera. `DATABASE_URL` local se usó solo en consultas de lectura y no se imprimió. 7.2 sigue EN VALIDACIÓN: la vista previa y las lecturas controladas verifican las conexiones y la fuente, pero no sustituyen una corrida manual/programada autorizada con escritura.
+- No se disparó Actions ni se ejecutó una importación que escribiera. `DATABASE_URL` local se usó solo en consultas de lectura y no se imprimió. 7.2 sigue EN VALIDACIÓN: la vista previa y las lecturas controladas verifican las conexiones y la fuente, pero no sustituyen una corrida manual/programada autorizada con escritura. README.md ahora aclara que el schedule diario omite la sincronización si falta `DATABASE_URL` en Actions y que un run verde puede reflejar solo el preflight.
 
 ### Evaluación de Bogotá D.C. para 9.5
 
