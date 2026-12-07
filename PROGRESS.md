@@ -1184,3 +1184,10 @@
 - La ejecución real del inspector con el filtro devolvió solo la etiqueta Bogotá y las mismas 33.925 filas. `node --experimental-strip-types --check` pasó para el script y la prueba unitaria; la comprobación aislada con `fetch` simulado verificó el escape de comillas y el rechazo de un departamento vacío antes de consultar Socrata.
 - `npm ping` respondió correctamente. El intento `npm ci --no-audit --no-fund --prefer-offline` terminó con código `-1` tras más de 15 minutos; `package-lock.json` no cambió y `node_modules` continúa incompleto, sin los ejecutables `.bin` ni las declaraciones de Next. Una primera ejecución focalizada de Vitest expiró por el límite de 5 s; el reintento con los ajustes predeterminados pasó con 2/2 pruebas.
 - ESLint del proyecto (`eslint .`) pasó. `next typegen` pasó, pero el typecheck completo (`tsc --noEmit`) falla porque la instalación incompleta no incluye las declaraciones de Next (`next`, `next/link`, `next/server` y otras). El typecheck directo de `scripts/inspect-secop-departments.ts` y `tests/unit/inspect-secop-departments.test.ts` pasó.
+
+### Conciliación de IDs de Bogotá para 9.5
+
+- Se agregó `--check-ids` al inspector read-only. Requiere una ventana y un departamento explícitos, consulta solo `id_contrato` y rechaza respuestas que alcancen las 50.000 filas para no informar un recuento posiblemente truncado.
+- La consulta de solo lectura del 7 de diciembre para «Distrito Capital de Bogotá», del 12 al 19 de enero de 2026 (fin excluido), devolvió 33.925 filas, 33.925 IDs únicos y cero IDs repetidos o filas duplicadas.
+- No se descargaron campos contractuales, no se conectó a Neon y no se escribieron datos. 9.5 continúa EN PROGRESO hasta dimensionar almacenamiento y consumo para una posible carga.
+- Pasaron cinco pruebas unitarias del inspector y ESLint focalizado. No se probó una importación ni se desplegó.

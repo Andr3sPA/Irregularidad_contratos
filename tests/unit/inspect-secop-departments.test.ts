@@ -40,3 +40,66 @@ it("rejects an empty department before querying Socrata", async () => {
   expect(process.exitCode).toBe(1);
   expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Respuesta territorial inesperada"));
 });
+
+it("counts repeated contract IDs for an exact department window", async () => {
+  process.argv = [
+    "node",
+    "inspect-secop-departments",
+    "--from=2026-01-12",
+    "--until=2026-01-19",
+    "--department=O'Brien",
+    "--check-ids",
+  ];
+  querySecop.mockResolvedValue([
+    { id_contrato: "CO1.1" },
+    { id_contrato: "CO1.1" },
+    { id_contrato: "CO1.2" },
+  ]);
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).toHaveBeenCalledExactlyOnceWith("jbjy-vk9h", {
+    $select: "id_contrato",
+    $where: "fecha_de_firma >= '2026-01-12T00:00:00' AND fecha_de_firma < '2026-01-19T00:00:00' AND departamento = 'O''Brien'",
+    $order: "id_contrato",
+    $limit: "50000",
+  });
+  expect(table).toHaveBeenCalledExactlyOnceWith([{
+    filasOrigen: 3,
+    idsUnicos: 2,
+    idsRepetidos: 1,
+    filasDuplicadas: 1,
+  }]);
+});
+
+it("requires a department and explicit window for ID checks", async () => {
+  process.argv = ["node", "inspect-secop-departments", "--month=2026-01", "--check-ids"];
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).not.toHaveBeenCalled();
+  expect(process.exitCode).toBe(1);
+  expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("--department y la ventana explícita"));
+});
+
+it("rejects ID results that reach the Socrata response limit", async () => {
+  process.argv = [
+    "node",
+    "inspect-secop-departments",
+    "--from=2026-01-12",
+    "--until=2026-01-19",
+    "--department=Bogotá",
+    "--check-ids",
+  ];
+  querySecop.mockResolvedValue(Array.from({ length: 50_000 }, (_, index) => ({ id_contrato: `ID-${index}` })));
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(process.exitCode).toBe(1);
+  expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("límite de 50.000 filas"));
+  expect(table).not.toHaveBeenCalled();
+});

@@ -81,7 +81,10 @@ La segunda forma inspecciona una ventana común para todos los departamentos. In
 
 ```sh
 node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19 --department="Distrito Capital de Bogotá"
+node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19 --department="Distrito Capital de Bogotá" --check-ids
 ```
+
+`--check-ids` requiere una ventana explícita y una etiqueta de departamento exacta. La consulta pública lee solo `id_contrato`, cuenta IDs únicos y repetidos en memoria y falla si recibe el límite de 50.000 filas, para no presentar un resultado posiblemente truncado. No descarga el detalle contractual ni se conecta a Neon.
 
 #### Evaluación de Bogotá D.C. como distrito
 
@@ -97,4 +100,4 @@ El 7 de diciembre de 2026 se volvió a consultar SoQL para las firmas entre el 1
 | 17 de enero | 3.614 |
 | 18 de enero | 2.156 |
 
-Son recuentos de filas del conjunto de origen, no una conciliación de IDs únicos ni un resultado publicado en Neon. Cuatro de los siete días exceden el límite de 5.000 filas por ejecución, y el total semanal requeriría al menos siete ciclos de hasta 5.000 filas. Bogotá no se añade como alcance de ingesta ni se publica aún: primero hacen falta la conciliación de IDs y el dimensionamiento de almacenamiento y consumo para ese volumen. La inspección conserva «Distrito Capital de Bogotá» como etiqueta de origen y no lo agrupa con Cundinamarca.
+Cuatro de los siete días exceden el límite de 5.000 filas por ejecución, y el total semanal requeriría al menos siete ciclos de hasta 5.000 filas. La comprobación de solo lectura devolvió 33.925 valores de `id_contrato`: 33.925 IDs únicos, cero IDs repetidos y cero filas duplicadas. No se descargó el detalle contractual ni se cargaron datos en Neon. Bogotá no se añade como alcance de ingesta ni se publica aún: falta dimensionar almacenamiento y consumo para ese volumen. La inspección conserva «Distrito Capital de Bogotá» como etiqueta de origen y no lo agrupa con Cundinamarca.
