@@ -1199,6 +1199,13 @@
 - El tamaño lógico PostgreSQL reportado el 7 de diciembre fue 20.193.280 bytes. La suma aproximada sería 47,5–47,6 MB lógicos (cerca del 6 % del corte operativo de 800.000.000 bytes) si el incremento fuera aditivo; no equivale al almacenamiento facturable de Neon. No se consultó su panel ni hay evidencia de facturación o cómputo para Bogotá.
 - No se cargaron datos, no se escribió en Neon y no se desplegó. 9.5 sigue EN PROGRESO hasta contrastar el consumo real y confirmar el dimensionamiento antes de cualquier ingesta.
 
+### Medición local PGlite de Bogotá para 9.5
+
+- `npm run db:storage:bogota` consultó el origen dos veces (conteo y detalle) para «Distrito Capital de Bogotá», del 12 al 19 de enero de 2026 (fin excluido). Ambas respuestas confirmaron 33.925 filas; la validación encontró 33.925 IDs únicos y la tabla local conservó 33.925 contratos.
+- En PGlite efímero, después de las cuatro migraciones, `pg_database_size` pasó de 7.939.003 a 37.381.051 bytes: delta exacto 29.442.048 bytes (28,078125 MiB). La relación contractual pasó de 24.576 a 29.466.624 bytes. El heap final fue 24.698.880, los índices 4.734.976 y TOAST 8.192 bytes. Una segunda corrida repitió los conteos y tamaños.
+- Se reutilizó el mapeo del importador y el índice actual; `processId` quedó nulo. La medición excluye procesos, modificaciones, ejecución y checkpoint; es tamaño lógico local, no almacenamiento facturable de Neon. No se persistió el dataset, no se usó `--apply`, no se conectó a Neon ni se ejecutó Actions o despliegue. Procedimiento en `scripts/measure-bogota-storage.ts` y resultados en `docs/DATABASE.md`.
+- La proyección previa basada en Caldas y Quindío era un estimado y no tenía el mismo alcance de relaciones. El dato medido no cierra 9.5: falta contrastar facturación y valorar las relaciones complementarias antes de crear un alcance de Bogotá.
+
 ### Alternativas de noticias, consumo y fallo explícito de Actions
 
 - La evaluación oficial de GDELT confirma redistribución gratuita de sus propios conjuntos con cita; no determina los derechos de artículos de terceros. NewsAPI requiere clave y su plan gratuito es solo desarrollo/pruebas (100 solicitudes/día, 24 h de retraso); Guardian requiere clave y el nivel gratuito es no comercial (500 solicitudes/día, una por segundo). Se mantiene 5.3 pendiente de derechos por campo y muestra; Google Noticias no se adopta por sus condiciones de uso personal.
