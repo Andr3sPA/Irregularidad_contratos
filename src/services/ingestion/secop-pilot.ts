@@ -4,6 +4,7 @@ import { checkStorageBudget, secopBatchReserveBytes } from "./storage-budget.ts"
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
 import { assertSecopWindowRetained, secopRetentionCutoff } from "./secop-retention.ts";
 import { changedByImport } from "./changed-by-import.ts";
+import { mapPilotContract } from "./secop-contract-record.ts";
 import { resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
 
@@ -50,25 +51,7 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
     const contracts = rows.map((row) => {
       if (seen.has(row.id_contrato)) throw new Error("SECOP II repitió un contrato entre páginas.");
       seen.add(row.id_contrato);
-      return {
-        id: row.id_contrato,
-        reference: row.referencia_del_contrato,
-        sourceProcessReference: row.proceso_de_compra,
-        processId: matchByContract.get(row.id_contrato) ?? null,
-        entityCode: row.codigo_entidad,
-        entityName: row.nombre_entidad,
-        supplierCode: row.codigo_proveedor,
-        department: row.departamento,
-        municipality: row.ciudad,
-        subject: row.objeto_del_contrato,
-        status: row.estado_contrato,
-        modality: row.modalidad_de_contratacion,
-        category: row.codigo_de_categoria_principal,
-        publishedValue: row.valor_del_contrato ?? null,
-        signedAt: row.fecha_de_firma,
-        sourceUpdatedAt: row.ultima_actualizacion ?? null,
-        sourceUrl: row.urlproceso,
-      };
+      return mapPilotContract(row, matchByContract.get(row.id_contrato) ?? null);
     });
     if (db && checkpoint) {
       await checkStorageBudget(db, secopBatchReserveBytes);

@@ -45,7 +45,7 @@ export const processRow = z.object({
   }),
 });
 
-type Contract = z.output<typeof contractRow>;
+export type Contract = z.output<typeof contractRow>;
 type Process = z.output<typeof processRow>;
 export type PilotCursor = { signedAt: string; id: string };
 

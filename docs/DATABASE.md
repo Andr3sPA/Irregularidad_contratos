@@ -67,6 +67,14 @@ Por alcance se interrumpió después de 100 filas, se reanudó hasta agotar la v
 
 La expansión pública sigue condicionada a que el portal muestre la cobertura real por departamento y fechas. Caldas y Quindío aportan solo la ventana ensayada, mientras el piloto antioqueño cubre una parte de enero. Las comparaciones requieren periodos equivalentes.
 
+### Medición local de los contratos de Bogotá
+
+El 7 de diciembre de 2026, `npm run db:storage:bogota` consultó el conjunto público SECOP II `jbjy-vk9h` para «Distrito Capital de Bogotá», del 12 al 19 de enero de 2026 (fin excluido). El conteo agregado y la descarga de detalle coincidieron en 33.925 filas; los 33.925 IDs fueron únicos y todos se insertaron. La herramienta descargó solo los campos del esquema importado, sin usar token Socrata ni credenciales de Neon.
+
+La herramienta creó una instancia PGlite en memoria, aplicó las cuatro migraciones del proyecto y reutilizó el mapeo del importador. Cada contrato se insertó en lotes de 100, en orden por fecha e ID. `pg_database_size` pasó de 7.939.003 a 37.381.051 bytes: delta exacto de 29.442.048 bytes (28,078125 MiB). La relación `secop_ii_contracts` pasó de 24.576 a 29.466.624 bytes, con el mismo delta. Después de la carga reportó 24.698.880 bytes de heap, 4.734.976 de índices y 8.192 de TOAST. Una segunda ejecución produjo los mismos conteos y bytes.
+
+La medición incluye las filas contractuales, el índice de cursor y los campos almacenados por el esquema actual; `processId` queda nulo. No carga procesos relacionados, modificaciones, ejecución ni checkpoint, por lo que no representa la huella de una sincronización completa. Es tamaño lógico local de PostgreSQL, no consumo facturable de Neon ni garantía de producción. PGlite se cerró al terminar y no se persistió la descarga. El script falla si el recuento de origen ya no coincide con los 33.925 IDs verificados, si se alcanza el límite de 50.000, si hay IDs repetidos o si la descarga y el conteo difieren.
+
 ### Relecturas del importador SECOP II
 
 Los conflictos por ID actualizan contratos y procesos solo cuando cambia algún campo importado. PostgreSQL compara los valores persistidos con los entrantes mediante IS DISTINCT FROM, incluyendo transiciones a o desde nulo. El checkpoint sigue avanzando en la misma transacción aunque el lote sea idéntico. Sus contadores describen filas leídas y vínculos encontrados. La optimización evita crear versiones de filas idénticas durante ciclos de sincronización.
