@@ -1159,3 +1159,9 @@
 - La documentación oficial consultada describe la ventana móvil de tres meses de GDELT DOC 2.0 y presenta la base GDELT como libre y abierta, pero no resuelve los derechos aplicables a cada metadato o artículo de terceros.
 - Una consulta de prueba recibió HTTP 429 tras 14,3 s y no devolvió artículos. No hubo reintento, muestra de precisión ni medición de respuesta exitosa; el resultado no permite inferir una cuota estable.
 - La evaluación quedó registrada en docs/DATA_SOURCES.md. La tarea 5.3 permanece PENDIENTE hasta confirmar licencia aplicable y revisar una muestra pertinente.
+
+### Verificación de Actions 7.2
+
+- La ejecución programada consultada del 6 de diciembre (`47677851173`) terminó en éxito, pero el único paso operativo ejecutado fue **Comprobar configuración**; descarga, Node, instalación y sincronización quedaron omitidos por falta de `DATABASE_URL`. El resultado verde no representa una importación.
+- La consulta de ejecuciones `workflow_dispatch` no devolvió resultados. No se inició una ejecución manual porque el workflow usaría `--apply`.
+- El workflow está programado y registra la omisión, pero 7.2 permanece EN VALIDACIÓN hasta confirmar presupuesto y observar una ejecución autorizada de sincronización manual y programada. No se leyeron ni cambiaron secretos y no se escribieron datos.
