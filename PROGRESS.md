@@ -1225,3 +1225,9 @@
 - El 7 de diciembre de 2026, consultas agregadas públicas contaron 591 filas; 467 (79 %) tienen `id_contrato` distinto de nulo y del marcador `No definido`. Es cobertura de clave potencial, no de contratos únicos ni de coincidencias con el piloto. No se descargaron filas individuales ni expedientes.
 - Socrata documenta token opcional, límites por IP compartida sin token y límites por aplicación con token, pero no una cuota numérica/SLA garantizado. No se usó token.
 - La fuente justifica estudiar un registro oficial como alternativa a noticias, no importarlo aún: falta revisar expedientes enlazados, semántica y vigencia de estados/versiones, coincidencia real con contratos y campos legalmente publicables. 5.3 sigue PENDIENTE; multas reportadas no son por sí mismas evidencia de corrupción.
+
+### Muestra de estados y versiones SECOP II para 5.3
+
+- Un agregado read-only del 7 de diciembre de 2026 contó, entre 591 filas, 381 `A la espera de aprobación`, 144 `Publicado por el administrador de la plataforma`, 33 `Rechazado por el administrador de la plataforma` y 33 `Borrador`.
+- Diez filas escogidas deliberadamente con versión mayor que 1 mostraron estados pendientes y publicados y versiones de 2 a 10; el agregado mostró versiones de hasta 15. No se emparejaron versiones del mismo evento ni se consultó texto de notificación. La muestra no permite inferir firmeza legal, precisión o historia de cambios; la guía ciudadana de CCE solo documenta búsqueda pública.
+- No se calculó el join con los contratos existentes: no hay `.env` ni `DATABASE_URL` en el entorno y `npm run db:check` falla al resolver `drizzle-orm` ausente. No se leyeron IDs locales, no hubo 429, no se usó `--apply` ni se ingirieron datos. La medición real de coincidencias sigue pendiente.
