@@ -43,11 +43,11 @@ Compatibilidad inicial documentada para Next.js 16 y Neon/Drizzle. Antes de inst
 | 4.2 | 4.1 | COMPLETADO | Explorador y metodología pública. Cada hallazgo reproduce su cálculo y enlaza evidencia autorizada. |
 | 5.1 | 4.2 | COMPLETADO | Dashboard con agregados, periodos, cobertura y agrupaciones. Conciliar frente a SQL del universo cargado. |
 | 5.2 | 5.1 | COMPLETADO | Relaciones entidad-proveedor y comparaciones por cohorte. Evaluar grafo accesible y fuentes territoriales. |
-| 5.3 | 5.1 | PENDIENTE | Evaluar noticias por separado: licencia, precisión en muestra revisada y carga. Sin dependencia para lanzamiento. |
+| 5.3 | 5.1 | PENDIENTE | Evaluar noticias por separado: licencia de cada campo, precisión en una muestra revisada y carga. GDELT es solo candidato de descubrimiento/enlaces hasta validar los derechos de artículos de terceros. Sin dependencia para lanzamiento. |
 | 6.1 | 3.2, 0.3 | PENDIENTE | Fase opcional. Si se aprueban cuentas, evaluar autenticación gratuita con Google como opción diferida. Probar inicio, cierre y rechazo de acceso por rol. |
 | 6.2 | 6.1 | PENDIENTE | Perfil, favoritos, búsquedas, listas, preferencias y panel operativo. Probar propiedad y rechazo de mutaciones de datos oficiales. |
 | 7.1 | 2.3 | COMPLETADO | Automatizar lotes con checkpoint, bloqueo concurrente, reintentos y conciliación. Probar 429, timeout, caída, reanudación y reejecución. |
-| 7.2 | 7.1 | EN VALIDACIÓN | Medir cuotas, incorporar corte de ingesta, registrar fallos operativos y probar ejecución manual/schedule. |
+| 7.2 | 7.1 | EN VALIDACIÓN | Medir cuotas, fallar el preflight si falta DATABASE_URL, registrar fallos operativos y validar ejecuciones manual/programada autorizadas. |
 | 8.1 | 5.2, 7.2 | EN VALIDACIÓN | Confirmar elegibilidad y presupuestos, validar seguridad, desplegar y probar producción con Neon Free. |
 | 8.2 | 8.1 | EN VALIDACIÓN | Simular rollback de aplicación y restauración en entorno aislado, verificar cobertura y actualizar seguimiento. |
 
@@ -85,7 +85,7 @@ La unidad de expansión será fuente, territorio de registro de la entidad y ven
 | ID | Depende de | Estado | Tarea y criterio de aceptación |
 | --- | --- | --- | --- |
 | 10.1 | 2.2 | COMPLETADO | Registrar una línea base de tamaño de PostgreSQL, índices y cobertura con una herramienta de solo lectura. |
-| 10.2 | 10.1, 9.3 | EN VALIDACIÓN | Simular caducidad con un corte explícito. Reportar contratos y tablas dependientes, hallazgos que necesitan conservar evidencia y efecto en cada territorio. Estimar crecimiento real por lote y contrastarlo con el panel de Neon. |
+| 10.2 | 10.1, 9.3 | EN VALIDACIÓN | Simular caducidad con un corte explícito. Reportar contratos y tablas dependientes, hallazgos que necesitan conservar evidencia y efecto en cada territorio. Estimar crecimiento real por lote y contrastarlo con el panel de Neon o una API habilitada para el plan. |
 | 10.3 | 10.2, 9.4 | EN VALIDACIÓN | Validar la política y la limpieza en una base aislada. Probar respaldo y restauración, integridad de referencias, reejecución y ausencia de reingesta de ventanas caducadas. Publicar fechas de cobertura antes de aplicar a datos públicos. |
 
 - **Propuesta inicial.** Conservar el detalle de hasta 12 meses por fuente y territorio, con un corte explícito por fecha de firma. Proteger el piloto mientras no haya cobertura reciente comparable. Revisar si conviene conservar agregados mensuales históricos con fuente, periodo y recuento. Limpiar primero datos técnicos prescindibles y filas obsoletas verificadas, siguiendo las dependencias y preservando evidencia de hallazgos publicados.
