@@ -1106,3 +1106,8 @@
 
 - Desde `CO1.PCCNTR.8952626`, la vista previa de solo lectura de SECOP II Risaralda devolvió 25 contratos, 23 modificaciones y cero filas de ejecución. El cursor siguiente (`nextAfter`) es `CO1.PCCNTR.8958603`; la salida confirmó `wrote: false`.
 - Se ejecutó con `--limit=25` sin `--apply` ni migraciones.
+
+### Vista previa siguiente de evidencia de Risaralda
+
+- Desde `CO1.PCCNTR.8958603`, la vista previa de solo lectura de SECOP II Risaralda devolvió 25 contratos, 17 modificaciones y cero filas de ejecución. El cursor siguiente (`nextAfter`) es `CO1.PCCNTR.8948112`; la salida confirmó `wrote: false`.
+- Se ejecutó con `--limit=25` sin `--apply` ni migraciones.
