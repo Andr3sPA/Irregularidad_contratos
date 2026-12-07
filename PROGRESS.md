@@ -1218,3 +1218,10 @@
 - Se generalizó la herramienta PGlite para aceptar departamento, ventana y conteo esperado. Bogotá conserva los valores predeterminados y Risaralda puede medirse con `npm run db:storage:territory -- --department="Risaralda" --from=2026-01-12 --until=2026-01-19 --expected-rows=2956`.
 - El cambio rechaza ventanas invertidas, valida conteo y escapa comillas en el filtro de Socrata. El conteo esperado es opcional; si se indica, detiene la medición ante una diferencia con el origen.
 - La medición sigue sin persistir datos ni abrir Neon. No reemplaza la comparación con el panel facturable ni autoriza una carga territorial.
+
+### Alternativa de registro público para 5.3
+
+- Los metadatos oficiales del conjunto SECOP II `it5q-hg94` atribuyen su publicación a Colombia Compra Eficiente y declaran CC BY-SA 4.0. El esquema incluye `id_contrato`, código de proveedor, fecha, tipo y estado de sanción, versión y fecha de carga. La licencia exige atribución y compartir adaptaciones bajo términos compatibles; no reemplaza la revisión de privacidad u otros derechos.
+- El 7 de diciembre de 2026, consultas agregadas públicas contaron 591 filas; 467 (79 %) tienen `id_contrato` distinto de nulo y del marcador `No definido`. Es cobertura de clave potencial, no de contratos únicos ni de coincidencias con el piloto. No se descargaron filas individuales ni expedientes.
+- Socrata documenta token opcional, límites por IP compartida sin token y límites por aplicación con token, pero no una cuota numérica/SLA garantizado. No se usó token.
+- La fuente justifica estudiar un registro oficial como alternativa a noticias, no importarlo aún: falta revisar expedientes enlazados, semántica y vigencia de estados/versiones, coincidencia real con contratos y campos legalmente publicables. 5.3 sigue PENDIENTE; multas reportadas no son por sí mismas evidencia de corrupción.
