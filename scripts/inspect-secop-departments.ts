@@ -12,8 +12,9 @@ const windowSchema = z.object({ from: z.iso.date(), until: z.iso.date() })
   .refine(({ from, until }) => from < until);
 
 try {
-  const { values } = parseArgs({ options: { month: { type: "string" }, from: { type: "string" }, until: { type: "string" } } });
+  const { values } = parseArgs({ options: { month: { type: "string" }, from: { type: "string" }, until: { type: "string" }, department: { type: "string" } } });
   const explicitWindow = values.from !== undefined || values.until !== undefined;
+  const department = z.string().trim().min(1).max(120).optional().parse(values.department);
   let window;
   if (explicitWindow) {
     if (values.month !== undefined) throw new Error("Usa --month o el par --from y --until.");
@@ -29,14 +30,15 @@ try {
     window = { from, until: end.toISOString().slice(0, 10) };
   }
   const limit = 100;
+  const departmentFilter = department ? ` AND departamento = '${department.replaceAll("'", "''")}'` : "";
   const rows = z.array(rowSchema).max(limit - 1).parse(await querySecop(contractSource, {
     $select: "departamento,count(*) as registros",
-    $where: `fecha_de_firma >= '${window.from}T00:00:00' AND fecha_de_firma < '${window.until}T00:00:00'`,
+    $where: `fecha_de_firma >= '${window.from}T00:00:00' AND fecha_de_firma < '${window.until}T00:00:00'${departmentFilter}`,
     $group: "departamento",
     $order: "registros desc,departamento",
     $limit: String(limit),
   }));
-  console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad`);
+  console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad${department ? ` · departamento ${department}` : ""}`);
   console.table(rows.map(({ departamento, registros }) => ({ departamento: departamento ?? "(sin dato)", registros })));
 } catch (error) {
   const message = error instanceof z.ZodError

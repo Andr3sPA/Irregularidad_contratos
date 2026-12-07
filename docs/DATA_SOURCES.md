@@ -77,4 +77,24 @@ node --env-file-if-exists=.env --experimental-strip-types scripts/inspect-secop-
 
 El script devuelve recuentos de filas desde el endpoint público sin descargar contratos ni conectarse a Neon. Una consulta independiente sin credenciales confirmó los volúmenes semanales de Caldas y Quindío. Consultar el plan para los valores de referencia y su fecha.
 
-La segunda forma inspecciona una ventana común para todos los departamentos. Incluye las firmas desde la medianoche de `--from` y excluye las firmas desde la medianoche de `--until`. Usa una sola forma por ejecución.
+La segunda forma inspecciona una ventana común para todos los departamentos. Incluye las firmas desde la medianoche de `--from` y excluye las firmas desde la medianoche de `--until`. Usa una sola forma por ejecución. Se puede añadir `--department="Distrito Capital de Bogotá"` para consultar una etiqueta exacta; el filtro es solo de lectura.
+
+```sh
+node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19 --department="Distrito Capital de Bogotá"
+```
+
+#### Evaluación de Bogotá D.C. como distrito
+
+El 7 de diciembre de 2026 se volvió a consultar SoQL para las firmas entre el 12 y el 19 de enero de 2026 (fin excluido). El agregado por sede registró 33.925 filas para «Distrito Capital de Bogotá». Un desglose diario de la misma ventana produjo:
+
+| Día de firma | Filas de origen |
+|---|---:|
+| 12 de enero | 1.821 |
+| 13 de enero | 6.566 |
+| 14 de enero | 6.568 |
+| 15 de enero | 6.113 |
+| 16 de enero | 7.087 |
+| 17 de enero | 3.614 |
+| 18 de enero | 2.156 |
+
+Son recuentos de filas del conjunto de origen, no una conciliación de IDs únicos ni un resultado publicado en Neon. Cuatro de los siete días exceden el límite de 5.000 filas por ejecución, y el total semanal requeriría al menos siete ciclos de hasta 5.000 filas. Bogotá no se añade como alcance de ingesta ni se publica aún: primero hacen falta la conciliación de IDs y el dimensionamiento de almacenamiento y consumo para ese volumen. La inspección conserva «Distrito Capital de Bogotá» como etiqueta de origen y no lo agrupa con Cundinamarca.
