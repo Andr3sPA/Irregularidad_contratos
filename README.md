@@ -49,6 +49,12 @@ El piloto equivalente de SECOP I conserva las filas de origen para conciliación
 
 `npm run secop:evidence -- --limit 100` consulta modificaciones y ejecución de hasta 100 contratos de SECOP II ya cargados en Neon. Con la migración aplicada, agrega `--apply` para guardarlas. La consulta solo lee las claves del piloto y omite texto libre, contactos y archivos. Los PAA y el índice de documentos se consultan como fuentes aparte.
 
+### Medición local por territorio
+
+`npm run db:storage:territory -- --department="Risaralda" --from=2026-01-12 --until=2026-01-19 --expected-rows=2956`
+
+La medición usa PGlite en memoria y solo lee el origen. Conserva el conteo por defecto de Bogotá si no se indican opciones. No abre Neon, no usa `--apply` y no crea ni modifica datos locales persistentes.
+
 ## Buscador de contratos
 
 La ruta `/contratos` consulta la muestra de SECOP II en Neon. Usa `DATABASE_URL`, filtros GET compartibles y páginas de 20 resultados. El filtro de proveedor usa su código SECOP. El nombre del proveedor y el detalle de contrato corresponden a la implementación de perfiles. La cobertura que se muestra corresponde al conjunto cargado, con fechas extremas verificadas en la base.

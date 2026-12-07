@@ -1212,8 +1212,9 @@
 - Socrata permite consultas públicas sin clave. `SOCRATA_APP_TOKEN` es opcional y puede asignar límites por aplicación en vez de compartir la IP, pero no ofrece una cuota numérica ni garantiza que nunca haya 429.
 - La API de consumo v2 de Neon informa almacenamiento solo en planes de uso medido elegibles, no incluye Free y requiere `NEON_API_KEY`. Una clave limitada a proyecto todavía puede modificar recursos; no se recomienda añadirla a Actions. Sin acceso a un plan elegible, la consola de Neon es la vía manual para contrastar facturación. No se consultó la consola ni se creó, leyó o guardó una clave; 9.5 y 10.2 siguen en validación.
 - El preflight de `.github/workflows/secop-pilot.yml` ahora falla con un mensaje no sensible si falta o está en blanco `DATABASE_URL`; instalación y sincronización quedan omitidas por el fallo y el job no puede terminar verde por ese motivo. Se añadió prueba focalizada de valores ausentes, en blanco y configurados. No se ejecutó ni se despachó Actions, no se usó `--apply`, no se cargaron datos, no se escribió en Neon y no se desplegó.
-### Delta local de Risaralda para 10.2
 
-- La medición reutilizable confirmó 2.956 filas de origen y 2.956 IDs únicos de Risaralda en la ventana del 12 al 19 de enero de 2026 (fin excluido).
-- PGlite reportó `pg_database_size` de 7.939.003 a 10.199.995 bytes: delta de 2.260.992 bytes (2.15625 MiB). La relación contractual tuvo el mismo aumento, con 1.875.968 bytes de heap, 376.832 de índices y 8.192 de TOAST.
-- La prueba focalizada pasó con 3/3 casos y `npm run typecheck` pasó. La medición fue read-only respecto a Neon y no cargó procesos, modificaciones, ejecución ni checkpoint. Sigue pendiente contrastar el consumo facturable en el panel de Neon.
+### Medición reutilizable de almacenamiento por territorio
+
+- Se generalizó la herramienta PGlite para aceptar departamento, ventana y conteo esperado. Bogotá conserva los valores predeterminados y Risaralda puede medirse con `npm run db:storage:territory -- --department="Risaralda" --from=2026-01-12 --until=2026-01-19 --expected-rows=2956`.
+- El cambio rechaza ventanas invertidas, valida conteo y escapa comillas en el filtro de Socrata. El conteo esperado es opcional; si se indica, detiene la medición ante una diferencia con el origen.
+- La medición sigue sin persistir datos ni abrir Neon. No reemplaza la comparación con el panel facturable ni autoriza una carga territorial.

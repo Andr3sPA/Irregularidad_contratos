@@ -2,17 +2,14 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { z } from "zod";
 import { secopContracts } from "../src/db/schema/index.ts";
 import { mapPilotContract } from "../src/services/ingestion/secop-contract-record.ts";
 import { contractRow, contractSource, querySecop } from "../src/services/sources/secop.ts";
+import { escapeSocrataString, resolveTerritorialStorageOptions } from "../src/lib/territorial-storage.ts";
 
-const department = "Distrito Capital de Bogotá";
-const from = "2026-01-12";
-const until = "2026-01-19";
-const expectedRows = 33_925;
 const maxRows = 50_000;
-const where = `departamento = '${department}' AND fecha_de_firma >= '${from}T00:00:00' AND fecha_de_firma < '${until}T00:00:00'`;
 const fields = Object.keys(contractRow.shape).join(",");
 const countRowSchema = z.object({
   registros: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative()),
@@ -47,11 +44,32 @@ async function main() {
   delete process.env.DATOS_GOV_CLAVE_ID;
   delete process.env.DATOS_GOV_CLAVE_SECRETA;
 
+  const { values } = parseArgs({
+    options: {
+      department: { type: "string" },
+      from: { type: "string" },
+      until: { type: "string" },
+      "expected-rows": { type: "string" },
+    },
+  });
+  const options = resolveTerritorialStorageOptions({
+    department: values.department,
+    from: values.from,
+    until: values.until,
+    expectedRows: values["expected-rows"],
+  });
+  const department = options.department;
+  const escapedDepartment = escapeSocrataString(department);
+  const from = options.from;
+  const until = options.until;
+  const expectedRows = options.expectedRows;
+  const where = `departamento = '${escapedDepartment}' AND fecha_de_firma >= '${from}T00:00:00' AND fecha_de_firma < '${until}T00:00:00'`;
+
   const countRows = z.array(countRowSchema).length(1).parse(await querySecop(contractSource, {
     $select: "count(*) as registros",
     $where: where,
   }));
-  if (countRows[0].registros !== expectedRows) {
+  if (expectedRows !== undefined && countRows[0].registros !== expectedRows) {
     throw new Error(`El conteo de origen cambió: se esperaban ${expectedRows} filas y se recibieron ${countRows[0].registros}.`);
   }
   if (countRows[0].registros >= maxRows) {
