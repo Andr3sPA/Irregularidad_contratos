@@ -1146,3 +1146,10 @@
 
 - Desde `CO1.PCCNTR.8967163`, la vista previa de solo lectura devolvió los 6 contratos restantes de Risaralda, 2 modificaciones y cero filas de ejecución. `nextAfter` es `null`, por lo que la consulta alcanzó el final del alcance; la salida confirmó `wrote: false`.
 - Se ejecutó con `--limit=25` sin `--apply` ni migraciones.
+
+### Revalidación de retención y almacenamiento 10.2
+
+- Con el corte hipotético `2026-02-01`, una consulta de solo lectura confirmó 12.563 contratos candidatos, 6 protegidos por señales y 12.557 elegibles: Antioquia 5.000/4.998, Caldas 1.545/1.544, Quindío 3.062/3.061 y Risaralda 2.956/2.954 (candidatos/elegibles). Sesenta procesos perderían todas sus referencias; los elegibles incluyen 147 modificaciones y 744 filas de ejecución.
+- La auditoría midió 20.193.280 bytes lógicos. Los tamaños de relaciones SECOP II con índices incluidos fueron: contratos 9.969.664 bytes, modificaciones 90.112, ejecución 253.952 y procesos 65.536. La medición es una instantánea, no una variación por lote, y no equivale al consumo facturable de Neon.
+- El ensayo PGlite previo, documentado en docs/DATABASE.md, midió 3.719.168 bytes de aumento lógico conjunto al cargar las ventanas de Caldas y Quindío; el registro histórico de PostgreSQL muestra el mismo delta. No representa el crecimiento de Risaralda ni el consumo facturable de Neon.
+- No se modificaron datos ni se aplicaron migraciones. La tarea 10.2 sigue EN VALIDACIÓN: falta medir el delta específico de Risaralda y contrastar el consumo con el panel de Neon.
