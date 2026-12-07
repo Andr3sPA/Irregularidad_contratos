@@ -7,14 +7,28 @@ const rowSchema = z.object({
   departamento: z.string().optional(),
   registros: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative()),
 });
+const idRowSchema = z.object({
+  id_contrato: z.string().regex(/^[A-Za-z0-9_.-]{1,100}$/),
+});
 
 const windowSchema = z.object({ from: z.iso.date(), until: z.iso.date() })
   .refine(({ from, until }) => from < until);
 
 try {
-  const { values } = parseArgs({ options: { month: { type: "string" }, from: { type: "string" }, until: { type: "string" }, department: { type: "string" } } });
+  const { values } = parseArgs({
+    options: {
+      month: { type: "string" },
+      from: { type: "string" },
+      until: { type: "string" },
+      department: { type: "string" },
+      "check-ids": { type: "boolean" },
+    },
+  });
   const explicitWindow = values.from !== undefined || values.until !== undefined;
   const department = z.string().trim().min(1).max(120).optional().parse(values.department);
+  if (values["check-ids"] && (!explicitWindow || !department)) {
+    throw new Error("--check-ids requiere --department y la ventana explícita --from y --until.");
+  }
   let window;
   if (explicitWindow) {
     if (values.month !== undefined) throw new Error("Usa --month o el par --from y --until.");
@@ -31,15 +45,41 @@ try {
   }
   const limit = 100;
   const departmentFilter = department ? ` AND departamento = '${department.replaceAll("'", "''")}'` : "";
-  const rows = z.array(rowSchema).max(limit - 1).parse(await querySecop(contractSource, {
-    $select: "departamento,count(*) as registros",
-    $where: `fecha_de_firma >= '${window.from}T00:00:00' AND fecha_de_firma < '${window.until}T00:00:00'${departmentFilter}`,
-    $group: "departamento",
-    $order: "registros desc,departamento",
-    $limit: String(limit),
-  }));
-  console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad${department ? ` · departamento ${department}` : ""}`);
-  console.table(rows.map(({ departamento, registros }) => ({ departamento: departamento ?? "(sin dato)", registros })));
+  const where = `fecha_de_firma >= '${window.from}T00:00:00' AND fecha_de_firma < '${window.until}T00:00:00'${departmentFilter}`;
+  if (values["check-ids"]) {
+    const maxRows = 50_000;
+    const response = await querySecop(contractSource, {
+      $select: "id_contrato",
+      $where: where,
+      $order: "id_contrato",
+      $limit: String(maxRows),
+    });
+    if (!Array.isArray(response)) throw new Error("Respuesta de IDs de contrato inesperada.");
+    if (response.length >= maxRows) {
+      throw new Error("La consulta alcanzó el límite de 50.000 filas; reduce la ventana antes de interpretar el resultado.");
+    }
+    const rows = z.array(idRowSchema).parse(response);
+    const counts = new Map<string, number>();
+    for (const { id_contrato } of rows) counts.set(id_contrato, (counts.get(id_contrato) ?? 0) + 1);
+    const uniqueIds = counts.size;
+    console.log(`SECOP II · IDs por contrato desde ${window.from} hasta ${window.until} (excluido) · departamento ${department}`);
+    console.table([{
+      filasOrigen: rows.length,
+      idsUnicos: uniqueIds,
+      idsRepetidos: [...counts.values()].filter((count) => count > 1).length,
+      filasDuplicadas: rows.length - uniqueIds,
+    }]);
+  } else {
+    const rows = z.array(rowSchema).max(limit - 1).parse(await querySecop(contractSource, {
+      $select: "departamento,count(*) as registros",
+      $where: where,
+      $group: "departamento",
+      $order: "registros desc,departamento",
+      $limit: String(limit),
+    }));
+    console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad${department ? ` · departamento ${department}` : ""}`);
+    console.table(rows.map(({ departamento, registros }) => ({ departamento: departamento ?? "(sin dato)", registros })));
+  }
 } catch (error) {
   const message = error instanceof z.ZodError
     ? "Respuesta territorial inesperada o truncada."
