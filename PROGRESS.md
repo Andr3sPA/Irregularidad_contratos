@@ -1160,6 +1160,12 @@
 - Una consulta de prueba recibió HTTP 429 tras 14,3 s y no devolvió artículos. No hubo reintento, muestra de precisión ni medición de respuesta exitosa; el resultado no permite inferir una cuota estable.
 - La evaluación quedó registrada en docs/DATA_SOURCES.md. La tarea 5.3 permanece PENDIENTE hasta confirmar licencia aplicable y revisar una muestra pertinente.
 
+### Evaluación de alternativa de noticias para 5.3
+
+- El 7 de diciembre se revisaron los cinco primeros títulos de una consulta de Google Noticias RSS para SECOP Colombia: cuatro aludían a contratos públicos o contratación estatal y uno era sobre transparencia general. Esto solo mide relevancia temática aparente del título, no la precisión de coincidencia con contratos ni el contenido de los artículos.
+- Las condiciones incluidas en el propio feed limitan el uso a lectores personales no comerciales y prohíben cualquier otro uso. Se descarta para redistribución en el portal; no se guardaron artículos ni títulos.
+- No se identificó un proveedor apto con licencia y muestra validables. 5.3 continúa PENDIENTE; la evaluación quedó documentada en docs/DATA_SOURCES.md.
+
 ### Verificación de Actions 7.2
 
 - La ejecución programada consultada del 6 de diciembre (`47677851173`) terminó en éxito, pero el único paso operativo ejecutado fue **Comprobar configuración**; descarga, Node, instalación y sincronización quedaron omitidos por falta de `DATABASE_URL`. El resultado verde no representa una importación.
