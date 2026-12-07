@@ -1191,3 +1191,10 @@
 - La consulta de solo lectura del 7 de diciembre para «Distrito Capital de Bogotá», del 12 al 19 de enero de 2026 (fin excluido), devolvió 33.925 filas, 33.925 IDs únicos y cero IDs repetidos o filas duplicadas.
 - No se descargaron campos contractuales, no se conectó a Neon y no se escribieron datos. 9.5 continúa EN PROGRESO hasta dimensionar almacenamiento y consumo para una posible carga.
 - Pasaron cinco pruebas unitarias del inspector y ESLint focalizado. No se probó una importación ni se desplegó.
+
+### Estimación read-only de almacenamiento de Bogotá para 9.5
+
+- Se reutilizaron los deltas lógicos del ensayo PGlite: Caldas, 1.245.184 bytes/1.545 IDs (805,94 bytes por ID); Quindío, 2.473.984 bytes/3.062 IDs (807,96 bytes por ID). Ambos son mediciones aisladas, no facturación de Neon.
+- La proyección lineal reproducible para los 33.925 IDs únicos de Bogotá es `33.925 × (1.245.184 / 1.545)` a `33.925 × (2.473.984 / 3.062)`: 27.341.662–27.410.159 bytes (26,08–26,14 MiB); la tasa ponderada da 27.387.188 bytes. El rango solo refleja las dos tasas observadas, no es un intervalo estadístico; es un estimado, no una medición de Bogotá ni una garantía de crecimiento lineal.
+- El tamaño lógico PostgreSQL reportado el 7 de diciembre fue 20.193.280 bytes. La suma aproximada sería 47,5–47,6 MB lógicos (cerca del 6 % del corte operativo de 800.000.000 bytes) si el incremento fuera aditivo; no equivale al almacenamiento facturable de Neon. No se consultó su panel ni hay evidencia de facturación o cómputo para Bogotá.
+- No se cargaron datos, no se escribió en Neon y no se desplegó. 9.5 sigue EN PROGRESO hasta contrastar el consumo real y confirmar el dimensionamiento antes de cualquier ingesta.
