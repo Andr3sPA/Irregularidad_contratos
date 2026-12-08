@@ -1,7 +1,14 @@
 import { afterEach, expect, it, vi } from "vitest";
+
+const { delay } = vi.hoisted(() => ({ delay: vi.fn(() => Promise.resolve()) }));
+vi.mock("node:timers/promises", () => ({ setTimeout: delay }));
+
 import { querySecop } from "../../src/services/sources/secop";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  delay.mockClear();
+  vi.unstubAllGlobals();
+});
 
 it("reintenta HTTP 429 y una falla de red antes de obtener datos", async () => {
   const fetch = vi.fn().mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "0" } }))
@@ -10,6 +17,17 @@ it("reintenta HTTP 429 y una falla de red antes de obtener datos", async () => {
   vi.stubGlobal("fetch", fetch);
   await expect(querySecop("jbjy-vk9h", { $limit: "1" })).resolves.toEqual([]);
   expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it("limita una espera 429 excesiva y continúa con la siguiente tentativa", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "6" } }))
+    .mockResolvedValueOnce(Response.json([{ id_contrato: "TEST.1" }]));
+  vi.stubGlobal("fetch", fetch);
+
+  await expect(querySecop("jbjy-vk9h", { $limit: "1" })).resolves.toEqual([{ id_contrato: "TEST.1" }]);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(delay).toHaveBeenCalledWith(5000);
 });
 
 it("detiene la corrida tras agotar los reintentos ante la caída de la fuente", async () => {

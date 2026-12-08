@@ -88,10 +88,13 @@ export async function querySecop(source: typeof contractSource | typeof processS
       throw new Error(`Socrata ${source}: HTTP ${response.status}.`);
     }
     const retryAfter = response.headers.get("Retry-After");
-    const wait = retryAfter ? (/^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : Date.parse(retryAfter) - Date.now()) : 0;
+    const parsedWait = retryAfter
+      ? (/^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : Date.parse(retryAfter) - Date.now())
+      : 0;
+    const wait = Number.isFinite(parsedWait) ? Math.max(parsedWait, 0) : 0;
     await response.body?.cancel();
-    if (wait > 5000) throw new Error(`Socrata ${source} solicitó aplazar la consulta; reintenta más tarde.`);
-    await delay(Math.max(wait || 0, 500 * 2 ** attempt));
+    const boundedWait = Math.min(Math.max(wait || 0, 500 * 2 ** attempt), 5000);
+    await delay(boundedWait);
   }
   throw new Error("Consulta de Socrata sin resultado.");
 }

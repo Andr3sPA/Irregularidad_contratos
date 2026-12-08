@@ -1256,3 +1256,9 @@
 - La consulta read-only de sanciones por ficha usa una clave de caché pública fija y un TTL inicial de 300 segundos.
 - La caché reutiliza el helper existente de agregados públicos y conserva el fallo visible ante Socrata sin almacenar nombres personales ni resultados oficiales en Neon.
 - Esta entrega no cambia reglas jurídicas, monta una consulta adicional al importador ni habilita escrituras.
+
+### Límite de espera ante 429 de Socrata
+
+- El cliente conservó tres intentos ante respuestas 429 y fallas reinténtables, pero detenía la corrida si `Retry-After` superaba 5 segundos.
+- Se cambió la política para normalizar fechas o segundos, descartar valores no finitos y acotar la espera máxima a 5 segundos antes de continuar con la siguiente tentativa.
+- La prueba cubre una respuesta 429 con `Retry-After: 6` seguida de éxito; no activa acciones, datos ni servicios externos.
