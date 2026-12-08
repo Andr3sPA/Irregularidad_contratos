@@ -12,6 +12,16 @@ test("recupera la primera página de los directorios conservando la búsqueda", 
   }
 });
 
+test("limpia la búsqueda de entidades y proveedores", async ({ page }) => {
+  for (const [directory, label] of [["entidades", "Nombre de entidad o código SECOP"], ["proveedores", "Código SECOP"]]) {
+    await page.goto(`/${directory}?q=SECOP-01`);
+    await page.getByRole("link", { name: "Limpiar búsqueda" }).click();
+    await expect(page).toHaveURL(new RegExp(`/${directory}$`));
+    await expect(page.getByLabel(label, { exact: true })).toHaveValue("");
+    await expect(page.getByRole("link", { name: "Limpiar búsqueda" })).toHaveCount(0);
+  }
+});
+
 if (existsSync(".env")) loadEnvFile(".env");
 
 test("conecta un resultado de contratos con su entidad y sus fuentes", async ({ page, request }) => {
