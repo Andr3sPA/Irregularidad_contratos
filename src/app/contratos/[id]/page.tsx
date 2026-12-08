@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/ui/page-heading";
 import { contractPageLink, parseContractSearch } from "@/lib/contract-search";
 import { amountLabel, dateLabel, isPublicCode, safeSource } from "@/lib/public-contract";
+import { cacheSanctionsLookup } from "@/lib/public-evidence-cache";
 import { readContract } from "@/repositories/profiles";
 import { readSanctionsForContract, type Sanction } from "@/services/sources/secop";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+const readCachedSanctions = cacheSanctionsLookup(readSanctionsForContract);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -27,7 +29,7 @@ export default async function ContractDetail({ params, searchParams }: Props) {
   let sanctions: Sanction[] = [];
   let sanctionsUnavailable = false;
   if (record) {
-    try { sanctions = await readSanctionsForContract(id); } catch { sanctionsUnavailable = true; }
+    try { sanctions = await readCachedSanctions(id); } catch { sanctionsUnavailable = true; }
   }
   const source = record && safeSource(record.sourceUrl);
   const documents = new URL("https://www.datos.gov.co/resource/dmgg-8hin.json");
