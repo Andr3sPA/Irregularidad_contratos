@@ -1238,3 +1238,9 @@
 - El 7 de diciembre de 2026 se proyectó únicamente `id_contrato` del conjunto oficial de multas y sanciones: 467 filas tenían una clave distinta de nulo y `No definido`, correspondientes a 414 claves distintas.
 - Cinco consultas GET secuenciales y acotadas al conjunto oficial de contratos encontraron 411 claves distintas (411 filas); tres claves no aparecieron en ese conjunto durante la consulta. La intersección pública observada fue 411/414 (99,3 %), no una tasa de precisión, cobertura de sanciones ni join con el piloto local.
 - Se consultaron solo identificadores, sin token y sin acceder a Neon, ejecutar `--apply`, copiar expedientes o leer campos personales. El enlace local y la revisión de expedientes/estados siguen pendientes; la tarea 5.3 permanece PENDIENTE.
+
+### Vista complementaria de sanciones en fichas SECOP II
+
+- Se añadió una consulta de solo lectura al conjunto oficial `it5q-hg94` desde la ficha de contrato. La proyección incluye únicamente identificador, fecha, tipo, estado, versión, carga y número de acto; excluye nombres de entidad, proveedor y campos personales.
+- La interfaz presenta el registro como reporte público, advierte que no equivale a una sentencia ni confirma firmeza jurídica y enlaza al conjunto oficial.
+- Fallos de Socrata producen un estado visible de consulta no disponible y no modifican datos ni requieren credenciales. La tarea 5.3 pasa de PENDIENTE a EN VALIDACIÓN hasta verificar expedientes y coincidencia contra el piloto completo.

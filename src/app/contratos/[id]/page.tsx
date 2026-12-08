@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { contractPageLink, parseContractSearch } from "@/lib/contract-search";
 import { amountLabel, dateLabel, isPublicCode, safeSource } from "@/lib/public-contract";
 import { readContract } from "@/repositories/profiles";
+import { readSanctionsForContract, type Sanction } from "@/services/sources/secop";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -23,6 +24,11 @@ export default async function ContractDetail({ params, searchParams }: Props) {
   try { detail = await readContract(id); } catch { /* Mantiene disponible el retorno al buscador. */ }
   if (detail && !detail.contract) notFound();
   const record = detail?.contract;
+  let sanctions: Sanction[] = [];
+  let sanctionsUnavailable = false;
+  if (record) {
+    try { sanctions = await readSanctionsForContract(id); } catch { sanctionsUnavailable = true; }
+  }
   const source = record && safeSource(record.sourceUrl);
   const documents = new URL("https://www.datos.gov.co/resource/dmgg-8hin.json");
   documents.search = new URLSearchParams({
@@ -73,6 +79,31 @@ export default async function ContractDetail({ params, searchParams }: Props) {
                 </ul>
               </>
             ) : <p>Sin registros de modificación en la evidencia cargada.</p>}
+          </section>
+          <section className="mb-8" aria-labelledby="multas-sanciones">
+            <h2 id="multas-sanciones" className="mb-2 text-xl font-semibold">Multas y sanciones reportadas</h2>
+            <p className="mb-2">Registro público oficial de SECOP II. No equivale a una sentencia ni confirma firmeza jurídica.</p>
+            {sanctionsUnavailable ? (
+              <p role="status">No fue posible consultar el registro complementario en este momento.</p>
+            ) : sanctions.length ? (
+              <ul className="list-disc space-y-2 pl-5">
+                {sanctions.map((item, index) => (
+                  <li key={`${item.fecha_carga || "sin-carga"}-${item.numero_de_version || index}`}>
+                    {item.tipo_de_sancion || "Tipo no disponible"} · {item.fecha_evento ? dateLabel(item.fecha_evento) : "Fecha no disponible"} ·
+                    {" "}{item.estado || "Estado no disponible"} · Versión {item.numero_de_version || "no disponible"}
+                    {item.numero_de_acto ? ` · Acto: ${item.numero_de_acto}` : ""}
+                  </li>
+                ))}
+              </ul>
+            ) : <p>El conjunto público no reporta registros vinculados a este contrato.</p>}
+            <p className="mt-2">
+              <a
+                className="underline"
+                href="https://www.datos.gov.co/d/it5q-hg94"
+              >
+                Consultar el conjunto oficial de multas y sanciones
+              </a>
+            </p>
           </section>
           <section aria-labelledby="ejecucion">
             <h2 id="ejecucion" className="mb-2 text-xl font-semibold">Ejecución en la muestra</h2>

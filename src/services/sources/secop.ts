@@ -5,6 +5,7 @@ import { resolvePilotScope, type PilotScopeName } from "./secop-scope.ts";
 
 export const contractSource = "jbjy-vk9h";
 export const processSource = "p6dx-8zbt";
+export const sanctionsSource = "it5q-hg94";
 
 const identifier = z.string().regex(/^[A-Za-z0-9_.-]{1,100}$/);
 const localDate = z.iso.datetime({ local: true, precision: 3 }).refine((value) => !value.endsWith("Z"));
@@ -34,6 +35,17 @@ export const contractRow = z.object({
   urlproceso: officialLink,
 });
 
+export const sanctionsRow = z.object({
+  id_contrato: identifier,
+  fecha_evento: localDate.optional(),
+  tipo_de_sancion: optionalText,
+  estado: optionalText,
+  numero_de_version: z.union([z.string(), z.number()]).optional().transform((value) => value == null ? null : String(value)),
+  fecha_carga: localDate.optional(),
+  numero_de_acto: optionalText,
+});
+export type Sanction = z.output<typeof sanctionsRow>;
+
 export const processRow = z.object({
   id_contrato: identifier,
   id_del_proceso: identifier,
@@ -52,7 +64,7 @@ export type PilotCursor = { signedAt: string; id: string };
 const contractFields = Object.keys(contractRow.shape).join(",");
 const processFields = Object.keys(processRow.shape).join(",");
 
-export async function querySecop(source: typeof contractSource | typeof processSource | "f789-7hwg" | "cb9c-h8sn" | "mfmm-jqmq", params: Record<string, string>) {
+export async function querySecop(source: typeof contractSource | typeof processSource | typeof sanctionsSource | "f789-7hwg" | "cb9c-h8sn" | "mfmm-jqmq", params: Record<string, string>) {
   const url = new URL(`/resource/${source}.json`, "https://www.datos.gov.co");
   url.search = new URLSearchParams(params).toString();
   const headers = new Headers({ Accept: "application/json" });
@@ -105,6 +117,22 @@ export async function readPilotPage(limit: number, cursor?: PilotCursor, name: P
   }
   if (new Set(result.data.map((row) => row.id_contrato)).size !== result.data.length) {
     throw new Error("El lote contiene IDs de contrato duplicados.");
+  }
+  return result.data;
+}
+
+export async function readSanctionsForContract(contractId: string) {
+  const id = identifier.parse(contractId);
+  const fields = Object.keys(sanctionsRow.shape).join(",");
+  const result = z.array(sanctionsRow).safeParse(await querySecop(sanctionsSource, {
+    $where: `id_contrato = '${id}'`,
+    $select: fields,
+    $order: "fecha_carga desc,numero_de_version desc",
+    $limit: "100",
+  }));
+  if (!result.success) throw new Error("Socrata devolvió registros de sanciones con una estructura inesperada.");
+  if (result.data.some((row) => row.id_contrato !== id)) {
+    throw new Error("Socrata devolvió un registro de sanciones fuera del contrato solicitado.");
   }
   return result.data;
 }
