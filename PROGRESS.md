@@ -1233,7 +1233,8 @@
 - Los metadatos oficiales de `it5q-hg94` y `jbjy-vk9h` describen `id_contrato` como el identificador generado por la plataforma. Una comparación pública acotada (no un `JOIN` entre conjuntos), filtrada por los ocho IDs distintos de la muestra, devolvió `count(*) = 8` y `count_distinct(id_contrato) = 8` en el conjunto de contratos. Confirma la intersección pública de esas ocho claves, no de todo el conjunto de sanciones ni de la base local.
 - No se calculó el join con los contratos existentes: no hay `.env` ni `DATABASE_URL` en el entorno y `npm run db:check` falla al resolver `drizzle-orm` ausente. No se leyeron IDs locales, no hubo 429, no se usó `--apply` ni se ingirieron datos. La medición real de coincidencias sigue pendiente.
 
-### Limpiar búsqueda en directorios
+### Intersección pública ampliada de claves SECOP II
 
-- Los directorios de entidades y proveedores ofrecen ahora un enlace para quitar la búsqueda activa sin editar manualmente la URL. La navegación del enlace no precarga la página para evitar una consulta adicional innecesaria.
-- Pasaron el build de producción, ESLint, TypeScript, las 56 pruebas unitarias y los dos casos Playwright del cambio (escritorio y móvil). No se consultó ni modificó Neon y no se desplegó.
+- El 7 de diciembre de 2026 se proyectó únicamente `id_contrato` del conjunto oficial de multas y sanciones: 467 filas tenían una clave distinta de nulo y `No definido`, correspondientes a 414 claves distintas.
+- Cinco consultas GET secuenciales y acotadas al conjunto oficial de contratos encontraron 411 claves distintas (411 filas); tres claves no aparecieron en ese conjunto durante la consulta. La intersección pública observada fue 411/414 (99,3 %), no una tasa de precisión, cobertura de sanciones ni join con el piloto local.
+- Se consultaron solo identificadores, sin token y sin acceder a Neon, ejecutar `--apply`, copiar expedientes o leer campos personales. El enlace local y la revisión de expedientes/estados siguen pendientes; la tarea 5.3 permanece PENDIENTE.
