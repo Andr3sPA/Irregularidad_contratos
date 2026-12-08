@@ -1218,3 +1218,17 @@
 - Se generalizó la herramienta PGlite para aceptar departamento, ventana y conteo esperado. Bogotá conserva los valores predeterminados y Risaralda puede medirse con `npm run db:storage:territory -- --department="Risaralda" --from=2026-01-12 --until=2026-01-19 --expected-rows=2956`.
 - El cambio rechaza ventanas invertidas, valida conteo y escapa comillas en el filtro de Socrata. El conteo esperado es opcional; si se indica, detiene la medición ante una diferencia con el origen.
 - La medición sigue sin persistir datos ni abrir Neon. No reemplaza la comparación con el panel facturable ni autoriza una carga territorial.
+
+### Alternativa de registro público para 5.3
+
+- Los metadatos oficiales del conjunto SECOP II `it5q-hg94` atribuyen su publicación a Colombia Compra Eficiente y declaran CC BY-SA 4.0. El esquema incluye `id_contrato`, código de proveedor, fecha, tipo y estado de sanción, versión y fecha de carga. La licencia exige atribución y compartir adaptaciones bajo términos compatibles; no reemplaza la revisión de privacidad u otros derechos.
+- El 7 de diciembre de 2026, consultas agregadas públicas contaron 591 filas; 467 (79 %) tienen `id_contrato` distinto de nulo y del marcador `No definido`. Es cobertura de clave potencial, no de contratos únicos ni de coincidencias con el piloto. No se descargaron filas individuales ni expedientes.
+- Socrata documenta token opcional, límites por IP compartida sin token y límites por aplicación con token, pero no una cuota numérica/SLA garantizado. No se usó token.
+- La fuente justifica estudiar un registro oficial como alternativa a noticias, no importarlo aún: falta revisar expedientes enlazados, semántica y vigencia de estados/versiones, coincidencia real con contratos y campos legalmente publicables. 5.3 sigue PENDIENTE; multas reportadas no son por sí mismas evidencia de corrupción.
+
+### Muestra de estados y versiones SECOP II para 5.3
+
+- Un agregado read-only del 7 de diciembre de 2026 contó, entre 591 filas, 381 `A la espera de aprobación`, 144 `Publicado por el administrador de la plataforma`, 33 `Rechazado por el administrador de la plataforma` y 33 `Borrador`.
+- Diez filas escogidas deliberadamente con versión mayor que 1 mostraron estados pendientes y publicados y versiones de 2 a 10; el agregado mostró versiones de hasta 15. No se emparejaron versiones del mismo evento ni se consultó texto de notificación. La muestra no permite inferir firmeza legal, precisión o historia de cambios; la guía ciudadana de CCE solo documenta búsqueda pública.
+- Los metadatos oficiales de `it5q-hg94` y `jbjy-vk9h` describen `id_contrato` como el identificador generado por la plataforma. Una comparación pública acotada (no un `JOIN` entre conjuntos), filtrada por los ocho IDs distintos de la muestra, devolvió `count(*) = 8` y `count_distinct(id_contrato) = 8` en el conjunto de contratos. Confirma la intersección pública de esas ocho claves, no de todo el conjunto de sanciones ni de la base local.
+- No se calculó el join con los contratos existentes: no hay `.env` ni `DATABASE_URL` en el entorno y `npm run db:check` falla al resolver `drizzle-orm` ausente. No se leyeron IDs locales, no hubo 429, no se usó `--apply` ni se ingirieron datos. La medición real de coincidencias sigue pendiente.
