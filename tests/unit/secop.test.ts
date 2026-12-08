@@ -38,6 +38,12 @@ describe("piloto SECOP II", () => {
     expect(resolvePilotScope("caldas").checkpoint).not.toBe(resolvePilotScope("quindio").checkpoint);
     expect(resolvePilotScope("risaralda")).toMatchObject({ department: "Risaralda", from: "2026-01-12", until: "2026-01-19" });
     expect(resolvePilotScope("risaralda").checkpoint).not.toBe(resolvePilotScope("caldas").checkpoint);
+    expect(resolvePilotScope("bogota")).toMatchObject({
+      checkpoint: "secop-ii-bogota-2026-01-12_2026-01-19-v1",
+      department: "Distrito Capital de Bogotá",
+      from: "2026-01-12",
+      until: "2026-01-19",
+    });
   });
 
   it("aplica las fronteras de la semana y mantiene el desempate por ID al reanudar", async () => {
@@ -51,6 +57,21 @@ describe("piloto SECOP II", () => {
     expect(where).toContain("fecha_de_firma >= '2026-01-12T00:00:00'");
     expect(where).toContain("fecha_de_firma < '2026-01-19T00:00:00'");
     expect(where).toContain("fecha_de_firma = '2026-01-12T00:00:00.000' AND id_contrato > 'TEST.CONTRACT.1'");
+  });
+
+  it("filtra Bogotá por la sede exacta y mantiene el límite de la ventana", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json([{
+      ...example,
+      departamento: "Distrito Capital de Bogotá",
+      fecha_de_firma: "2026-01-12T00:00:00.000",
+    }]));
+    vi.stubGlobal("fetch", fetch);
+
+    await expect(readPilotPage(25, undefined, "bogota")).resolves.toHaveLength(1);
+    const url = fetch.mock.calls[0][0] as URL;
+    expect(url.searchParams.get("$where")).toContain("departamento = 'Distrito Capital de Bogotá'");
+    expect(url.searchParams.get("$where")).toContain("fecha_de_firma >= '2026-01-12T00:00:00'");
+    expect(url.searchParams.get("$where")).toContain("fecha_de_firma < '2026-01-19T00:00:00'");
   });
 
   it("rechaza filas de otro departamento y excluye el extremo final de la ventana", async () => {
