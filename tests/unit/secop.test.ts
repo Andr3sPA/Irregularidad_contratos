@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { contractRow, readMatchingProcesses, readPilotPage } from "../../src/services/sources/secop";
+import { contractRow, readMatchingProcesses, readPilotPage, readSanctionsForContract } from "../../src/services/sources/secop";
 
 import { resolvePilotScope } from "../../src/services/sources/secop-scope";
 
@@ -77,5 +77,38 @@ describe("piloto SECOP II", () => {
     await expect(readMatchingProcesses([contract])).resolves.toEqual([]);
     fetch.mockResolvedValueOnce(Response.json([process]));
     await expect(readMatchingProcesses([contract])).resolves.toMatchObject([{ id_del_proceso: process.id_del_proceso }]);
+  });
+
+  it("consulta sanciones oficiales por contrato sin incluir datos personales", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json([{
+      id_contrato: "TEST.CONTRACT.1",
+      fecha_evento: "2026-01-12T00:00:00.000",
+      tipo_de_sancion: "Multa",
+      estado: "A la espera de aprobación",
+      numero_de_version: "2",
+      fecha_carga: "2026-01-13T00:00:00.000",
+      numero_de_acto: "Resolución 123",
+      nombre_proveedor_objeto_de: "Dato personal excluido",
+    }]));
+    vi.stubGlobal("fetch", fetch);
+
+    await expect(readSanctionsForContract("TEST.CONTRACT.1")).resolves.toMatchObject([{
+      id_contrato: "TEST.CONTRACT.1",
+      tipo_de_sancion: "Multa",
+      estado: "A la espera de aprobación",
+      numero_de_version: "2",
+    }]);
+    const url = fetch.mock.calls[0][0] as URL;
+    expect(url.pathname).toBe("/resource/it5q-hg94.json");
+    expect(url.searchParams.get("$where")).toBe("id_contrato = 'TEST.CONTRACT.1'");
+    expect(url.searchParams.get("$select")).not.toContain("nombre_proveedor");
+  });
+
+  it("rechaza registros de sanciones que no correspondan al contrato solicitado", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json([{
+      id_contrato: "OTHER.CONTRACT",
+      tipo_de_sancion: "Multa",
+    }])));
+    await expect(readSanctionsForContract("TEST.CONTRACT.1")).rejects.toThrow("fuera del contrato solicitado");
   });
 });
