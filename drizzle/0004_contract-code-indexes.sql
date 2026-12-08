@@ -1,0 +1,2 @@
+CREATE INDEX "secop_ii_contracts_entity_code" ON "secop_ii_contracts" USING btree ("entity_code");--> statement-breakpoint
+CREATE INDEX "secop_ii_contracts_supplier_code" ON "secop_ii_contracts" USING btree ("supplier_code") WHERE "secop_ii_contracts"."supplier_code" is not null;

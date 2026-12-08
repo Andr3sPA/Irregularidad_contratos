@@ -29,6 +29,13 @@
       "when": 1795781381611,
       "tag": "0003_safe_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796687253518,
+      "tag": "0004_contract-code-indexes",
+      "breakpoints": true
     }
   ]
 }

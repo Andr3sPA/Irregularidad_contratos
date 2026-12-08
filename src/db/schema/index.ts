@@ -1,4 +1,5 @@
 import { boolean, index, integer, numeric, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const secopProcesses = pgTable("secop_ii_processes", {
   id: text("id").primaryKey(),
@@ -25,7 +26,11 @@ export const secopContracts = pgTable("secop_ii_contracts", {
   signedAt: timestamp("signed_at", { mode: "string", precision: 3 }).notNull(),
   sourceUpdatedAt: timestamp("source_updated_at", { mode: "string", precision: 3 }),
   sourceUrl: text("source_url").notNull(),
-}, (table) => [index("secop_ii_contracts_pilot_cursor").on(table.department, table.signedAt, table.id)]);
+}, (table) => [
+  index("secop_ii_contracts_pilot_cursor").on(table.department, table.signedAt, table.id),
+  index("secop_ii_contracts_entity_code").on(table.entityCode),
+  index("secop_ii_contracts_supplier_code").on(table.supplierCode).where(sql`${table.supplierCode} is not null`),
+]);
 
 export const secopOneRows = pgTable("secop_i_pilot_rows", {
   rowId: text("row_id").primaryKey(),
