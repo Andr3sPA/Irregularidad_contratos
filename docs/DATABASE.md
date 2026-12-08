@@ -113,7 +113,7 @@ Antes de aplicar una política en Neon, validar el respaldo restaurable en una i
 
 ### Evidencia para los nuevos territorios
 
-El importador de evidencia acepta `--scope=caldas`, `--scope=quindio` o `--scope=risaralda` para seleccionar contratos de la ventana del 12 al 18 de enero de 2026. Las muestras se ordenan por fecha de firma e identificador. Sin --scope conserva la selección previa. La escritura requiere --apply y comprueba el espacio disponible antes de guardar.
+El importador de evidencia acepta `--scope=caldas`, `--scope=quindio`, `--scope=risaralda` o `--scope=bogota` para seleccionar contratos de la ventana del 12 al 18 de enero de 2026. Bogotá usa la sede `Distrito Capital de Bogotá`. Las muestras se ordenan por fecha de firma e identificador. Sin --scope conserva la selección previa. La escritura requiere --apply y comprueba el espacio disponible antes de guardar.
 
 Para cada bloque de diez contratos, las consultas a modificaciones y ejecución se esperan en paralelo. Se conserva el mismo número de solicitudes y los bloques siguen siendo secuenciales para no aumentar la concurrencia total de la importación.
 

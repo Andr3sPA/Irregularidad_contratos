@@ -88,7 +88,7 @@ El workflow de GitHub usa el mismo CLI y tiene una ejecución diaria programada.
 
 ### Vista previa de Caldas, Quindío y Risaralda
 
-Los alcances iniciales de SECOP II aceptados por el importador son `antioquia` (enero de 2026), `caldas`, `quindio` y `risaralda` (12–18 de enero de 2026). Sin `--scope` se conserva el alcance y el checkpoint de Antioquia. Cada alcance tiene su propio checkpoint en la tabla existente.
+Los alcances iniciales de SECOP II aceptados por el importador son `antioquia` (enero de 2026), `caldas`, `quindio`, `risaralda` y `bogota` (12–18 de enero de 2026). Bogotá usa la etiqueta `Distrito Capital de Bogotá`. Sin `--scope` se conserva el alcance y el checkpoint de Antioquia. Cada alcance tiene su propio checkpoint en la tabla existente.
 
 ```sh
 npm run secop:pilot -- --scope=caldas --limit=105 --batches=2

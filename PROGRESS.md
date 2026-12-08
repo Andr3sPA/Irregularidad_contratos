@@ -1244,3 +1244,9 @@
 - Se añadió una consulta de solo lectura al conjunto oficial `it5q-hg94` desde la ficha de contrato. La proyección incluye únicamente identificador, fecha, tipo, estado, versión, carga y número de acto; excluye nombres de entidad, proveedor y campos personales.
 - La interfaz presenta el registro como reporte público, advierte que no equivale a una sentencia ni confirma firmeza jurídica y enlaza al conjunto oficial.
 - Fallos de Socrata producen un estado visible de consulta no disponible y no modifican datos ni requieren credenciales. La tarea 5.3 pasa de PENDIENTE a EN VALIDACIÓN hasta verificar expedientes y coincidencia contra el piloto completo.
+
+### Alcance territorial de Bogotá para validación
+
+- Se añadió el alcance `bogota` con la sede exacta `Distrito Capital de Bogotá` y la ventana del 12 al 19 de enero de 2026, fin excluyente.
+- El alcance comparte el modelo de checkpoint territorial y queda disponible para el importador, reconciliación y evidencia sin ejecutar una carga.
+- Esta entrega no consultó ni escribió Neon, no ingestó las 33.925 filas observadas previamente y no autoriza publicación. Falta medir consumo real antes de ampliar la carga.
