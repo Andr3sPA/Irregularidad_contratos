@@ -1250,3 +1250,9 @@
 - Se añadió el alcance `bogota` con la sede exacta `Distrito Capital de Bogotá` y la ventana del 12 al 19 de enero de 2026, fin excluyente.
 - El alcance comparte el modelo de checkpoint territorial y queda disponible para el importador, reconciliación y evidencia sin ejecutar una carga.
 - Esta entrega no consultó ni escribió Neon, no ingestó las 33.925 filas observadas previamente y no autoriza publicación. Falta medir consumo real antes de ampliar la carga.
+
+### Caché de evidencia pública de sanciones
+
+- La consulta read-only de sanciones por ficha usa una clave de caché pública fija y un TTL inicial de 300 segundos.
+- La caché reutiliza el helper existente de agregados públicos y conserva el fallo visible ante Socrata sin almacenar nombres personales ni resultados oficiales en Neon.
+- Esta entrega no cambia reglas jurídicas, monta una consulta adicional al importador ni habilita escrituras.
