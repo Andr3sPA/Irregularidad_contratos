@@ -34,6 +34,7 @@ export async function ProcurementDirectory({ kind, searchParams }: { kind: Direc
           <input name="q" defaultValue={q.length <= 120 ? q : ""} maxLength={120} className="mt-1 block w-full rounded border border-slate-400 p-2" />
         </label>
         <button type="submit" className="rounded bg-teal-800 px-4 py-2 font-semibold text-white">Buscar</button>
+        {q && <Link href={"/" + kind} prefetch={false} className="py-2 underline">Limpiar búsqueda</Link>}
       </form>
       {!valid && <p role="alert">{validQuery ? "El cursor de esta página no es válido." : "Revisa la búsqueda para continuar."}</p>}
       {valid && !rows && <p role="status">El directorio no está disponible en este momento.</p>}
