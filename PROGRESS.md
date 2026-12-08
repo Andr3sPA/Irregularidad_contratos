@@ -1262,3 +1262,9 @@
 - El cliente conservó tres intentos ante respuestas 429 y fallas reinténtables, pero detenía la corrida si `Retry-After` superaba 5 segundos.
 - Se cambió la política para normalizar fechas o segundos, descartar valores no finitos y acotar la espera máxima a 5 segundos antes de continuar con la siguiente tentativa.
 - La prueba cubre una respuesta 429 con `Retry-After: 6` seguida de éxito; no activa acciones, datos ni servicios externos.
+
+### Fiabilidad de la prueba de retención de evidencia
+
+- La prueba de retención de evidencia tenía un límite de 5 segundos para una importación dinámica y asumía exactamente dos llamadas al adaptador proxy.
+- Se elevó el límite del caso de bloqueo a 30 segundos y se añadió un resultado proxy estable con validación de al menos dos consultas efectivas.
+- La prueba aislada pasó 3/3 sin activar Neon, `--apply`, Actions ni despliegue.
