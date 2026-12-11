@@ -1286,3 +1286,8 @@
 
 - `npm run secop:inspect -- --scope=valle` consulta el recuento de origen con la etiqueta y ventana registradas. `--check-ids` verifica duplicados con la misma selección. El CLI rechaza combinar un alcance con fechas o departamentos manuales.
 - Pasaron 71 pruebas unitarias, ESLint, TypeScript y el build con Node 22. Se verificó la consulta con Socrata simulado. El proxy devolvió 403 para Datos.gov.co y quedan pendientes las mediciones de los candidatos con datos de origen.
+
+### Medición aislada por alcance registrado
+
+- La medición de almacenamiento admite `--scope` para reutilizar el departamento y la ventana del piloto y del inspector. Conserva las opciones manuales y el alcance predeterminado de Bogotá.
+- PGlite midió un contrato sintético y el comando rechazó respuestas simuladas vacías o fuera del alcance sin emitir métricas. Pasaron 73 pruebas unitarias, ESLint, TypeScript y build con Node 22. La medición real de Valle del Cauca y Atlántico sigue pendiente por el bloqueo de Datos.gov.co.

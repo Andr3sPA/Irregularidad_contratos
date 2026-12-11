@@ -46,6 +46,7 @@ async function main() {
 
   const { values } = parseArgs({
     options: {
+      scope: { type: "string" },
       department: { type: "string" },
       from: { type: "string" },
       until: { type: "string" },
@@ -53,6 +54,7 @@ async function main() {
     },
   });
   const options = resolveTerritorialStorageOptions({
+    scope: values.scope,
     department: values.department,
     from: values.from,
     until: values.until,
@@ -75,6 +77,9 @@ async function main() {
   if (countRows[0].registros >= maxRows) {
     throw new Error(`El alcance alcanza el límite Socrata de ${maxRows} filas; no se puede certificar que la descarga esté completa.`);
   }
+  if (countRows[0].registros === 0) {
+    throw new Error("El origen devolvió cero contratos; verifica la etiqueta y la ventana antes de medir.");
+  }
 
   const rows = z.array(contractRow).parse(await querySecop(contractSource, {
     $select: fields,
@@ -84,6 +89,12 @@ async function main() {
   }));
   if (rows.length !== countRows[0].registros) {
     throw new Error(`Descarga incompleta: el conteo informó ${countRows[0].registros} filas y la consulta devolvió ${rows.length}.`);
+  }
+  if (rows.some((row) => {
+    const day = row.fecha_de_firma.slice(0, 10);
+    return row.departamento !== department || day < from || day >= until;
+  })) {
+    throw new Error("La descarga contiene contratos fuera del alcance; no se midió.");
   }
   const uniqueIds = new Set(rows.map(({ id_contrato }) => id_contrato)).size;
   if (uniqueIds !== rows.length) throw new Error("La respuesta contiene IDs de contrato repetidos; no se midió.");
@@ -138,7 +149,7 @@ async function main() {
 
 main().catch((error: unknown) => {
   const message = error instanceof z.ZodError
-    ? "SECOP devolvió una respuesta fuera del esquema del importador; no se midió."
+    ? "Las opciones o la respuesta de SECOP son inválidas; no se midió."
     : error instanceof Error ? error.message : "No se pudo completar la medición local.";
   console.error(message);
   process.exitCode = 1;
