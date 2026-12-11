@@ -19,7 +19,10 @@ afterEach(() => {
 
 it.each([true, false])("inspects daily source volumes and rejects out-of-window days (valid: %s)", async (valid) => {
   process.argv = ["node", "inspect-secop-departments", "--scope=valle", "--by-day"];
-  querySecop.mockResolvedValue([{ dia: valid ? "2026-01-12T00:00:00.000" : "2026-01-19", registros: "5001" }]);
+  querySecop.mockResolvedValue([
+    { dia: "2026-01-12T00:00:00.000", registros: "5000" },
+    { dia: valid ? "2026-01-13" : "2026-01-19", registros: "5001" },
+  ]);
   const table = vi.spyOn(console, "table").mockImplementation(() => {});
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -31,7 +34,10 @@ it.each([true, false])("inspects daily source volumes and rejects out-of-window 
     $group: "date_trunc_ymd(fecha_de_firma)",
     $where: expect.stringContaining("departamento = 'Valle del Cauca'"),
   }));
-  if (valid) expect(table).toHaveBeenCalledExactlyOnceWith([{ dia: "2026-01-12", registros: 5001 }]);
+  if (valid) expect(table).toHaveBeenCalledExactlyOnceWith([
+    { dia: "2026-01-12", registros: 5000, superaTopePiloto: false },
+    { dia: "2026-01-13", registros: 5001, superaTopePiloto: true },
+  ]);
   else {
     expect(table).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(1);

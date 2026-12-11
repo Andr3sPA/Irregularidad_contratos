@@ -120,7 +120,7 @@ npm run secop:inspect -- --scope=atlantico --check-ids
 
 `--scope` también acepta `bogota`. La lectura agrupada permite confirmar el volumen de origen antes de descargar solo los identificadores. Los alcances de evaluación siguen siendo de solo lectura.
 
-`--by-day` devuelve el recuento de filas por día de firma para un solo departamento. Úsalo para dimensionar ventanas de carga. Solo aparecen días con registros y las fechas siguen el intervalo con fin excluido. La consulta trae agregados y se ejecuta por separado de `--check-ids`.
+`--by-day` devuelve el recuento de filas por día de firma para un solo departamento. Úsalo para dimensionar ventanas de carga. Solo aparecen días con registros y las fechas siguen el intervalo con fin excluido. La consulta trae agregados y se ejecuta por separado de `--check-ids`. La columna `superaTopePiloto` marca los días que exceden las 5.000 filas de origen. Verifica IDs únicos antes de decidir el tamaño de la ventana.
 
 ```sh
 node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19 --department="Distrito Capital de Bogotá"

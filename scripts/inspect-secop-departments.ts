@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { contractSource, querySecop } from "../src/services/sources/secop.ts";
-import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
+import { pilotLimit, pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
 
 const monthSchema = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 const rowSchema = z.object({
@@ -100,7 +100,8 @@ try {
       throw new Error("La respuesta contiene días repetidos, desordenados o fuera de la ventana.");
     }
     console.log(`SECOP II · registros por día en ${department} · desde ${window.from} hasta ${window.until} (excluido)`);
-    console.table(rows);
+    console.log(`Tope del piloto: ${pilotLimit} filas. Recuento de origen antes de verificar IDs únicos.`);
+    console.table(rows.map((row) => ({ ...row, superaTopePiloto: row.registros > pilotLimit })));
   } else {
     const rows = z.array(rowSchema).max(limit - 1).parse(await querySecop(contractSource, {
       $select: "departamento,count(*) as registros",
