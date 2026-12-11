@@ -99,4 +99,6 @@ npm run secop:pilot -- --scope=valle --limit=25 --batches=1
 npm run secop:pilot -- --scope=atlantico --limit=25 --batches=1
 ```
 
+Para planificar ventanas de hasta 5.000 filas por sede, ejecuta `npm run secop:inspect -- --scope=bogota --plan-windows`. El inspector señala los días que requieren un corte más fino. [Detalles de la consulta](docs/DATA_SOURCES.md).
+
 Estos comandos solo leen Datos.gov.co. Durante la validación territorial, reservar `--apply` para una base aislada con las migraciones aplicadas. La cobertura publicada se verifica por separado después de cargar cada ventana.

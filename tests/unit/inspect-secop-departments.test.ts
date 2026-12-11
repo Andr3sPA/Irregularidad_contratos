@@ -155,3 +155,26 @@ it("rejects ID results that reach the Socrata response limit", async () => {
   expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("límite de 50.000 filas"));
   expect(table).not.toHaveBeenCalled();
 });
+
+it("plans bounded windows and isolates days that exceed the pilot limit", async () => {
+  process.argv = ["node", "inspect-secop-departments", "--scope=bogota", "--plan-windows"];
+  querySecop.mockResolvedValue([
+    { dia: "2026-01-12", registros: "3000" },
+    { dia: "2026-01-14", registros: "2000" },
+    { dia: "2026-01-15", registros: "1" },
+    { dia: "2026-01-16", registros: "5001" },
+    { dia: "2026-01-18", registros: "100" },
+  ]);
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).toHaveBeenCalledTimes(1);
+  expect(table).toHaveBeenCalledExactlyOnceWith([
+    { desde: "2026-01-12", hastaExcluido: "2026-01-15", registros: 5000, superaTopePiloto: false },
+    { desde: "2026-01-15", hastaExcluido: "2026-01-16", registros: 1, superaTopePiloto: false },
+    { desde: "2026-01-16", hastaExcluido: "2026-01-17", registros: 5001, superaTopePiloto: true },
+    { desde: "2026-01-18", hastaExcluido: "2026-01-19", registros: 100, superaTopePiloto: false },
+  ]);
+});
