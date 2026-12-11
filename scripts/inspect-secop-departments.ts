@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { contractSource, querySecop } from "../src/services/sources/secop.ts";
-import { pilotLimit, pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
+import { pilotLimit, pilotScopeName, resolvePilotScope, resolvePilotScopeWindow } from "../src/services/sources/secop-scope.ts";
 
 const monthSchema = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 const rowSchema = z.object({
@@ -53,8 +53,8 @@ try {
   const scopeName = pilotScopeName.optional().safeParse(values.scope);
   if (!scopeName.success) throw new Error("Valores válidos para --scope: " + pilotScopeName.options.join(", ") + ".");
   const scope = scopeName.data === undefined ? undefined : resolvePilotScope(scopeName.data);
-  if (scope && (explicitWindow || values.month !== undefined || values.department !== undefined)) {
-    throw new Error("Usa --scope sin --month, --from, --until ni --department.");
+  if (scope && (values.month !== undefined || values.department !== undefined)) {
+    throw new Error("Usa --scope sin --month ni --department.");
   }
   const department = scope?.department ?? z.string().trim().min(1).max(120).optional().parse(values.department);
   const dailyMode = values["by-day"] || values["plan-windows"];
@@ -66,7 +66,7 @@ try {
   }
   let window;
   if (scope) {
-    window = scope;
+    window = resolvePilotScopeWindow(scope, values);
   } else if (explicitWindow) {
     if (values.month !== undefined) throw new Error("Usa --month o el par --from y --until.");
     const parsed = windowSchema.safeParse(values);
