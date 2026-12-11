@@ -1268,3 +1268,10 @@
 - La prueba de retención de evidencia tenía un límite de 5 segundos para una importación dinámica y asumía exactamente dos llamadas al adaptador proxy.
 - Se elevó el límite del caso de bloqueo a 30 segundos y se añadió un resultado proxy estable con validación de al menos dos consultas efectivas.
 - La prueba aislada pasó 3/3 sin activar Neon, `--apply`, Actions ni despliegue.
+
+### Revalidación read-only de Bogotá al reanudar
+
+- El 10 de diciembre de 2026 se volvió a consultar solo el agregado oficial de Socrata para «Distrito Capital de Bogotá», del 12 al 19 de enero de 2026 (fin excluido).
+- La consulta devolvió 33.925 filas y 33.925 identificadores distintos. Coincide con la medición anterior y no mostró deriva del conteo.
+- La reanudación no creó `.env` en el repositorio, no usó `--apply`, no conectó ni escribió en Neon, no despachó Actions y no hizo despliegue.
+- La instalación completa de dependencias volvió a exceder el límite de espera de la sesión y se detuvo; no se ejecutaron Vitest ni otras pruebas que requieran `node_modules`. Las comprobaciones de sintaxis independientes de dependencias pasaron para el inspector y el ámbito territorial.
