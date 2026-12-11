@@ -5,11 +5,10 @@ import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
 import { assertSecopWindowRetained, secopRetentionCutoff } from "./secop-retention.ts";
 import { changedByImport } from "./changed-by-import.ts";
 import { mapPilotContract } from "./secop-contract-record.ts";
-import { assertPilotScopeWritable, resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
+import { assertPilotScopeWritable, pilotLimit, resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
 
 const batchSize = 100;
-export const pilotLimit = 5000;
 
 export async function importPilot(limit: number, apply: boolean, { restart = false, batches = 50, cycle = false, scope = "antioquia" as PilotScopeName } = {}) {
   const territory = resolvePilotScope(scope);

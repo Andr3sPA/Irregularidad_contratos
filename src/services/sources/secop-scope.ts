@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const pilotLimit = 5000;
+
 const scopes = {
   antioquia: {
     checkpoint: "secop-ii-antioquia-2026-01-v1",

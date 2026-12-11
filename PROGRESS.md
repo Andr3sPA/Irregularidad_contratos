@@ -1296,3 +1296,8 @@
 
 - `secop:inspect --by-day` devuelve recuentos de origen por fecha de firma para un departamento con una consulta de agregados. Se probó la selección y el rechazo de días fuera del intervalo con Socrata simulado.
 - Pasaron 75 pruebas unitarias, ESLint, TypeScript y build con Node 22. El proxy devolvió 403 para Datos.gov.co; la ejecución con datos reales queda pendiente.
+
+### Tope del piloto en el desglose diario
+
+- El inspector marca los días que superan el tope de 5.000 filas de origen. Usa el mismo límite que la ingesta y conserva la verificación de IDs como paso separado.
+- Se probaron los casos de 5.000 y 5.001 filas con Socrata simulado. Pasaron 75 pruebas unitarias, ESLint, TypeScript y build con Node 22. Los recuentos regionales reales siguen pendientes por el bloqueo de Datos.gov.co.
