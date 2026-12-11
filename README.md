@@ -53,6 +53,8 @@ El piloto equivalente de SECOP I conserva las filas de origen para conciliación
 
 `npm run db:storage:territory -- --department="Risaralda" --from=2026-01-12 --until=2026-01-19 --expected-rows=2956`
 
+También puedes usar `npm run db:storage:territory -- --scope=valle` o `--scope=atlantico` para reutilizar la misma etiqueta y ventana que el inspector de SECOP II. La medición rechaza una respuesta vacía o con contratos fuera del alcance.
+
 La medición usa PGlite en memoria y solo lee el origen. Conserva el conteo por defecto de Bogotá si no se indican opciones. No abre Neon, no usa `--apply` y no crea ni modifica datos locales persistentes.
 
 ## Buscador de contratos

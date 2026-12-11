@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { pilotScopeName, resolvePilotScope } from "../services/sources/secop-scope.ts";
 
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const defaultScope = resolvePilotScope("bogota");
 
 const territorialStorageSchema = z.object({
-  department: z.string().trim().min(1).default("Distrito Capital de Bogotá"),
-  from: z.string().regex(datePattern).default("2026-01-12"),
-  until: z.string().regex(datePattern).default("2026-01-19"),
+  department: z.string().trim().min(1).default(defaultScope.department),
+  from: z.iso.date().default(defaultScope.from),
+  until: z.iso.date().default(defaultScope.until),
   expectedRows: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().positive()).optional(),
 }).refine(({ from, until }) => from < until, {
   path: ["until"],
@@ -15,17 +16,19 @@ const territorialStorageSchema = z.object({
 export type TerritorialStorageOptions = z.output<typeof territorialStorageSchema>;
 
 export function resolveTerritorialStorageOptions(args: {
+  scope?: string;
   department?: string;
   from?: string;
   until?: string;
   expectedRows?: string;
 }): TerritorialStorageOptions {
-  return territorialStorageSchema.parse({
-    department: args.department,
-    from: args.from,
-    until: args.until,
-    expectedRows: args.expectedRows,
-  });
+  if (args.scope === undefined) return territorialStorageSchema.parse(args);
+  if (args.department !== undefined || args.from !== undefined || args.until !== undefined) {
+    throw new Error("Usa --scope sin --department, --from ni --until.");
+  }
+  const name = pilotScopeName.safeParse(args.scope);
+  if (!name.success) throw new Error("Valores válidos para --scope: " + pilotScopeName.options.join(", ") + ".");
+  return territorialStorageSchema.parse({ ...resolvePilotScope(name.data), expectedRows: args.expectedRows });
 }
 
 export function escapeSocrataString(value: string): string {
