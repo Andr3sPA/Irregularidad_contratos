@@ -19,6 +19,27 @@ it("reintenta HTTP 429 y una falla de red antes de obtener datos", async () => {
   expect(fetch).toHaveBeenCalledTimes(3);
 });
 
+it("reintenta una respuesta exitosa con JSON inválido", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response("{", { status: 200 }))
+    .mockResolvedValueOnce(Response.json([{ id_contrato: "TEST.1" }]));
+  vi.stubGlobal("fetch", fetch);
+
+  await expect(querySecop("jbjy-vk9h", { $limit: "1" })).resolves.toEqual([{ id_contrato: "TEST.1" }]);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(delay).toHaveBeenCalledWith(500);
+});
+
+it("informa el JSON inválido tras agotar los reintentos", async () => {
+  const fetch = vi.fn().mockImplementation(() => new Response("{", { status: 200 }));
+  vi.stubGlobal("fetch", fetch);
+
+  await expect(querySecop("jbjy-vk9h", { $limit: "1" }))
+    .rejects.toThrow("Socrata jbjy-vk9h: respuesta JSON no válida.");
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(delay.mock.calls).toEqual([[500], [1000]]);
+});
+
 it("limita una espera 429 excesiva y continúa con la siguiente tentativa", async () => {
   const fetch = vi.fn()
     .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "6" } }))
