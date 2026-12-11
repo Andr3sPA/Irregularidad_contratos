@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { contractRow, readMatchingProcesses, readPilotPage, readSanctionsForContract } from "../../src/services/sources/secop";
 
 import { resolvePilotScope } from "../../src/services/sources/secop-scope";
+import { importPilot } from "../../src/services/ingestion/secop-pilot";
 
 const example = {
   id_contrato: "TEST.CONTRACT.1",
@@ -84,6 +85,24 @@ describe("piloto SECOP II", () => {
     await expect(readPilotPage(25, undefined, "caldas")).rejects.toThrow("fuera del alcance");
     await expect(readPilotPage(25, { signedAt: end, id: example.id_contrato }, "caldas")).rejects.toThrow("cursor");
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([["valle", "Valle del Cauca"], ["atlantico", "Atlántico"]] as const)(
+    "consulta %s en la misma semana del piloto", async (scope, departamento) => {
+      const fetch = vi.fn().mockResolvedValue(Response.json([{
+        ...example, departamento, fecha_de_firma: "2026-01-12T00:00:00.000",
+      }]));
+      vi.stubGlobal("fetch", fetch);
+      await expect(readPilotPage(25, undefined, scope)).resolves.toHaveLength(1);
+      const where = (fetch.mock.calls[0][0] as URL).searchParams.get("$where");
+      expect(where).toContain(`departamento = '${departamento}'`);
+      expect(where).toContain("fecha_de_firma >= '2026-01-12T00:00:00'");
+      expect(where).toContain("fecha_de_firma < '2026-01-19T00:00:00'");
+    },
+  );
+
+  it.each(["bogota", "valle", "atlantico"] as const)("rechaza escrituras en el alcance de evaluación %s", async (scope) => {
+    await expect(importPilot(1, true, { scope })).rejects.toThrow("solo para evaluación de lectura");
   });
 
   it("rechaza páginas duplicadas y conserva solo un proceso inequívoco de la misma entidad", async () => {

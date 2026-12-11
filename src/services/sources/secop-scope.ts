@@ -30,12 +30,35 @@ const scopes = {
     department: "Distrito Capital de Bogotá",
     from: "2026-01-12",
     until: "2026-01-19",
+    previewOnly: true,
+  },
+  valle: {
+    checkpoint: "secop-ii-valle-2026-01-12_2026-01-19-v1",
+    department: "Valle del Cauca",
+    from: "2026-01-12",
+    until: "2026-01-19",
+    previewOnly: true,
+  },
+  atlantico: {
+    checkpoint: "secop-ii-atlantico-2026-01-12_2026-01-19-v1",
+    department: "Atlántico",
+    from: "2026-01-12",
+    until: "2026-01-19",
+    previewOnly: true,
   },
 } as const;
 
-export const pilotScopeName = z.enum(["antioquia", "caldas", "quindio", "risaralda", "bogota"]);
+export const pilotScopeName = z.enum(Object.keys(scopes) as (keyof typeof scopes)[]);
 export type PilotScopeName = z.infer<typeof pilotScopeName>;
 
 export function resolvePilotScope(name: PilotScopeName) {
   return scopes[pilotScopeName.parse(name)];
+}
+
+export class PilotScopeWriteError extends Error {}
+
+export function assertPilotScopeWritable(scope: ReturnType<typeof resolvePilotScope>) {
+  if ("previewOnly" in scope) {
+    throw new PilotScopeWriteError(`El alcance ${scope.department} está disponible solo para evaluación de lectura.`);
+  }
 }

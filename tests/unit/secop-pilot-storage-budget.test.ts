@@ -39,10 +39,6 @@ vi.mock("../../src/services/ingestion/changed-by-import.ts", () => ({
   changedByImport: vi.fn(),
 }));
 
-vi.mock("../../src/services/sources/secop-scope.ts", () => ({
-  resolvePilotScope: () => ({ checkpoint: "antioquia:2026-01", from: "2026-01-01" }),
-}));
-
 vi.mock("../../src/services/sources/secop.ts", () => ({
   readPilotPage: mocks.readPilotPage,
   readMatchingProcesses: mocks.readMatchingProcesses,

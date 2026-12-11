@@ -4,7 +4,7 @@ import { z } from "zod";
 import { connectDatabase } from "../src/db/client.ts";
 import { secopContracts, secopExecution, secopModifications } from "../src/db/schema/index.ts";
 import { querySecop } from "../src/services/sources/secop.ts";
-import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
+import { assertPilotScopeWritable, pilotScopeName, PilotScopeWriteError, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
 import { changedByImport } from "../src/services/ingestion/changed-by-import.ts";
 import { checkStorageBudget, secopBatchReserveBytes, StorageBudgetError } from "../src/services/ingestion/storage-budget.ts";
 import { assertSecopWindowRetained, secopRetentionCutoff, SecopRetentionError } from "../src/services/ingestion/secop-retention.ts";
@@ -48,6 +48,7 @@ try {
   if (!/^\d+$/.test(values.limit) || limit < 1 || limit > 100) throw new Error("Límite inválido.");
   const scope = values.scope === undefined ? undefined : resolvePilotScope(pilotScopeName.parse(values.scope));
   const after = id.optional().parse(values.after);
+  if (values.apply && scope) assertPilotScopeWritable(scope);
   const cutoff = values.apply ? secopRetentionCutoff : null;
   if (cutoff !== null) assertSecopWindowRetained(scope?.from ?? cutoff, cutoff);
   const db = connectDatabase();
@@ -116,7 +117,7 @@ try {
 
   console.log({ scope: scope?.checkpoint ?? null, nextAfter, contracts: contracts.length, modifications: modifications.size, executionRows: executions.size, wrote: Boolean(values.apply && (modifications.size || executions.size)) });
 } catch (error) {
-  if (error instanceof StorageBudgetError || error instanceof EvidenceCursorError || error instanceof SecopRetentionError) console.error(error.message);
+  if (error instanceof StorageBudgetError || error instanceof EvidenceCursorError || error instanceof SecopRetentionError || error instanceof PilotScopeWriteError) console.error(error.message);
   else console.error("No se completó la carga de evidencia SECOP II. Revisa la migración, las fuentes, el alcance y el límite (1–100).");
   process.exitCode = 1;
 }
