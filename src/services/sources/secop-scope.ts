@@ -48,6 +48,20 @@ const scopes = {
     until: "2026-01-19",
     previewOnly: true,
   },
+  cundinamarca: {
+    checkpoint: "secop-ii-cundinamarca-2026-01-12_2026-01-19-v1",
+    department: "Cundinamarca",
+    from: "2026-01-12",
+    until: "2026-01-19",
+    previewOnly: true,
+  },
+  santander: {
+    checkpoint: "secop-ii-santander-2026-01-12_2026-01-19-v1",
+    department: "Santander",
+    from: "2026-01-12",
+    until: "2026-01-19",
+    previewOnly: true,
+  },
 } as const;
 
 export const pilotScopeName = z.enum(Object.keys(scopes) as (keyof typeof scopes)[]);

@@ -116,6 +116,8 @@ npm run secop:inspect -- --scope=valle
 npm run secop:inspect -- --scope=valle --by-day
 npm run secop:inspect -- --scope=valle --check-ids
 npm run secop:inspect -- --scope=atlantico --check-ids
+npm run secop:inspect -- --scope=cundinamarca --plan-windows
+npm run secop:inspect -- --scope=santander --plan-windows
 ```
 
 `--scope` también acepta `bogota`. La lectura agrupada permite confirmar el volumen de origen antes de descargar solo los identificadores. Los alcances de evaluación siguen siendo de solo lectura.
