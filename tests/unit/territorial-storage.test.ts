@@ -42,9 +42,24 @@ describe("medición territorial de almacenamiento", () => {
     });
   });
 
-  it("rechaza alcances desconocidos, sobreescrituras y fechas imposibles", () => {
+  it("mide una subventana con la etiqueta del alcance registrado", () => {
+    expect(resolveTerritorialStorageOptions({
+      scope: "bogota", from: "2026-01-12", until: "2026-01-13", expectedRows: "1821",
+    })).toEqual({
+      department: "Distrito Capital de Bogotá", from: "2026-01-12", until: "2026-01-13", expectedRows: 1821,
+    });
+  });
+
+  it("rechaza alcances desconocidos y subventanas incompletas o fuera del alcance", () => {
     expect(() => resolveTerritorialStorageOptions({ scope: "otro" })).toThrow("Valores válidos");
-    expect(() => resolveTerritorialStorageOptions({ scope: "valle", until: "2026-01-20" })).toThrow("Usa --scope sin");
+    expect(() => resolveTerritorialStorageOptions({ scope: "valle", department: "Caldas" })).toThrow("Usa --scope sin");
+    expect(() => resolveTerritorialStorageOptions({ scope: "valle", until: "2026-01-20" })).toThrow("juntos");
+    expect(() => resolveTerritorialStorageOptions({
+      scope: "valle", from: "2026-01-12", until: "2026-01-20",
+    })).toThrow("dentro del alcance");
+    expect(() => resolveTerritorialStorageOptions({
+      scope: "valle", from: "2026-01-11", until: "2026-01-19",
+    })).toThrow("dentro del alcance");
     expect(() => resolveTerritorialStorageOptions({ from: "2026-01-00" })).toThrow();
   });
 });

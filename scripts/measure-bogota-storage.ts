@@ -85,7 +85,7 @@ async function main() {
     $select: fields,
     $where: where,
     $order: "fecha_de_firma,id_contrato",
-    $limit: String(maxRows),
+    $limit: String(countRows[0].registros + 1),
   }));
   if (rows.length !== countRows[0].registros) {
     throw new Error(`Descarga incompleta: el conteo informó ${countRows[0].registros} filas y la consulta devolvió ${rows.length}.`);

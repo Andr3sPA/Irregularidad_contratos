@@ -1306,3 +1306,8 @@
 
 - El modo de solo lectura `--plan-windows` agrupa el recuento diario en intervalos de hasta 5.000 filas y aísla cada día que supera el tope. Reutiliza una única consulta agregada y se probó el límite exacto, los huecos entre fechas y el aislamiento de un día excedido.
 - Pasaron 76 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El proxy volvió a bloquear Datos.gov.co con HTTP 403, por lo que la prueba del plan usa una respuesta simulada.
+
+### Medición aislada de ventanas propuestas
+
+- `db:storage:territory` acepta las dos fechas explícitas junto con `--scope` si están dentro de la ventana registrada. Conserva la etiqueta de origen y puede verificar el recuento esperado antes de descargar. La descarga queda limitada al recuento comprobado más una fila para detectar crecimiento.
+- Pasaron 77 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. Un ensayo del CLI con Socrata simulado cargó y concilió un contrato sintético en PGlite. El proxy devolvió HTTP 403 contra Datos.gov.co y la medición real sigue pendiente.

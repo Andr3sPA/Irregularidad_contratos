@@ -23,12 +23,25 @@ export function resolveTerritorialStorageOptions(args: {
   expectedRows?: string;
 }): TerritorialStorageOptions {
   if (args.scope === undefined) return territorialStorageSchema.parse(args);
-  if (args.department !== undefined || args.from !== undefined || args.until !== undefined) {
-    throw new Error("Usa --scope sin --department, --from ni --until.");
+  if (args.department !== undefined) {
+    throw new Error("Usa --scope sin --department.");
+  }
+  if ((args.from === undefined) !== (args.until === undefined)) {
+    throw new Error("Indica --from y --until juntos para acotar el alcance.");
   }
   const name = pilotScopeName.safeParse(args.scope);
   if (!name.success) throw new Error("Valores válidos para --scope: " + pilotScopeName.options.join(", ") + ".");
-  return territorialStorageSchema.parse({ ...resolvePilotScope(name.data), expectedRows: args.expectedRows });
+  const scope = resolvePilotScope(name.data);
+  const options = territorialStorageSchema.parse({
+    department: scope.department,
+    from: args.from ?? scope.from,
+    until: args.until ?? scope.until,
+    expectedRows: args.expectedRows,
+  });
+  if (options.from < scope.from || options.until > scope.until) {
+    throw new Error(`La ventana debe estar dentro del alcance: ${scope.from} a ${scope.until} (fin excluido).`);
+  }
+  return options;
 }
 
 export function escapeSocrataString(value: string): string {
