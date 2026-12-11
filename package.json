@@ -23,6 +23,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "secop:reconcile": "node --env-file-if-exists=.env --experimental-strip-types scripts/reconcile-secop-scope.ts",
+    "secop:inspect": "node --env-file-if-exists=.env --experimental-strip-types scripts/inspect-secop-departments.ts",
     "secop:pilot": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-secop-pilot.ts",
     "secop:i": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-secop-i.ts",
     "secop:evidence": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-secop-evidence.ts"

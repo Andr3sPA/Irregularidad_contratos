@@ -109,6 +109,16 @@ El script devuelve recuentos de filas desde el endpoint público sin descargar c
 
 La segunda forma inspecciona una ventana común para todos los departamentos. Incluye las firmas desde la medianoche de `--from` y excluye las firmas desde la medianoche de `--until`. Usa una sola forma por ejecución. Se puede añadir `--department="Distrito Capital de Bogotá"` para consultar una etiqueta exacta; el filtro es solo de lectura.
 
+Para evaluar un alcance configurado, el inspector reutiliza su etiqueta y fechas:
+
+```sh
+npm run secop:inspect -- --scope=valle
+npm run secop:inspect -- --scope=valle --check-ids
+npm run secop:inspect -- --scope=atlantico --check-ids
+```
+
+`--scope` también acepta `bogota`. La lectura agrupada permite confirmar el volumen de origen antes de descargar solo los identificadores. Los alcances de evaluación siguen siendo de solo lectura.
+
 ```sh
 node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19 --department="Distrito Capital de Bogotá"
 node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19 --department="Distrito Capital de Bogotá" --check-ids

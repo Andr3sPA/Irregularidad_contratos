@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { contractSource, querySecop } from "../src/services/sources/secop.ts";
+import { pilotScopeName, resolvePilotScope } from "../src/services/sources/secop-scope.ts";
 
 const monthSchema = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 const rowSchema = z.object({
@@ -18,6 +19,7 @@ try {
   const { values } = parseArgs({
     options: {
       month: { type: "string" },
+      scope: { type: "string" },
       from: { type: "string" },
       until: { type: "string" },
       department: { type: "string" },
@@ -25,12 +27,20 @@ try {
     },
   });
   const explicitWindow = values.from !== undefined || values.until !== undefined;
-  const department = z.string().trim().min(1).max(120).optional().parse(values.department);
-  if (values["check-ids"] && (!explicitWindow || !department)) {
+  const scopeName = pilotScopeName.optional().safeParse(values.scope);
+  if (!scopeName.success) throw new Error("Valores válidos para --scope: " + pilotScopeName.options.join(", ") + ".");
+  const scope = scopeName.data === undefined ? undefined : resolvePilotScope(scopeName.data);
+  if (scope && (explicitWindow || values.month !== undefined || values.department !== undefined)) {
+    throw new Error("Usa --scope sin --month, --from, --until ni --department.");
+  }
+  const department = scope?.department ?? z.string().trim().min(1).max(120).optional().parse(values.department);
+  if (values["check-ids"] && !scope && (!explicitWindow || !department)) {
     throw new Error("--check-ids requiere --department y la ventana explícita --from y --until.");
   }
   let window;
-  if (explicitWindow) {
+  if (scope) {
+    window = scope;
+  } else if (explicitWindow) {
     if (values.month !== undefined) throw new Error("Usa --month o el par --from y --until.");
     const parsed = windowSchema.safeParse(values);
     if (!parsed.success) throw new Error("Indica --from y --until en formato AAAA-MM-DD, con --until posterior a --from.");

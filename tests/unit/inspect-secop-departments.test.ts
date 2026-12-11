@@ -41,6 +41,31 @@ it("rejects an empty department before querying Socrata", async () => {
   expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Respuesta territorial inesperada"));
 });
 
+it("reuses the registered territory and dates when checking IDs by scope", async () => {
+  process.argv = ["node", "inspect-secop-departments", "--scope=atlantico", "--check-ids"];
+  querySecop.mockResolvedValue([{ id_contrato: "CO1.1" }]);
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "table").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).toHaveBeenCalledExactlyOnceWith("jbjy-vk9h", expect.objectContaining({
+    $select: "id_contrato",
+    $where: "fecha_de_firma >= '2026-01-12T00:00:00' AND fecha_de_firma < '2026-01-19T00:00:00' AND departamento = 'Atlántico'",
+  }));
+});
+
+it("rejects manual overrides of a registered scope before querying", async () => {
+  process.argv = ["node", "inspect-secop-departments", "--scope=valle", "--department=Caldas"];
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).not.toHaveBeenCalled();
+  expect(process.exitCode).toBe(1);
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("Usa --scope sin"));
+});
+
 it("counts repeated contract IDs for an exact department window", async () => {
   process.argv = [
     "node",
