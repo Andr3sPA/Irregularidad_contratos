@@ -1281,3 +1281,8 @@
 - Sobre main con el PR #177 fusionado, `valle` y `atlantico` usan la semana de firma del 12 al 18 de enero de 2026, la misma del Eje Cafetero. Son candidatos para incorporar el Pacífico y el Caribe.
 - El modo escritura rechaza esos dos alcances y Bogotá, en línea con el alcance de evaluación previsto para el distrito. Las pruebas con Socrata simulado comprobaron las etiquetas y las fronteras enviadas. La conexión real a Datos.gov.co fue bloqueada por el proxy del entorno, así que quedan pendientes la confirmación de las etiquetas, los recuentos de origen y el ensayo de almacenamiento. No se cargaron contratos.
 - `npm ci` restauró las dependencias. Pasaron 69 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El CLI de evidencia rechazó `--apply` para Valle del Cauca antes de consultar la base.
+
+### Inspección de los alcances registrados
+
+- `npm run secop:inspect -- --scope=valle` consulta el recuento de origen con la etiqueta y ventana registradas. `--check-ids` verifica duplicados con la misma selección. El CLI rechaza combinar un alcance con fechas o departamentos manuales.
+- Pasaron 71 pruebas unitarias, ESLint, TypeScript y el build con Node 22. Se verificó la consulta con Socrata simulado. El proxy devolvió 403 para Datos.gov.co y quedan pendientes las mediciones de los candidatos con datos de origen.
