@@ -83,7 +83,16 @@ export async function querySecop(source: typeof contractSource | typeof processS
       await delay(500 * 2 ** attempt);
       continue;
     }
-    if (response.ok) return response.json() as Promise<unknown>;
+    if (response.ok) {
+      try {
+        return await response.json() as unknown;
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        if (attempt === 2) throw new Error(`Socrata ${source}: respuesta JSON no válida.`);
+        await delay(500 * 2 ** attempt);
+        continue;
+      }
+    }
     if (attempt === 2 || (response.status !== 429 && response.status < 500)) {
       throw new Error(`Socrata ${source}: HTTP ${response.status}.`);
     }
