@@ -19,6 +19,23 @@ const dailyRowSchema = z.object({
 const windowSchema = z.object({ from: z.iso.date(), until: z.iso.date() })
   .refine(({ from, until }) => from < until);
 
+function planWindows(rows: z.infer<typeof dailyRowSchema>[]) {
+  const windows: { desde: string; hastaExcluido: string; registros: number; superaTopePiloto: boolean }[] = [];
+  for (const { dia, registros } of rows) {
+    const nextDay = new Date(dia + "T00:00:00Z");
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+    const hastaExcluido = nextDay.toISOString().slice(0, 10);
+    const previous = windows.at(-1);
+    if (previous && !previous.superaTopePiloto && previous.registros + registros <= pilotLimit) {
+      previous.registros += registros;
+      previous.hastaExcluido = hastaExcluido;
+    } else {
+      windows.push({ desde: dia, hastaExcluido, registros, superaTopePiloto: registros > pilotLimit });
+    }
+  }
+  return windows;
+}
+
 try {
   const { values } = parseArgs({
     options: {
@@ -29,6 +46,7 @@ try {
       department: { type: "string" },
       "check-ids": { type: "boolean" },
       "by-day": { type: "boolean" },
+      "plan-windows": { type: "boolean" },
     },
   });
   const explicitWindow = values.from !== undefined || values.until !== undefined;
@@ -39,8 +57,9 @@ try {
     throw new Error("Usa --scope sin --month, --from, --until ni --department.");
   }
   const department = scope?.department ?? z.string().trim().min(1).max(120).optional().parse(values.department);
-  if (values["by-day"] && (!department || values["check-ids"])) {
-    throw new Error("--by-day requiere --scope o --department y se usa por separado de --check-ids.");
+  const dailyMode = values["by-day"] || values["plan-windows"];
+  if (dailyMode && (!department || values["check-ids"])) {
+    throw new Error("--by-day y --plan-windows requieren --scope o --department y se usan por separado de --check-ids.");
   }
   if (values["check-ids"] && !scope && (!explicitWindow || !department)) {
     throw new Error("--check-ids requiere --department y la ventana explícita --from y --until.");
@@ -87,7 +106,7 @@ try {
       idsRepetidos: [...counts.values()].filter((count) => count > 1).length,
       filasDuplicadas: rows.length - uniqueIds,
     }]);
-  } else if (values["by-day"]) {
+  } else if (dailyMode) {
     const day = "date_trunc_ymd(fecha_de_firma)";
     const rows = z.array(dailyRowSchema).max(limit - 1).parse(await querySecop(contractSource, {
       $select: `${day} as dia,count(*) as registros`,
@@ -101,7 +120,12 @@ try {
     }
     console.log(`SECOP II · registros por día en ${department} · desde ${window.from} hasta ${window.until} (excluido)`);
     console.log(`Tope del piloto: ${pilotLimit} filas. Recuento de origen antes de verificar IDs únicos.`);
-    console.table(rows.map((row) => ({ ...row, superaTopePiloto: row.registros > pilotLimit })));
+    if (values["plan-windows"]) {
+      console.log("Ventanas propuestas con fin excluido. Verifica los IDs antes de cargar.");
+      console.table(planWindows(rows));
+    } else {
+      console.table(rows.map((row) => ({ ...row, superaTopePiloto: row.registros > pilotLimit })));
+    }
   } else {
     const rows = z.array(rowSchema).max(limit - 1).parse(await querySecop(contractSource, {
       $select: "departamento,count(*) as registros",

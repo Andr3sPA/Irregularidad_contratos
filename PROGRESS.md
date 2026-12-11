@@ -1301,3 +1301,8 @@
 
 - El inspector marca los días que superan el tope de 5.000 filas de origen. Usa el mismo límite que la ingesta y conserva la verificación de IDs como paso separado.
 - Se probaron los casos de 5.000 y 5.001 filas con Socrata simulado. Pasaron 75 pruebas unitarias, ESLint, TypeScript y build con Node 22. Los recuentos regionales reales siguen pendientes por el bloqueo de Datos.gov.co.
+
+### Propuesta de ventanas regionales de SECOP II
+
+- El modo de solo lectura `--plan-windows` agrupa el recuento diario en intervalos de hasta 5.000 filas y aísla cada día que supera el tope. Reutiliza una única consulta agregada y se probó el límite exacto, los huecos entre fechas y el aislamiento de un día excedido.
+- Pasaron 76 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El proxy volvió a bloquear Datos.gov.co con HTTP 403, por lo que la prueba del plan usa una respuesta simulada.
