@@ -86,13 +86,15 @@ Repite el comando hasta completar el límite. Sin `--apply`, se obtiene una vist
 
 El workflow de GitHub usa el mismo CLI y tiene una ejecución diaria programada. El preflight falla claramente si falta o está en blanco el secreto `DATABASE_URL`; en ese caso no instala dependencias ni ejecuta la sincronización, y el job no aparece como exitoso. La ejecución manual o programada con escritura sigue pendiente de validación. Un job `sync` completado indica que el CLI terminó sin error, no necesariamente que hubiera filas nuevas; revisa su resumen. La opción `--cycle` reinicia la relectura solo cuando el cursor ya llegó al límite o se agotó la consulta. Ante HTTP 429 el cliente conserva tres intentos y acota `Retry-After` a 5 segundos para evitar una pausa excesiva. Antes de escribir, el CLI mide el tamaño PostgreSQL y pausa la ingesta a partir de 800.000.000 bytes. Consulta [cuotas y operación](docs/DEPLOYMENT.md#workflow-del-piloto).
 
-### Vista previa de Caldas, Quindío y Risaralda
+### Vista previa por territorio
 
-Los alcances iniciales de SECOP II aceptados por el importador son `antioquia` (enero de 2026), `caldas`, `quindio`, `risaralda` y `bogota` (12–18 de enero de 2026). Bogotá usa la etiqueta `Distrito Capital de Bogotá`. Sin `--scope` se conserva el alcance y el checkpoint de Antioquia. Cada alcance tiene su propio checkpoint en la tabla existente.
+Los alcances de SECOP II son `antioquia` (enero de 2026) y `caldas`, `quindio`, `risaralda`, `bogota`, `valle` y `atlantico` (12–18 de enero de 2026). Los tres últimos se habilitan para evaluación de solo lectura. Sin `--scope` se usa el alcance de Antioquia.
 
 ```sh
 npm run secop:pilot -- --scope=caldas --limit=105 --batches=2
 npm run secop:pilot -- --scope=quindio --limit=105 --batches=2
+npm run secop:pilot -- --scope=valle --limit=25 --batches=1
+npm run secop:pilot -- --scope=atlantico --limit=25 --batches=1
 ```
 
 Estos comandos solo leen Datos.gov.co. Durante la validación territorial, reservar `--apply` para una base aislada con las migraciones aplicadas. La cobertura publicada se verifica por separado después de cargar cada ventana.
