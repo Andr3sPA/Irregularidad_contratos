@@ -57,6 +57,24 @@ export function resolvePilotScope(name: PilotScopeName) {
   return scopes[pilotScopeName.parse(name)];
 }
 
+export function resolvePilotScopeWindow(
+  scope: ReturnType<typeof resolvePilotScope>,
+  dates: { from?: string; until?: string },
+) {
+  if (dates.from === undefined && dates.until === undefined) {
+    return { from: scope.from, until: scope.until };
+  }
+  if (dates.from === undefined || dates.until === undefined) {
+    throw new Error("Indica --from y --until juntos para acotar el alcance.");
+  }
+  const { from, until } = z.object({ from: z.iso.date(), until: z.iso.date() }).parse(dates);
+  if (from >= until) throw new Error("La fecha final debe ser posterior a la inicial.");
+  if (from < scope.from || until > scope.until) {
+    throw new Error(`La ventana debe estar dentro del alcance: ${scope.from} a ${scope.until} (fin excluido).`);
+  }
+  return { from, until };
+}
+
 export class PilotScopeWriteError extends Error {}
 
 export function assertPilotScopeWritable(scope: ReturnType<typeof resolvePilotScope>) {

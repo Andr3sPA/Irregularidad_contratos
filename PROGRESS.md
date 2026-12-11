@@ -1311,3 +1311,8 @@
 
 - `db:storage:territory` acepta las dos fechas explícitas junto con `--scope` si están dentro de la ventana registrada. Conserva la etiqueta de origen y puede verificar el recuento esperado antes de descargar. La descarga queda limitada al recuento comprobado más una fila para detectar crecimiento.
 - Pasaron 77 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. Un ensayo del CLI con Socrata simulado cargó y concilió un contrato sintético en PGlite. El proxy devolvió HTTP 403 contra Datos.gov.co y la medición real sigue pendiente.
+
+### Verificación de IDs en ventanas acotadas
+
+- `secop:inspect --check-ids` admite `--scope` con ambas fechas explícitas. El inspector y la medición en PGlite comparten la validación de las fechas y conservan la etiqueta registrada. Las pruebas simularon la consulta de Bogotá y verificaron que un tramo fuera del alcance se rechaza antes de consultar.
+- Pasaron 79 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El proxy devolvió HTTP 403 para Datos.gov.co y la verificación con datos reales sigue pendiente.

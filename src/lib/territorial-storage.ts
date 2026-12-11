@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pilotScopeName, resolvePilotScope } from "../services/sources/secop-scope.ts";
+import { pilotScopeName, resolvePilotScope, resolvePilotScopeWindow } from "../services/sources/secop-scope.ts";
 
 const defaultScope = resolvePilotScope("bogota");
 
@@ -26,22 +26,14 @@ export function resolveTerritorialStorageOptions(args: {
   if (args.department !== undefined) {
     throw new Error("Usa --scope sin --department.");
   }
-  if ((args.from === undefined) !== (args.until === undefined)) {
-    throw new Error("Indica --from y --until juntos para acotar el alcance.");
-  }
   const name = pilotScopeName.safeParse(args.scope);
   if (!name.success) throw new Error("Valores válidos para --scope: " + pilotScopeName.options.join(", ") + ".");
   const scope = resolvePilotScope(name.data);
-  const options = territorialStorageSchema.parse({
+  return territorialStorageSchema.parse({
     department: scope.department,
-    from: args.from ?? scope.from,
-    until: args.until ?? scope.until,
+    ...resolvePilotScopeWindow(scope, args),
     expectedRows: args.expectedRows,
   });
-  if (options.from < scope.from || options.until > scope.until) {
-    throw new Error(`La ventana debe estar dentro del alcance: ${scope.from} a ${scope.until} (fin excluido).`);
-  }
-  return options;
 }
 
 export function escapeSocrataString(value: string): string {

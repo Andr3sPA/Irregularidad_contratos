@@ -178,3 +178,35 @@ it("plans bounded windows and isolates days that exceed the pilot limit", async 
     { desde: "2026-01-18", hastaExcluido: "2026-01-19", registros: 100, superaTopePiloto: false },
   ]);
 });
+
+it("checks IDs for a subwindow with the official scope label", async () => {
+  process.argv = [
+    "node", "inspect-secop-departments", "--scope=bogota",
+    "--from=2026-01-12", "--until=2026-01-13", "--check-ids",
+  ];
+  querySecop.mockResolvedValue([{ id_contrato: "CO1.1" }]);
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).toHaveBeenCalledExactlyOnceWith("jbjy-vk9h", expect.objectContaining({
+    $select: "id_contrato",
+    $where: "fecha_de_firma >= '2026-01-12T00:00:00' AND fecha_de_firma < '2026-01-13T00:00:00' AND departamento = 'Distrito Capital de Bogotá'",
+  }));
+  expect(table).toHaveBeenCalledWith([{ filasOrigen: 1, idsUnicos: 1, idsRepetidos: 0, filasDuplicadas: 0 }]);
+});
+
+it("rejects a subwindow outside the scope without querying Socrata", async () => {
+  process.argv = [
+    "node", "inspect-secop-departments", "--scope=valle",
+    "--from=2026-01-12", "--until=2026-01-20", "--check-ids",
+  ];
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).not.toHaveBeenCalled();
+  expect(process.exitCode).toBe(1);
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("dentro del alcance"));
+});

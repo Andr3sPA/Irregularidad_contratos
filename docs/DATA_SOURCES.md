@@ -127,7 +127,7 @@ node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026
 node --experimental-strip-types scripts/inspect-secop-departments.ts --from=2026-01-12 --until=2026-01-19 --department="Distrito Capital de Bogotá" --check-ids
 ```
 
-`--check-ids` requiere una ventana explícita y una etiqueta de departamento exacta. La consulta pública lee solo `id_contrato`, cuenta IDs únicos y repetidos en memoria y falla si recibe el límite de 50.000 filas, para no presentar un resultado posiblemente truncado. No descarga el detalle contractual ni se conecta a Neon.
+`--check-ids` acepta un alcance registrado o una ventana explícita con la etiqueta exacta del departamento. Para verificar un tramo de un alcance registrado, agrega ambas fechas dentro de ese alcance. La consulta pública lee solo `id_contrato`, cuenta IDs únicos y repetidos en memoria y falla si recibe el límite de 50.000 filas, para no presentar un resultado posiblemente truncado. No descarga el detalle contractual ni se conecta a Neon.
 
 #### Evaluación de Bogotá D.C. como distrito
 
@@ -149,4 +149,4 @@ La estimación lineal anterior se complementó con una medición del conjunto co
 
 Esta medición cubre solo la tabla contractual y su índice, sin procesos relacionados, modificaciones, ejecución ni checkpoint; no es una huella total del importador ni almacenamiento facturable de Neon. La medición local aporta evidencia de los 33.925 contratos, pero no autoriza la ingesta. 9.5 sigue pendiente de contrastar el consumo real del proveedor y evaluar el costo de las relaciones complementarias.
 
-`npm run secop:inspect -- --scope=bogota --plan-windows` usa el mismo recuento diario para proponer intervalos de hasta 5.000 filas. Los intervalos empiezan en el primer día con filas del grupo y terminan al día siguiente del último, con fin excluido. Si un solo día supera el límite, aparece por separado para evaluar un corte más fino. Los intervalos se calculan con las filas de origen observadas. Antes de cargar, verifica los IDs con `--check-ids` y el departamento y las fechas explícitas.
+`npm run secop:inspect -- --scope=bogota --plan-windows` usa el mismo recuento diario para proponer intervalos de hasta 5.000 filas. Los intervalos empiezan en el primer día con filas del grupo y terminan al día siguiente del último, con fin excluido. Si un solo día supera el límite, aparece por separado para evaluar un corte más fino. Los intervalos se calculan con las filas de origen observadas. Antes de cargar, verifica los IDs con `npm run secop:inspect -- --scope=bogota --from=2026-01-12 --until=2026-01-13 --check-ids` para el tramo del 12 de enero, por ejemplo.
