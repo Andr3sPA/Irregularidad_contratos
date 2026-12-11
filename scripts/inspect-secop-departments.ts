@@ -11,6 +11,10 @@ const rowSchema = z.object({
 const idRowSchema = z.object({
   id_contrato: z.string().regex(/^[A-Za-z0-9_.-]{1,100}$/),
 });
+const dailyRowSchema = z.object({
+  dia: z.union([z.iso.date(), z.iso.datetime({ local: true })]).transform((value) => value.slice(0, 10)),
+  registros: rowSchema.shape.registros,
+});
 
 const windowSchema = z.object({ from: z.iso.date(), until: z.iso.date() })
   .refine(({ from, until }) => from < until);
@@ -24,6 +28,7 @@ try {
       until: { type: "string" },
       department: { type: "string" },
       "check-ids": { type: "boolean" },
+      "by-day": { type: "boolean" },
     },
   });
   const explicitWindow = values.from !== undefined || values.until !== undefined;
@@ -34,6 +39,9 @@ try {
     throw new Error("Usa --scope sin --month, --from, --until ni --department.");
   }
   const department = scope?.department ?? z.string().trim().min(1).max(120).optional().parse(values.department);
+  if (values["by-day"] && (!department || values["check-ids"])) {
+    throw new Error("--by-day requiere --scope o --department y se usa por separado de --check-ids.");
+  }
   if (values["check-ids"] && !scope && (!explicitWindow || !department)) {
     throw new Error("--check-ids requiere --department y la ventana explícita --from y --until.");
   }
@@ -79,6 +87,20 @@ try {
       idsRepetidos: [...counts.values()].filter((count) => count > 1).length,
       filasDuplicadas: rows.length - uniqueIds,
     }]);
+  } else if (values["by-day"]) {
+    const day = "date_trunc_ymd(fecha_de_firma)";
+    const rows = z.array(dailyRowSchema).max(limit - 1).parse(await querySecop(contractSource, {
+      $select: `${day} as dia,count(*) as registros`,
+      $where: where,
+      $group: day,
+      $order: "dia",
+      $limit: String(limit),
+    }));
+    if (rows.some(({ dia }, index) => dia < window.from || dia >= window.until || (index > 0 && dia <= rows[index - 1].dia))) {
+      throw new Error("La respuesta contiene días repetidos, desordenados o fuera de la ventana.");
+    }
+    console.log(`SECOP II · registros por día en ${department} · desde ${window.from} hasta ${window.until} (excluido)`);
+    console.table(rows);
   } else {
     const rows = z.array(rowSchema).max(limit - 1).parse(await querySecop(contractSource, {
       $select: "departamento,count(*) as registros",
