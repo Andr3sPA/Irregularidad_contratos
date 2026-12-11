@@ -17,6 +17,27 @@ afterEach(() => {
   vi.resetModules();
 });
 
+it.each([true, false])("inspects daily source volumes and rejects out-of-window days (valid: %s)", async (valid) => {
+  process.argv = ["node", "inspect-secop-departments", "--scope=valle", "--by-day"];
+  querySecop.mockResolvedValue([{ dia: valid ? "2026-01-12T00:00:00.000" : "2026-01-19", registros: "5001" }]);
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).toHaveBeenCalledExactlyOnceWith("jbjy-vk9h", expect.objectContaining({
+    $select: "date_trunc_ymd(fecha_de_firma) as dia,count(*) as registros",
+    $group: "date_trunc_ymd(fecha_de_firma)",
+    $where: expect.stringContaining("departamento = 'Valle del Cauca'"),
+  }));
+  if (valid) expect(table).toHaveBeenCalledExactlyOnceWith([{ dia: "2026-01-12", registros: 5001 }]);
+  else {
+    expect(table).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(1);
+  }
+});
+
 it("filters by exact department and escapes SoQL string quotes", async () => {
   process.argv = ["node", "inspect-secop-departments", "--from=2026-01-12", "--until=2026-01-19", "--department=O'Brien"];
   querySecop.mockResolvedValue([{ departamento: "O'Brien", registros: "3" }]);

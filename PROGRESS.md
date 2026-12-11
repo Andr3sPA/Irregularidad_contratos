@@ -1291,3 +1291,8 @@
 
 - La medición de almacenamiento admite `--scope` para reutilizar el departamento y la ventana del piloto y del inspector. Conserva las opciones manuales y el alcance predeterminado de Bogotá.
 - PGlite midió un contrato sintético y el comando rechazó respuestas simuladas vacías o fuera del alcance sin emitir métricas. Pasaron 73 pruebas unitarias, ESLint, TypeScript y build con Node 22. La medición real de Valle del Cauca y Atlántico sigue pendiente por el bloqueo de Datos.gov.co.
+
+### Volumen diario para dimensionar ventanas regionales
+
+- `secop:inspect --by-day` devuelve recuentos de origen por fecha de firma para un departamento con una consulta de agregados. Se probó la selección y el rechazo de días fuera del intervalo con Socrata simulado.
+- Pasaron 75 pruebas unitarias, ESLint, TypeScript y build con Node 22. El proxy devolvió 403 para Datos.gov.co; la ejecución con datos reales queda pendiente.
