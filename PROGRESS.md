@@ -1316,3 +1316,8 @@
 
 - `secop:inspect --check-ids` admite `--scope` con ambas fechas explícitas. El inspector y la medición en PGlite comparten la validación de las fechas y conservan la etiqueta registrada. Las pruebas simularon la consulta de Bogotá y verificaron que un tramo fuera del alcance se rechaza antes de consultar.
 - Pasaron 79 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El proxy devolvió HTTP 403 para Datos.gov.co y la verificación con datos reales sigue pendiente.
+
+### Evaluación de Cundinamarca y Santander
+
+- Se registraron `cundinamarca` y `santander` como alcances de solo lectura para las firmas del 12 al 18 de enero de 2026. Cundinamarca se consulta por separado de Bogotá. Ambos reutilizan el inspector, la verificación de IDs y la medición aislada de almacenamiento.
+- Pasaron 83 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El CLI de importación rechazó `--apply` para ambos alcances. El proxy devolvió HTTP 403 para Datos.gov.co, por lo que las etiquetas y los volúmenes de origen aún requieren verificación en vivo.

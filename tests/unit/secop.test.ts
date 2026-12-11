@@ -87,7 +87,12 @@ describe("piloto SECOP II", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it.each([["valle", "Valle del Cauca"], ["atlantico", "Atlántico"]] as const)(
+  it.each([
+    ["valle", "Valle del Cauca"],
+    ["atlantico", "Atlántico"],
+    ["cundinamarca", "Cundinamarca"],
+    ["santander", "Santander"],
+  ] as const)(
     "consulta %s en la misma semana del piloto", async (scope, departamento) => {
       const fetch = vi.fn().mockResolvedValue(Response.json([{
         ...example, departamento, fecha_de_firma: "2026-01-12T00:00:00.000",
@@ -101,7 +106,7 @@ describe("piloto SECOP II", () => {
     },
   );
 
-  it.each(["bogota", "valle", "atlantico"] as const)("rechaza escrituras en el alcance de evaluación %s", async (scope) => {
+  it.each(["bogota", "valle", "atlantico", "cundinamarca", "santander"] as const)("rechaza escrituras en el alcance de evaluación %s", async (scope) => {
     await expect(importPilot(1, true, { scope })).rejects.toThrow("solo para evaluación de lectura");
   });
 

@@ -96,7 +96,7 @@ El workflow de GitHub usa el mismo CLI y tiene una ejecución diaria programada.
 
 ### Vista previa por territorio
 
-Los alcances de SECOP II son `antioquia` (enero de 2026) y `caldas`, `quindio`, `risaralda`, `bogota`, `valle` y `atlantico` (12–18 de enero de 2026). Los tres últimos se habilitan para evaluación de solo lectura. Sin `--scope` se usa el alcance de Antioquia.
+Los alcances de SECOP II son `antioquia` (enero de 2026) y `caldas`, `quindio`, `risaralda`, `bogota`, `valle`, `atlantico`, `cundinamarca` y `santander` (12–18 de enero de 2026). Los cinco últimos se habilitan para evaluación de solo lectura. Sin `--scope` se usa el alcance de Antioquia.
 
 ```sh
 npm run secop:pilot -- --scope=caldas --limit=105 --batches=2
