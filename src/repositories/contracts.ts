@@ -1,7 +1,8 @@
 import { and, asc, desc, eq, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts } from "../db/schema";
-import { contractPageSize, type ContractSearch } from "../lib/contract-search";
+import { cachePublicAggregate } from "../lib/public-aggregate-cache";
+import { contractPageSize, searchSchema, type ContractSearch } from "../lib/contract-search";
 
 function contains(value: string) {
   return "%" + value.replace(/[\\%_]/g, "\\$&") + "%";
@@ -11,7 +12,7 @@ function signedDate(value: string) {
   return sql`cast(${value} as timestamp)`;
 }
 
-export async function listContracts(filters: ContractSearch, { exportCsv = false } = {}) {
+async function queryContracts(filters: ContractSearch, { exportCsv = false } = {}) {
   const db = connectDatabase();
   const recent = filters.orden === "recientes";
   const boundary = recent ? sql`<` : sql`>`;
@@ -59,4 +60,17 @@ export async function listContracts(filters: ContractSearch, { exportCsv = false
     results,
     nextCursor: rows.length > contractPageSize && last ? last.signedAt + "|" + last.id : null,
   };
+}
+
+const readContractFirstPage = cachePublicAggregate(
+  "contract-first-page-v1",
+  (orden: ContractSearch["orden"]) => queryContracts(searchSchema.parse({ orden })),
+);
+
+export function listContracts(filters: ContractSearch, { exportCsv = false } = {}) {
+  const { orden, ...criteria } = filters;
+  if (exportCsv || Object.values(criteria).some(Boolean)) {
+    return queryContracts(filters, { exportCsv });
+  }
+  return readContractFirstPage(orden);
 }
