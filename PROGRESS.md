@@ -1388,3 +1388,10 @@
 - **Punto de partida.** PR #195 fusionado en `main` (`6150548`). Se ejecutó la medición con `medir=atlantico` y `procesos=true`, y se recuperó el resultado mediante la API de comprobaciones. [Corrida 48934964086](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48934964086)
 - **Resultado.** Se conciliaron 4.437 contratos, con 4 procesos únicos vinculados. Los procesos y sus índices añadieron 16.384 bytes en PGlite. El delta total fue de 3.694.592 bytes. La corrida no escribió en Neon. [Detalle de la medición](docs/DATABASE.md#procesos-vinculados-de-atlántico)
 - **Siguiente paso (9.5).** Medir las modificaciones y las filas de ejecución sobre una muestra acotada de Atlántico, y reproducir los avances del checkpoint en la base aislada. Registrar los deltas por tabla antes de contrastar el lote completo con el margen de Neon.
+
+### Medición aislada de evidencia contractual
+
+- **Punto de partida.** PR #196 fusionado en `main` (`09c9e98`). Atlántico tenía mediciones reales de contratos y procesos vinculados.
+- **Cambio.** La medición en PGlite admite `--with-evidence`. Reutiliza las consultas y validaciones del importador para los primeros 100 contratos por firma e ID. Guarda lotes de hasta 100 filas localmente y reporta recuentos y bytes adicionales de modificaciones y ejecución por separado. GitHub Actions expone la opción `evidencia=true`.
+- **Siguiente paso (9.5).** Tras el merge, medir Atlántico con `procesos=true` y `evidencia=true`, registrar la corrida y sus deltas, y reproducir los avances del checkpoint en PGlite. La muestra inicial sirve para caracterizar el consumo de evidencia y no equivale a una medición de toda la semana.
+- **Verificación.** El CLI cargó una modificación y una fila de ejecución simuladas en PGlite y reportó un delta positivo para ambas tablas. Se verificó la definición YAML de la opción manual.

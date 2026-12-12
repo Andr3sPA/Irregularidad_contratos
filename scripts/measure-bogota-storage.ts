@@ -4,9 +4,10 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
-import { secopContracts, secopProcesses } from "../src/db/schema/index.ts";
+import { secopContracts, secopExecution, secopModifications, secopProcesses } from "../src/db/schema/index.ts";
 import { mapPilotContract, mapPilotProcess } from "../src/services/ingestion/secop-contract-record.ts";
 import { contractRow, contractSource, querySecop, readMatchingProcesses } from "../src/services/sources/secop.ts";
+import { readSecopEvidence } from "../src/services/sources/secop-evidence.ts";
 import { pilotLimit } from "../src/services/sources/secop-scope.ts";
 import { escapeSocrataString, resolveTerritorialStorageOptions } from "../src/lib/territorial-storage.ts";
 
@@ -23,12 +24,16 @@ type SizeSnapshot = {
   contractsIndexBytes: string;
   contractsToastBytes: string;
   processesTotalBytes: string;
+  modificationsTotalBytes: string;
+  executionTotalBytes: string;
 };
 
 async function getSizeSnapshot(client: PGlite): Promise<SizeSnapshot> {
   const result = await client.query<SizeSnapshot>(`
     SELECT
       pg_total_relation_size('public.secop_ii_processes')::text AS "processesTotalBytes",
+      pg_total_relation_size('public.secop_ii_modifications')::text AS "modificationsTotalBytes",
+      pg_total_relation_size('public.secop_ii_execution_rows')::text AS "executionTotalBytes",
       pg_database_size(current_database())::text AS "databaseBytes",
       pg_total_relation_size('public.secop_ii_contracts')::text AS "contractsTotalBytes",
       pg_relation_size('public.secop_ii_contracts')::text AS "contractsHeapBytes",
@@ -53,6 +58,7 @@ async function main() {
       department: { type: "string" },
       from: { type: "string" },
       until: { type: "string" },
+      "with-evidence": { type: "boolean" },
       "with-processes": { type: "boolean" },
       "expected-rows": { type: "string" },
     },
@@ -86,8 +92,8 @@ async function main() {
   }
 
   const withProcesses = values["with-processes"];
-  if (withProcesses && countRows[0].registros > pilotLimit) {
-    throw new Error("La medición con procesos requiere una ventana dentro del tope del piloto.");
+  if ((withProcesses || values["with-evidence"]) && countRows[0].registros > pilotLimit) {
+    throw new Error("La medición con procesos o evidencia requiere una ventana dentro del tope del piloto.");
   }
 
   const rows = z.array(contractRow).parse(await querySecop(contractSource, {
@@ -127,6 +133,21 @@ async function main() {
       await db.insert(secopContracts).values(batch.map((row) => mapPilotContract(row, byContract.get(row.id_contrato) ?? null)));
     }
 
+    const sample = values["with-evidence"] ? rows.slice(0, 100) : [];
+    const evidence = sample.length ? await readSecopEvidence(sample.map(({ id_contrato }) => id_contrato)) : undefined;
+    if (evidence?.modifications.size) {
+      const records = [...evidence.modifications.values()];
+      for (let offset = 0; offset < records.length; offset += 100) {
+        await db.insert(secopModifications).values(records.slice(offset, offset + 100));
+      }
+    }
+    if (evidence?.executions.size) {
+      const records = [...evidence.executions.values()];
+      for (let offset = 0; offset < records.length; offset += 100) {
+        await db.insert(secopExecution).values(records.slice(offset, offset + 100));
+      }
+    }
+
     const after = await getSizeSnapshot(client);
     const stored = await client.query<{ rows: string; uniqueIds: string }>(`
       SELECT COUNT(*)::text AS rows, COUNT(DISTINCT id)::text AS "uniqueIds"
@@ -158,11 +179,20 @@ async function main() {
         uniqueProcessIds: processIds.size,
         processesRelationBytesDelta: (BigInt(after.processesTotalBytes) - BigInt(before.processesTotalBytes)).toString(),
       } : {}),
+      ...(evidence ? {
+        evidenceSampleContracts: sample.length,
+        modifications: evidence.modifications.size,
+        executionRows: evidence.executions.size,
+        modificationsRelationBytesDelta: (BigInt(after.modificationsTotalBytes) - BigInt(before.modificationsTotalBytes)).toString(),
+        executionRelationBytesDelta: (BigInt(after.executionTotalBytes) - BigInt(before.executionTotalBytes)).toString(),
+      } : {}),
       limits: [
         "PGlite en memoria sin dataDir; no se escribe en Neon ni se persiste la descarga.",
         withProcesses
-          ? "Incluye contratos SECOP II, procesos vinculados e índices. Excluye modificaciones, ejecución y checkpoint."
-          : "Incluye solo contratos SECOP II y sus índices; processId queda null y no se cargan procesos, modificaciones, ejecución ni checkpoint.",
+          ? "Incluye contratos SECOP II, procesos vinculados e índices."
+          : "Incluye contratos SECOP II y sus índices; processId queda null.",
+        evidence ? "La evidencia cubre hasta los primeros 100 contratos por firma e ID. Excluye checkpoint."
+          : "Excluye modificaciones, ejecución y checkpoint.",
         "Bytes lógicos PostgreSQL local, no almacenamiento facturable de Neon ni garantía de producción.",
       ],
     }, null, 2));
