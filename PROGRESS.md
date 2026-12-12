@@ -1429,3 +1429,10 @@
 - **Cambio.** `scripts/check-neon-quota.mjs` compara el uso de almacenamiento y cómputo que muestra Neon con los límites y reservas del mismo periodo. Usa aritmética decimal exacta, devuelve JSON y funciona sin red ni secretos.
 - **Verificación.** Se probaron con valores simulados el margen exacto, un margen insuficiente, una reserva nula y un periodo invertido. Esta comprobación aún no tiene cifras de la consola del proyecto.
 - **Siguiente paso (9.5).** Registrar en privado el uso, los límites del periodo vigente y una reserva de cómputo justificada para el lote. Ejecutar el comprobador y anotar el resultado antes de decidir la carga de Atlántico; la auditoría lógica anterior cubre un criterio distinto.
+
+### Agregación acotada de evidencia en Riesgos
+
+- **Punto de partida.** PR #202 fusionado en `main` (`920929a`). Siguen pendientes las cifras del panel Usage de Neon para decidir la carga de Atlántico.
+- **Cambio.** La consulta de modificaciones generales repetidas cuenta todos los contratos que alcanzan el umbral y ordena los primeros 20 antes de construir sus listas JSON de IDs. Reutiliza el índice por contrato, sin agregar migraciones.
+- **Verificación.** La consulta real en PGlite conservó el total de 21 señales, el orden por frecuencia y por ID, y devolvió únicamente las 20 listas correspondientes. El ensayo también verificó que la evidencia excluye otros tipos de modificación.
+- **Siguiente paso.** Comparar los tiempos de la consulta en Neon con un plan de ejecución cuando haya acceso. Para la fase 9.5, registrar el uso facturable y la reserva del primer lote antes de decidir la carga de Atlántico.
