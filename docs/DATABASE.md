@@ -135,3 +135,7 @@ Las dos corridas del 11 de diciembre de 2026 (hora de Colombia) usaron el commit
 | Santander | 4.631 | 4.631 | 4.071.424 bytes | [48933309175](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48933309175) |
 
 Cada medición comenzó con 7.955.387 bytes y se ejecutó en una base independiente en memoria. Los deltas corresponden a contratos SECOP II y sus índices. Los procesos, la evidencia y los checkpoints quedan fuera del ensayo. El costo y el espacio disponible en Neon requieren una comprobación independiente.
+
+#### Procesos vinculados de Atlántico
+
+El 12 de diciembre de 2026, la medición en `6150548` volvió a conciliar los 4.437 contratos de la misma ventana. La regla de vinculación del importador encontró 4 contratos con un proceso inequívoco de la misma entidad y 4 IDs únicos de proceso. Los contratos y sus índices crecieron 3.678.208 bytes, igual que en el ensayo anterior. La tabla de procesos y sus índices añadieron 16.384 bytes, para un delta total de 3.694.592 bytes en PGlite. El ensayo excluye las modificaciones, la ejecución y los checkpoints. [Corrida y anotación de medición](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48934964086)
