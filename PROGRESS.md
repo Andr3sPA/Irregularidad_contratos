@@ -1450,3 +1450,10 @@
 - **Cambio.** PostgreSQL genera ambos con `GROUPING SETS` sobre la misma lectura de contratos. El lote de estadísticas pasa de siete sentencias a seis. La suma monetaria sigue en PostgreSQL y se devuelve como texto decimal. No se añadieron índices ni migraciones.
 - **Verificación.** El ensayo en PGlite cubre una base vacía, un valor ausente, una suma decimal y la transición de enero a febrero.
 - **Siguiente paso.** Medir tiempo y lecturas del plan de estadísticas en Neon. Para Atlántico, sigue pendiente confirmar las cuotas facturables del periodo antes de decidir una primera carga.
+
+### Comparación de estrategias para la cobertura territorial
+
+- **Punto de partida.** PR #205 fusionado en `main` (`12ba537`). La consulta de cobertura agrupa por departamento y día, y luego agrega por departamento.
+- **Ensayo.** Comparé esa estrategia con una agregación directa por departamento usando `COUNT(DISTINCT signed_at::date)`. En PGlite, sobre 50.000 filas sintéticas, 12 departamentos y hasta 365 fechas, ejecuté cinco mediciones por variante alternando el orden. La mediana fue 49,761 ms para la consulta por día y 143,764 ms para la directa. El ensayo no usó datos ni índices de producción.
+- **Decisión.** Se conserva la consulta existente. Se añadió una prueba PGlite que verifica una base vacía, días repetidos, un día sin firmas y los extremos de fecha por departamento.
+- **Siguiente paso.** Comparar planes y lecturas sobre Neon antes de modificar la agrupación. Para la carga de Atlántico sigue pendiente verificar el uso facturable de almacenamiento y cómputo del periodo.
