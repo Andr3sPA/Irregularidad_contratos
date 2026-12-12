@@ -4,9 +4,10 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
-import { secopContracts } from "../src/db/schema/index.ts";
-import { mapPilotContract } from "../src/services/ingestion/secop-contract-record.ts";
-import { contractRow, contractSource, querySecop } from "../src/services/sources/secop.ts";
+import { secopContracts, secopProcesses } from "../src/db/schema/index.ts";
+import { mapPilotContract, mapPilotProcess } from "../src/services/ingestion/secop-contract-record.ts";
+import { contractRow, contractSource, querySecop, readMatchingProcesses } from "../src/services/sources/secop.ts";
+import { pilotLimit } from "../src/services/sources/secop-scope.ts";
 import { escapeSocrataString, resolveTerritorialStorageOptions } from "../src/lib/territorial-storage.ts";
 
 const maxRows = 50_000;
@@ -21,11 +22,13 @@ type SizeSnapshot = {
   contractsHeapBytes: string;
   contractsIndexBytes: string;
   contractsToastBytes: string;
+  processesTotalBytes: string;
 };
 
 async function getSizeSnapshot(client: PGlite): Promise<SizeSnapshot> {
   const result = await client.query<SizeSnapshot>(`
     SELECT
+      pg_total_relation_size('public.secop_ii_processes')::text AS "processesTotalBytes",
       pg_database_size(current_database())::text AS "databaseBytes",
       pg_total_relation_size('public.secop_ii_contracts')::text AS "contractsTotalBytes",
       pg_relation_size('public.secop_ii_contracts')::text AS "contractsHeapBytes",
@@ -50,6 +53,7 @@ async function main() {
       department: { type: "string" },
       from: { type: "string" },
       until: { type: "string" },
+      "with-processes": { type: "boolean" },
       "expected-rows": { type: "string" },
     },
   });
@@ -81,6 +85,11 @@ async function main() {
     throw new Error("El origen devolvió cero contratos; verifica la etiqueta y la ventana antes de medir.");
   }
 
+  const withProcesses = values["with-processes"];
+  if (withProcesses && countRows[0].registros > pilotLimit) {
+    throw new Error("La medición con procesos requiere una ventana dentro del tope del piloto.");
+  }
+
   const rows = z.array(contractRow).parse(await querySecop(contractSource, {
     $select: fields,
     $where: where,
@@ -105,9 +114,17 @@ async function main() {
     await migrate(db, { migrationsFolder: resolve("drizzle") });
     const before = await getSizeSnapshot(client);
 
+    const processIds = new Set<string>();
+    let linkedContracts = 0;
     for (let offset = 0; offset < rows.length; offset += 100) {
-      const batch = rows.slice(offset, offset + 100).map((row) => mapPilotContract(row, null));
-      await db.insert(secopContracts).values(batch);
+      const batch = rows.slice(offset, offset + 100);
+      const matches = withProcesses ? await readMatchingProcesses(batch) : [];
+      const byContract = new Map(matches.map((row) => [row.id_contrato, row.id_del_proceso]));
+      for (const row of matches) processIds.add(row.id_del_proceso);
+      linkedContracts += byContract.size;
+      const processes = [...new Map(matches.map((row) => [row.id_del_proceso, mapPilotProcess(row)])).values()];
+      if (processes.length) await db.insert(secopProcesses).values(processes).onConflictDoNothing();
+      await db.insert(secopContracts).values(batch.map((row) => mapPilotContract(row, byContract.get(row.id_contrato) ?? null)));
     }
 
     const after = await getSizeSnapshot(client);
@@ -136,9 +153,16 @@ async function main() {
       contractsHeapBytesAfter: after.contractsHeapBytes,
       contractsIndexBytesAfter: after.contractsIndexBytes,
       contractsToastBytesAfter: after.contractsToastBytes,
+      ...(withProcesses ? {
+        linkedContracts,
+        uniqueProcessIds: processIds.size,
+        processesRelationBytesDelta: (BigInt(after.processesTotalBytes) - BigInt(before.processesTotalBytes)).toString(),
+      } : {}),
       limits: [
         "PGlite en memoria sin dataDir; no se escribe en Neon ni se persiste la descarga.",
-        "Incluye solo contratos SECOP II y sus índices; processId queda null y no se cargan procesos, modificaciones, ejecución ni checkpoint.",
+        withProcesses
+          ? "Incluye contratos SECOP II, procesos vinculados e índices. Excluye modificaciones, ejecución y checkpoint."
+          : "Incluye solo contratos SECOP II y sus índices; processId queda null y no se cargan procesos, modificaciones, ejecución ni checkpoint.",
         "Bytes lógicos PostgreSQL local, no almacenamiento facturable de Neon ni garantía de producción.",
       ],
     }, null, 2));

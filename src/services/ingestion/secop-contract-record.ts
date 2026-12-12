@@ -1,5 +1,5 @@
 import { secopContracts } from "../../db/schema/index.ts";
-import type { Contract } from "../sources/secop.ts";
+import type { Contract, readMatchingProcesses } from "../sources/secop.ts";
 
 export function mapPilotContract(
   row: Contract,
@@ -22,6 +22,15 @@ export function mapPilotContract(
     publishedValue: row.valor_del_contrato ?? null,
     signedAt: row.fecha_de_firma,
     sourceUpdatedAt: row.ultima_actualizacion ?? null,
+    sourceUrl: row.urlproceso,
+  };
+}
+
+export function mapPilotProcess(row: Awaited<ReturnType<typeof readMatchingProcesses>>[number]) {
+  return {
+    id: row.id_del_proceso,
+    entityCode: row.codigo_entidad,
+    reference: row.referencia_del_proceso,
     sourceUrl: row.urlproceso,
   };
 }

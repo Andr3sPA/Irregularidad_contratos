@@ -116,7 +116,7 @@ job_id=$(gh run view ID_CORRIDA --json jobs --jq '.jobs[] | select(.name == "rep
 gh api "repos/{owner}/{repo}/check-runs/$job_id/annotations" --jq '.[] | select(.title == "Informe regional SECOP II") | .message'
 ```
 
-El flujo admite `medir=atlantico` o `medir=santander` para verificar IDs y medir la semana en PGlite. Solo mide si el volumen observado cabe en el tope del piloto. Las métricas quedan en la anotación «Medición regional SECOP II».
+El flujo admite `medir=atlantico` o `medir=santander` para verificar IDs y medir la semana en PGlite. Solo mide si el volumen observado cabe en el tope del piloto. Las métricas quedan en la anotación «Medición regional SECOP II». Activa `procesos=true` para incluir los procesos vinculados. Desde la CLI de almacenamiento, la opción equivalente es `--with-processes`.
 
 Para planificar ventanas de hasta 5.000 filas por sede, ejecuta `npm run secop:inspect -- --scope=bogota --plan-windows`. El inspector señala los días que requieren un corte más fino. [Detalles de la consulta](docs/DATA_SOURCES.md).
 

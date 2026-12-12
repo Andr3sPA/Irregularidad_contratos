@@ -1375,3 +1375,10 @@
 - **Cambio.** Se reutiliza la caché pública de cinco minutos para la primera página sin filtros, con dos entradas posibles, una por orden. Las páginas con cursor, las búsquedas filtradas y el CSV conservan sus consultas directas. El buscador puede mostrar una primera página anterior a la descarga CSV mientras la caché se revalida.
 - **Verificación.** La prueba de repositorio simula la caché y comprueba una consulta por orden para dos visitas repetidas. También comprueba que los filtros, cursores y CSV consultan directamente. El impacto en Neon y Vercel aún no se midió en producción.
 - **Siguiente paso.** Comparar las lecturas de Neon y la latencia de la primera página antes y después del despliegue. En paralelo, el pendiente de la fase 9.5 sigue siendo ensayar el importador completo de Atlántico en una base aislada y medir los procesos, la evidencia y los checkpoints.
+
+### Medición aislada de procesos vinculados
+
+- **Punto de partida.** PR #194 fusionado en `main` (`c3b9238`). La medición de Atlántico cubría contratos e índices.
+- **Cambio.** La medición en PGlite admite `--with-processes` y el flujo manual admite `procesos=true` junto con un alcance de medición. Reutiliza la selección y el mapeo del importador, consulta por lotes de hasta 100 contratos y aplica el tope de 5.000. Informa contratos vinculados, IDs únicos de proceso y el delta de la tabla de procesos e índices.
+- **Siguiente paso (9.5).** Tras el merge, medir Atlántico con `medir=atlantico` y `procesos=true` en GitHub Actions. Registrar el delta real y luego medir evidencia y checkpoints en una base aislada antes de contrastar con el presupuesto de Neon.
+- **Verificación.** El CLI cargó un contrato y su proceso simulado en PGlite y reportó un delta de procesos positivo. Se verificó también el YAML del flujo.

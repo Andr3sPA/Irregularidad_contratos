@@ -4,7 +4,7 @@ import { checkStorageBudget, secopBatchReserveBytes } from "./storage-budget.ts"
 import { advanceCheckpoint, getCheckpoint } from "./checkpoint.ts";
 import { assertSecopWindowRetained, secopRetentionCutoff } from "./secop-retention.ts";
 import { changedByImport } from "./changed-by-import.ts";
-import { mapPilotContract } from "./secop-contract-record.ts";
+import { mapPilotContract, mapPilotProcess } from "./secop-contract-record.ts";
 import { assertPilotScopeWritable, pilotLimit, resolvePilotScope, type PilotScopeName } from "../sources/secop-scope.ts";
 import { readMatchingProcesses, readPilotPage, type PilotCursor } from "../sources/secop.ts";
 
@@ -45,12 +45,7 @@ export async function importPilot(limit: number, apply: boolean, { restart = fal
     const nextCursor = { signedAt: last.fecha_de_firma, id: last.id_contrato };
     const matches = await readMatchingProcesses(rows);
     const matchByContract = new Map(matches.map((row) => [row.id_contrato, row.id_del_proceso]));
-    const processes = new Map(matches.map((row) => [row.id_del_proceso, {
-      id: row.id_del_proceso,
-      entityCode: row.codigo_entidad,
-      reference: row.referencia_del_proceso,
-      sourceUrl: row.urlproceso,
-    }]));
+    const processes = new Map(matches.map((row) => [row.id_del_proceso, mapPilotProcess(row)]));
     const contracts = rows.map((row) => {
       if (seen.has(row.id_contrato)) throw new Error("SECOP II repitió un contrato entre páginas.");
       seen.add(row.id_contrato);
