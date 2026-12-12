@@ -2,6 +2,15 @@ name: Informe regional SECOP II
 
 on:
   workflow_dispatch:
+    inputs:
+      medir:
+        description: Alcance para medir en PGlite
+        type: choice
+        default: ninguno
+        options:
+          - ninguno
+          - atlantico
+          - santander
 
 permissions:
   contents: read
@@ -21,7 +30,14 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - name: Instalar dependencias
-        run: npm ci --omit=dev --no-audit --no-fund
+        env:
+          MEDIR: ${{ inputs.medir }}
+        run: |
+          if [[ "$MEDIR" == ninguno ]]; then
+            npm ci --omit=dev --no-audit --no-fund
+          else
+            npm ci --no-audit --no-fund
+          fi
       - name: Consultar y registrar la comparación
         shell: bash
         run: |
@@ -43,3 +59,21 @@ jobs:
           path: ${{ runner.temp }}/secop-regional-report.json
           retention-days: 14
           if-no-files-found: error
+      - name: Conciliar IDs y medir el lote en PGlite
+        if: inputs.medir != 'ninguno'
+        env:
+          MEDIR: ${{ inputs.medir }}
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/secop-regional-report.json"
+          count=$(jq -er --arg scope "$MEDIR" '.candidatos[] | select(.alcance == $scope) | .registros | select(type == "number" and . > 0)' "$report")
+          node --experimental-strip-types --input-type=module -e '
+            import { pilotLimit } from "./src/services/sources/secop-scope.ts";
+            if (Number(process.argv[1]) > pilotLimit) {
+              console.error("El alcance supera el tope del piloto.");
+              process.exitCode = 1;
+            }
+          ' "$count"
+          measurement=$(npm run --silent db:storage:territory -- --scope="$MEDIR" --expected-rows="$count")
+          compact_measurement=$(jq -c . <<< "$measurement")
+          printf '::notice title=Medición regional SECOP II::%s\n' "${compact_measurement//%/%25}"
