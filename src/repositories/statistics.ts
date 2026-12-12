@@ -1,5 +1,5 @@
 import { cachePublicAggregate } from "../lib/public-aggregate-cache";
-import { asc, count, desc, max, sql, sum } from "drizzle-orm";
+import { asc, count, desc, max, sql } from "drizzle-orm";
 import { connectDatabase } from "../db/client";
 import { secopContracts as contracts, secopModifications } from "../db/schema";
 
@@ -14,18 +14,19 @@ export type WeeklyTerritory = {
 async function queryStatistics() {
   const db = connectDatabase();
   const total = count();
-  const signedDay = sql`${contracts.signedAt}::date`;
-  const dayLabel = sql<string>`to_char(${signedDay}, 'YYYY-MM-DD')`;
-  const [summary, modalities, entities, daily, modifications, weekly, municipalities] = await db.batch([
-    db.select({
-      total,
-      reportedAmount: sum(contracts.publishedValue), amountsPresent: count(contracts.publishedValue),
-    }).from(contracts),
+  const [signatureTotals, modalities, entities, modifications, weekly, municipalities] = await db.batch([
+    db.execute<{ label: string | null; total: number; reportedAmount: string | null; amountsPresent: number }>(sql`
+      select to_char(signed_at::date, 'YYYY-MM-DD') as label,
+        count(*)::int as total, sum(published_value)::text as "reportedAmount",
+        count(published_value)::int as "amountsPresent"
+      from ${contracts}
+      group by grouping sets ((signed_at::date), ())
+      order by signed_at::date nulls first
+    `),
     db.select({ label: contracts.modality, total }).from(contracts)
       .groupBy(contracts.modality).orderBy(desc(total), asc(contracts.modality)),
     db.select({ label: max(contracts.entityName), code: contracts.entityCode, total }).from(contracts)
       .groupBy(contracts.entityCode).orderBy(desc(total), asc(contracts.entityCode)).limit(10),
-    db.select({ label: dayLabel, total }).from(contracts).groupBy(signedDay).orderBy(asc(signedDay)),
     db.select({ label: secopModifications.kind, total }).from(secopModifications)
       .groupBy(secopModifications.kind).orderBy(desc(total), asc(secopModifications.kind)),
     db.execute<WeeklyTerritory>(sql`
@@ -51,13 +52,17 @@ async function queryStatistics() {
       .groupBy(contracts.department, contracts.municipality)
       .orderBy(desc(total), asc(contracts.department), asc(contracts.municipality)).limit(10),
   ]);
+  const [overall, ...days] = signatureTotals.rows;
+  const { total: contractsTotal, reportedAmount, amountsPresent } = overall;
+  const summary = { total: contractsTotal, reportedAmount, amountsPresent };
+  const daily = days.flatMap(({ label, total }) => label === null ? [] : [{ label, total }]);
   const monthlyTotals = new Map<string, number>();
   for (const { label, total } of daily) {
     const month = label.slice(0, 7);
     monthlyTotals.set(month, (monthlyTotals.get(month) ?? 0) + total);
   }
   const monthly = Array.from(monthlyTotals, ([label, total]) => ({ label, total }));
-  return { summary: summary[0], modalities, entities, daily, monthly, modifications, weekly: weekly.rows, municipalities };
+  return { summary, modalities, entities, daily, monthly, modifications, weekly: weekly.rows, municipalities };
 }
 
-export const readStatistics = cachePublicAggregate("statistics-v4", queryStatistics);
+export const readStatistics = cachePublicAggregate("statistics-v5", queryStatistics);
