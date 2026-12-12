@@ -25,11 +25,19 @@ jobs:
       - name: Consultar y registrar la comparación
         shell: bash
         run: |
-          report=$(npm run --silent secop:inspect -- --candidates --json)
+          report="$RUNNER_TEMP/secop-regional-report.json"
+          npm run --silent secop:inspect -- --candidates --json > "$report"
           {
             echo '### Comparación semanal de candidatos'
             echo
             echo '~~~json'
-            printf '%s\n' "$report"
+            cat "$report"
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Conservar el informe JSON
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: secop-regional-report
+          path: ${{ runner.temp }}/secop-regional-report.json
+          retention-days: 14
+          if-no-files-found: error
