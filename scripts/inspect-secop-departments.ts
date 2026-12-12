@@ -42,6 +42,7 @@ try {
       month: { type: "string" },
       scope: { type: "string" },
       candidates: { type: "boolean" },
+      json: { type: "boolean" },
       from: { type: "string" },
       until: { type: "string" },
       department: { type: "string" },
@@ -54,6 +55,9 @@ try {
   const candidates = values.candidates
     ? pilotScopeName.options.map((name) => ({ name, ...resolvePilotScope(name) })).filter((scope) => "previewOnly" in scope)
     : undefined;
+  if (values.json && !candidates) {
+    throw new Error("--json requiere --candidates.");
+  }
   if (candidates && [values.scope, values.month, values.department, values["by-day"], values["plan-windows"],
     values["check-ids"], values.from, values.until].some((value) => value !== undefined)) {
     throw new Error("Usa --candidates por separado para comparar la ventana común registrada.");
@@ -157,12 +161,23 @@ try {
         !candidates.some(({ department }) => department === departamento))) {
         throw new Error("La respuesta contiene departamentos inesperados o repetidos.");
       }
-      console.log(`SECOP II · filas de origen de los candidatos · ${window.from} a ${window.until} (fin excluido)`);
-      console.table(candidates.map(({ name, department }) => ({
+      const comparison = candidates.map(({ name, department }) => ({
         alcance: name,
         departamento: department,
-        registros: counts.get(department) ?? "sin coincidencias",
-      })));
+        registros: counts.get(department) ?? null,
+      }));
+      if (values.json) {
+        console.log(JSON.stringify({
+          dataset: contractSource,
+          consultadoEn: new Date().toISOString(),
+          desde: window.from,
+          hastaExcluido: window.until,
+          candidatos: comparison,
+        }, null, 2));
+      } else {
+        console.log(`SECOP II · filas de origen de los candidatos · ${window.from} a ${window.until} (fin excluido)`);
+        console.table(comparison.map((row) => ({ ...row, registros: row.registros ?? "sin coincidencias" })));
+      }
     } else {
       console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad${department ? ` · departamento ${department}` : ""}`);
       console.table(rows.map(({ departamento, registros }) => ({ departamento: departamento ?? "(sin dato)", registros })));
