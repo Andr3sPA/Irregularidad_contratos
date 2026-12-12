@@ -151,3 +151,5 @@ Un ensayo independiente con las migraciones y las funciones `getCheckpoint` y `a
 Ejecuta `npm run --silent db:storage -- --budget-only` para obtener el tamaño lógico, los bytes hasta el límite operativo y si cabe la reserva del siguiente lote. Hace una sola consulta a PostgreSQL. La auditoría completa sigue disponible para revisar tamaños por tabla y cobertura.
 
 Para Atlántico, la suma de ambos deltas aislados (contratos, procesos y la muestra de evidencia más el ensayo separado del checkpoint) es 3.743.744 bytes. Con la reserva operativa de 1.000.000 bytes, esa referencia requiere más de 4.743.744 bytes de margen bajo el límite actual. El indicador `admite_lote` comprueba solo la reserva de un lote. El consumo facturable, el cómputo disponible y la evidencia fuera de la muestra requieren comprobaciones adicionales.
+
+El workflow «Sincronización del piloto SECOP II» ofrece el modo manual `auditar-atlantico`. Usa el secreto existente `DATABASE_URL` para hacer la comprobación rápida de solo lectura y registra únicamente «suficiente» o «insuficiente» para la referencia anterior y la reserva vigente. La ejecución programada conserva el modo de sincronización.

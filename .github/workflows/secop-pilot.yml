@@ -2,6 +2,14 @@ name: Sincronización del piloto SECOP II
 
 on:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: Operación del piloto
+        type: choice
+        default: sincronizar
+        options:
+          - sincronizar
+          - auditar-atlantico
   schedule:
     - cron: '23 8 * * *'
 
@@ -33,7 +41,19 @@ jobs:
         run: node scripts/check-sync-config.mjs
       - name: Instalar dependencias
         run: npm ci --omit=dev --no-audit --no-fund
+      - name: Comprobar margen lógico para Atlántico
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'auditar-atlantico'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        shell: bash
+        run: |
+          budget=$(npm run --silent db:storage -- --budget-only)
+          # Suma de los ensayos aislados y la reserva por lote (docs/DATABASE.md).
+          result=$(jq -er '(.margen_hasta_limite_bytes | tonumber) > (3743744 + (.presupuesto_operativo.reserva_por_lote_bytes | tonumber)) | if . then "suficiente" else "insuficiente" end' <<< "$budget")
+          printf '::notice title=Margen lógico para Atlántico::%s\n' "$result"
+          printf 'Margen lógico para la referencia de Atlántico: **%s**. El cómputo facturable se verifica por separado.\n' "$result" >> "$GITHUB_STEP_SUMMARY"
       - name: Sincronizar hasta cinco lotes
+        if: github.event_name == 'schedule' || inputs.modo == 'sincronizar'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         shell: bash
@@ -41,6 +61,6 @@ jobs:
           set -o pipefail
           npm run secop:pilot -- --limit 5000 --apply --batches 5 --cycle | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Registrar fallo operativo
-        if: failure()
+        if: failure() && (github.event_name == 'schedule' || inputs.modo == 'sincronizar')
         shell: bash
         run: echo "Sincronización fallida. Consulta el paso fallido y reintenta desde el último cursor confirmado." >> "$GITHUB_STEP_SUMMARY"

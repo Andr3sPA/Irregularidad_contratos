@@ -1409,3 +1409,10 @@
 - **Cambio.** `db:storage --budget-only` consulta solo el tamaño lógico de PostgreSQL y devuelve el margen operativo y la reserva por lote en JSON. Evita consultar los tamaños por tabla y agrupar todos los contratos.
 - **Verificación.** Con el transporte de Neon simulado se comprobó una sola llamada y el rechazo del lote cuando el margen iguala la reserva. La conexión real desde Cloud devolvió `EAI_AGAIN` (resolución DNS). No se obtuvo una cifra real ni se aplicaron escrituras.
 - **Siguiente paso (9.5).** Ejecutar la comprobación desde un entorno con conectividad a Neon y verificar las cuotas de almacenamiento y cómputo. Usar la referencia medida de Atlántico antes de decidir la carga. [Cálculo y límites](docs/DATABASE.md#comprobación-rápida-del-margen-operativo)
+
+### Comprobación del margen de Atlántico desde Actions
+
+- **Punto de partida.** PR #199 fusionado en `main` (`f118231`). La auditoría ligera existe y la conexión desde Cloud sigue sin una medición de Neon confirmada.
+- **Cambio.** El workflow del piloto incorpora `modo=auditar-atlantico` para ejecutar una consulta de solo lectura con el secreto `DATABASE_URL` que ya utiliza. Publica si el margen lógico supera la referencia de 3.743.744 bytes más la reserva vigente, sin mostrar el tamaño exacto ni ejecutar la sincronización.
+- **Siguiente paso (9.5).** Tras el merge, ejecutar el modo de auditoría sobre `main` y registrar la corrida y el resultado. Contrastar por separado la cuota de cómputo y almacenamiento facturable en Neon antes de decidir la carga.
+- **Verificación.** El paso Bash simulado clasificó el umbral exacto como insuficiente y un byte adicional como suficiente. No publicó los valores exactos y detuvo la auditoría cuando falló la consulta.
