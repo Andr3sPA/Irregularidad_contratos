@@ -1362,3 +1362,9 @@
 - **Cambio.** El flujo manual admite medir Atlántico o Santander en PGlite. Comprueba que el recuento sea positivo y no supere el tope compartido del piloto. La medición existente vuelve a contrastar el recuento, rechaza IDs duplicados y publica las métricas en una anotación. Solo se instalan dependencias de desarrollo cuando se solicita medir.
 - **Siguiente paso (9.5).** Tras el merge, ejecutar la medición para Atlántico, el candidato con menor volumen observado. Registrar la corrida, los IDs únicos y el delta de almacenamiento. Evaluar después el costo y la cobertura antes de habilitar la carga en Neon.
 - **Verificación local.** El paso de medición simulado aceptó 4.437 filas y rechazó un recuento ausente o superior a 5.000.
+
+### Medición real de Atlántico y Santander
+
+- **Punto de partida.** PR #192 fusionado en `main` (`75ecf87`). Se ejecutaron dos corridas manuales de solo lectura sobre ese commit y se recuperaron las anotaciones de medición. Se registraron las corridas y sus deltas exactos en [la auditoría de almacenamiento](docs/DATABASE.md#medición-aislada-de-atlántico-y-santander).
+- **Resultado.** Atlántico concilió 4.437 contratos y añadió 3.678.208 bytes en PGlite. Santander concilió 4.631 contratos y añadió 4.071.424 bytes. Ambos lotes caben en el tope de 5.000 y las corridas no escribieron en Neon.
+- **Siguiente paso (9.5).** Priorizar Atlántico para ensayar el importador completo en una base aislada. Medir el costo adicional de los procesos, la evidencia y los checkpoints, y contrastar con el margen real de Neon antes de habilitar una carga pública.

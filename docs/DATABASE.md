@@ -124,3 +124,14 @@ En Risaralda, los primeros 25 contratos de la ventana aportaron 12 modificacione
 Para ampliar la muestra, guardar el valor `nextAfter` de una ejecución exitosa y pasarlo como `--after` en la siguiente ejecución con el mismo alcance. El cursor usa fecha de firma e ID como desempate. Un ID de otro alcance se rechaza. Un valor nulo indica que no había más contratos al consultar ese alcance. Se puede validar cada tanda sin `--apply` antes de escribir y continuar solo tras la ejecución exitosa.
 
 La segunda tanda de Risaralda revisó los contratos 26 a 50 en ese orden. Se conciliaron 12 modificaciones en cada tanda, para un total de 24 modificaciones en 14 contratos. El último cursor confirmado es `CO1.PCCNTR.8833497`.
+
+### Medición aislada de Atlántico y Santander
+
+Las dos corridas del 11 de diciembre de 2026 (hora de Colombia) usaron el commit `75ecf87`, el dataset `jbjy-vk9h` y la ventana de firma del 12 al 19 de enero de 2026 con fin excluido. Ambas cargaron en PGlite tantas filas como informó el origen y verificaron que todos los IDs eran únicos.
+
+| Sede de la entidad | Filas de origen | IDs únicos | Aumento de tamaño en PGlite | Corrida |
+| --- | ---: | ---: | ---: | --- |
+| Atlántico | 4.437 | 4.437 | 3.678.208 bytes | [48933294742](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48933294742) |
+| Santander | 4.631 | 4.631 | 4.071.424 bytes | [48933309175](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48933309175) |
+
+Cada medición comenzó con 7.955.387 bytes y se ejecutó en una base independiente en memoria. Los deltas corresponden a contratos SECOP II y sus índices. Los procesos, la evidencia y los checkpoints quedan fuera del ensayo. El costo y el espacio disponible en Neon requieren una comprobación independiente.
