@@ -14,6 +14,14 @@ async function queryRiskExplorer() {
     contractId: modifications.contractId,
     events: eventCount.as("events"),
   }).from(modifications).groupBy(modifications.contractId).as("modifications_by_contract");
+  const topRepeated = db.select({
+    contractId: modifications.contractId,
+    events: eventCount.as("events"),
+    total: sql<number>`count(*) over ()`.mapWith(Number).as("total"),
+  }).from(modifications).where(general).groupBy(modifications.contractId)
+    .having(gte(eventCount, riskRules.modifications.threshold))
+    .orderBy(desc(eventCount), asc(modifications.contractId)).limit(20)
+    .as("top_repeated");
   const [territorialEvidence, incompleteRows, repeatRows] = await db.batch([
     db.select({
       department: contracts.department,
@@ -29,11 +37,14 @@ async function queryRiskExplorer() {
     }).from(contracts).where(incompleteContract).orderBy(asc(contracts.id)).limit(20),
     db.select({
       id: contracts.id, reference: contracts.reference,
-      eventIds: sql<string[]>`json_agg(${modifications.id} order by ${modifications.id})`,
-      total: sql<number>`count(*) over ()`.mapWith(Number),
-    }).from(modifications).innerJoin(contracts, eq(contracts.id, modifications.contractId)).where(general)
-      .groupBy(contracts.id, contracts.reference).having(gte(eventCount, riskRules.modifications.threshold))
-      .orderBy(desc(eventCount), asc(contracts.id)).limit(20),
+      eventIds: sql<string[]>`(
+        select json_agg(${modifications.id} order by ${modifications.id})
+        from ${modifications}
+        where ${modifications.contractId} = ${topRepeated.contractId} and ${general}
+      )`,
+      total: topRepeated.total,
+    }).from(topRepeated).innerJoin(contracts, eq(contracts.id, topRepeated.contractId))
+      .orderBy(desc(topRepeated.events), asc(topRepeated.contractId)),
   ]);
   return {
     contracts: territorialEvidence.reduce((sum, row) => sum + row.contracts, 0),
