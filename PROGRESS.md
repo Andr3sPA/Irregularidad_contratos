@@ -1340,3 +1340,10 @@
 - **Cambio.** Se añadió el flujo manual «Informe regional SECOP II». Ejecuta el inspector con Node 22 y dependencias de producción, y guarda el JSON en el resumen de la corrida, asociado a su commit. Usa permisos de lectura y no recibe credenciales ni abre Neon.
 - **Siguiente paso (9.5).** Tras el merge, ejecutar el flujo sobre `main` y registrar el enlace de la corrida y los recuentos. Confirmar las etiquetas ausentes con el agregado nacional. Para el primer candidato verificado, comprobar IDs y medir un lote en PGlite antes de evaluar su carga.
 - **Verificación del flujo.** Se comprobó la configuración YAML y se ejecutó el paso Bash con una respuesta simulada. El caso exitoso genera el resumen JSON y el fallo de la consulta termina con código distinto de cero sin publicar un resumen vacío.
+
+### Archivo descargable y primera corrida del informe regional
+
+- **Punto de partida.** PR #189 fusionado en `main` (`548d137`). La [primera corrida manual](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48920913139) terminó con éxito. Se verificó el estado y el paso de consulta, pero los recuentos del resumen no fueron accesibles desde este entorno.
+- **Cambio.** El flujo conserva el mismo JSON en el resumen y en un artefacto descargable durante 14 días, asociado al commit y la corrida. Si falla la consulta, el paso se detiene antes de publicar el informe.
+- **Siguiente paso (9.5).** Repetir la corrida en `main` después del merge, recuperar el artefacto y registrar los recuentos y el enlace. Verificar IDs y medir en PGlite el primer lote confirmado antes de evaluar su carga.
+- **Verificación.** La prueba local del paso Bash confirmó que el archivo y el resumen contienen el mismo JSON y que un fallo del inspector interrumpe el paso. Se comprobó el SHA de `upload-artifact` contra la etiqueta oficial v4.6.2.
