@@ -1333,3 +1333,10 @@
 - **Cambio.** `secop:inspect --candidates --json` emite un documento con el dataset oficial, la hora UTC de consulta, la ventana de firma y los recuentos por candidato. El valor `null` identifica una etiqueta ausente en la respuesta. La prueba simulada comprueba los metadatos y los recuentos.
 - **Siguiente paso (9.5).** Obtener y conservar la comparación real de Datos.gov.co. Verificar las etiquetas sin coincidencias con el agregado nacional. Para el primer candidato con recuento confirmado, planificar la ventana, comprobar IDs duplicados y medir el lote en PGlite. Registrar esos resultados antes de evaluar una carga en Neon.
 - **Verificación.** Pasaron 86 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El túnel del proxy devolvió HTTP 403 para Datos.gov.co, por lo que todavía no hay un informe real de esta ejecución.
+
+### Informe regional de solo lectura en GitHub Actions
+
+- **Punto de partida.** PR #188 fusionado en `main` (`fd09f8e`). El proxy del entorno volvió a devolver HTTP 403 al abrir el túnel a Datos.gov.co.
+- **Cambio.** Se añadió el flujo manual «Informe regional SECOP II». Ejecuta el inspector con Node 22 y dependencias de producción, y guarda el JSON en el resumen de la corrida, asociado a su commit. Usa permisos de lectura y no recibe credenciales ni abre Neon.
+- **Siguiente paso (9.5).** Tras el merge, ejecutar el flujo sobre `main` y registrar el enlace de la corrida y los recuentos. Confirmar las etiquetas ausentes con el agregado nacional. Para el primer candidato verificado, comprobar IDs y medir un lote en PGlite antes de evaluar su carga.
+- **Verificación del flujo.** Se comprobó la configuración YAML y se ejecutó el paso Bash con una respuesta simulada. El caso exitoso genera el resumen JSON y el fallo de la consulta termina con código distinto de cero sin publicar un resumen vacío.
