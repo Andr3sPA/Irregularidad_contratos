@@ -1347,3 +1347,10 @@
 - **Cambio.** El flujo conserva el mismo JSON en el resumen y en un artefacto descargable durante 14 días, asociado al commit y la corrida. Si falla la consulta, el paso se detiene antes de publicar el informe.
 - **Siguiente paso (9.5).** Repetir la corrida en `main` después del merge, recuperar el artefacto y registrar los recuentos y el enlace. Verificar IDs y medir en PGlite el primer lote confirmado antes de evaluar su carga.
 - **Verificación.** La prueba local del paso Bash confirmó que el archivo y el resumen contienen el mismo JSON y que un fallo del inspector interrumpe el paso. Se comprobó el SHA de `upload-artifact` contra la etiqueta oficial v4.6.2.
+
+### Lectura del informe regional mediante la API
+
+- **Punto de partida.** PR #190 fusionado en `main` (`5c7e008`). La [corrida 48929702313](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48929702313) terminó correctamente y la API confirmó el artefacto 16596947441. El servidor de descarga devolvió HTTP 403 desde este entorno. Los recuentos no se pudieron recuperar.
+- **Cambio.** El flujo emite el mismo JSON en una anotación, consultable desde la API de comprobaciones. También se actualizó `upload-artifact` a la versión 6.0.0 fijada por SHA para resolver el aviso de Node 20 de esa corrida.
+- **Siguiente paso (9.5).** Tras el merge, ejecutar el informe en `main`, recuperar la anotación y registrar recuentos y enlace. Verificar IDs del primer lote confirmado y medirlo en PGlite antes de evaluar su carga.
+- **Verificación.** El paso Bash local emitió JSON válido en una sola anotación y se detuvo sin anotación ante un fallo del inspector. La entrega del mensaje al API queda pendiente de la primera corrida del nuevo flujo.
