@@ -155,3 +155,17 @@ Para Atlántico, la suma de ambos deltas aislados (contratos, procesos y la mues
 El workflow «Sincronización del piloto SECOP II» ofrece el modo manual `auditar-atlantico`. Usa el secreto existente `DATABASE_URL` para hacer la comprobación rápida de solo lectura y registra únicamente «suficiente» o «insuficiente» para la referencia anterior y la reserva vigente. La ejecución programada conserva el modo de sincronización.
 
 La corrida sobre `360e613` devolvió «suficiente». Confirmó que el margen lógico superaba 4.743.744 bytes en el momento de la consulta. GitHub Actions marcó el paso de sincronización como omitido. Queda pendiente verificar el uso facturable de almacenamiento y cómputo del periodo en Neon antes de decidir la carga. [Auditoría de solo lectura](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48989552055)
+
+### Registro del margen facturable de Neon
+
+Usa **Usage** de Neon para tomar el uso y los límites aplicables al proyecto y al periodo vigente. Indica reservas explícitas para la carga prevista. El almacenamiento se introduce en GB decimales y el cómputo en CU-horas. Si el panel agrupa varios proyectos, mantén el uso y su límite en el mismo ámbito.
+
+Ejemplo con cifras simuladas:
+
+```sh
+node scripts/check-neon-quota.mjs --desde=2026-12-01 --hasta=2027-01-01 \
+  --almacenamiento-usado-gb=0.1 --almacenamiento-limite-gb=0.5 --almacenamiento-reserva-gb=0.005 \
+  --computo-usado-cu-h=10 --computo-limite-cu-h=100 --computo-reserva-cu-h=1
+```
+
+El comando trabaja localmente, sin claves ni llamadas de red. Devuelve JSON con el periodo (fin excluido), los valores introducidos y si caben ambas reservas. Sale con código 2 cuando alguna reserva supera el margen y con código 1 si la entrada es inválida. Guarda el resultado junto a la fecha de consulta del panel. Esto complementa la auditoría del tamaño lógico de PostgreSQL.

@@ -1422,3 +1422,10 @@
 - **Punto de partida.** PR #200 fusionado en `main` (`360e613`). Se ejecutó el modo `auditar-atlantico` con el secreto existente y se recuperó la anotación mediante la API de comprobaciones. [Corrida 48989552055](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48989552055)
 - **Resultado.** La auditoría devolvió «suficiente» para la referencia medida de 3.743.744 bytes más la reserva de 1.000.000 bytes. El paso de sincronización se omitió y el tamaño exacto no se publicó.
 - **Siguiente paso (9.5).** Verificar en Neon el almacenamiento facturable y las horas de cómputo disponibles para el periodo vigente. Registrar fecha, uso y margen. Con esa evidencia, decidir si se habilita un primer lote acotado de Atlántico y medir su consumo antes de ampliar.
+
+### Registro reproducible de las cuotas facturables de Neon
+
+- **Punto de partida.** PR #201 fusionado en `main` (`74f7e30`). La auditoría lógica de Atlántico fue suficiente. El uso facturable del periodo sigue sin confirmarse.
+- **Cambio.** `scripts/check-neon-quota.mjs` compara el uso de almacenamiento y cómputo que muestra Neon con los límites y reservas del mismo periodo. Usa aritmética decimal exacta, devuelve JSON y funciona sin red ni secretos.
+- **Verificación.** Se probaron con valores simulados el margen exacto, un margen insuficiente, una reserva nula y un periodo invertido. Esta comprobación aún no tiene cifras de la consola del proyecto.
+- **Siguiente paso (9.5).** Registrar en privado el uso, los límites del periodo vigente y una reserva de cómputo justificada para el lote. Ejecutar el comprobador y anotar el resultado antes de decidir la carga de Atlántico; la auditoría lógica anterior cubre un criterio distinto.
