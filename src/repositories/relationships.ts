@@ -13,10 +13,7 @@ type Reach = { supplier_code: string; entities: number; contracts: number };
 async function queryRelationships() {
   const db = connectDatabase();
   const { rows: [report] } = await db.execute<{ pairs: Relationship[]; suppliers: Reach[] }>(sql`
-      with cohort as (
-        select entity_code, max(entity_name) as entity_name, count(*)::int as total
-        from ${contracts} group by entity_code
-      ), pairs as (
+      with pairs as (
         select entity_code, supplier_code, count(*)::int as contracts
         from ${contracts} where nullif(btrim(supplier_code), '') is not null
         group by entity_code, supplier_code
@@ -25,6 +22,11 @@ async function queryRelationships() {
         where pairs.contracts > 1
         order by pairs.contracts desc, pairs.entity_code, pairs.supplier_code
         limit 10
+      ), cohort as (
+        select c.entity_code, max(c.entity_name) as entity_name, count(*)::int as total
+        from ${contracts} c
+        join (select distinct entity_code from top_pairs) featured using (entity_code)
+        group by c.entity_code
       ), modalities as (
         select c.entity_code, c.supplier_code, mode() within group (order by c.modality) as leading_modality
         from ${contracts} c join top_pairs using (entity_code, supplier_code)
