@@ -1354,3 +1354,11 @@
 - **Cambio.** El flujo emite el mismo JSON en una anotación, consultable desde la API de comprobaciones. También se actualizó `upload-artifact` a la versión 6.0.0 fijada por SHA para resolver el aviso de Node 20 de esa corrida.
 - **Siguiente paso (9.5).** Tras el merge, ejecutar el informe en `main`, recuperar la anotación y registrar recuentos y enlace. Verificar IDs del primer lote confirmado y medirlo en PGlite antes de evaluar su carga.
 - **Verificación.** El paso Bash local emitió JSON válido en una sola anotación y se detuvo sin anotación ante un fallo del inspector. La entrega del mensaje al API queda pendiente de la primera corrida del nuevo flujo.
+
+### Recuentos regionales verificados y medición aislada
+
+- **Punto de partida.** PR #191 fusionado en `main` (`ecff83f`). Se recuperó por la API de comprobaciones el JSON de la [corrida 48931286785](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48931286785), dataset `jbjy-vk9h`, consulta `2026-12-12T04:32:49.392Z`. Ventana de firma del 12 al 19 de enero de 2026, fin excluido.
+- **Evidencia.** Bogotá 33.925 filas, Valle del Cauca 13.958, Atlántico 4.437, Cundinamarca 5.746 y Santander 4.631. Las cinco etiquetas coincidieron. Son filas de origen y la unicidad se verifica en el ensayo de almacenamiento.
+- **Cambio.** El flujo manual admite medir Atlántico o Santander en PGlite. Comprueba que el recuento sea positivo y no supere el tope compartido del piloto. La medición existente vuelve a contrastar el recuento, rechaza IDs duplicados y publica las métricas en una anotación. Solo se instalan dependencias de desarrollo cuando se solicita medir.
+- **Siguiente paso (9.5).** Tras el merge, ejecutar la medición para Atlántico, el candidato con menor volumen observado. Registrar la corrida, los IDs únicos y el delta de almacenamiento. Evaluar después el costo y la cobertura antes de habilitar la carga en Neon.
+- **Verificación local.** El paso de medición simulado aceptó 4.437 filas y rechazó un recuento ausente o superior a 5.000.
