@@ -11,6 +11,10 @@ on:
           - ninguno
           - atlantico
           - santander
+      procesos:
+        description: Incluir procesos vinculados en la medición
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,6 +67,7 @@ jobs:
         if: inputs.medir != 'ninguno'
         env:
           MEDIR: ${{ inputs.medir }}
+          PROCESOS: ${{ inputs.procesos }}
         shell: bash
         run: |
           report="$RUNNER_TEMP/secop-regional-report.json"
@@ -74,6 +79,8 @@ jobs:
               process.exitCode = 1;
             }
           ' "$count"
-          measurement=$(npm run --silent db:storage:territory -- --scope="$MEDIR" --expected-rows="$count")
+          flags=()
+          if [[ "$PROCESOS" == true ]]; then flags+=(--with-processes); fi
+          measurement=$(npm run --silent db:storage:territory -- --scope="$MEDIR" --expected-rows="$count" "${flags[@]}")
           compact_measurement=$(jq -c . <<< "$measurement")
           printf '::notice title=Medición regional SECOP II::%s\n' "${compact_measurement//%/%25}"
