@@ -244,3 +244,23 @@ it("rejects an unexpected department in the candidate comparison", async () => {
   expect(process.exitCode).toBe(1);
   expect(error).toHaveBeenCalledWith(expect.stringContaining("departamentos inesperados"));
 });
+
+it("exports the source, window and candidate results as a single JSON document", async () => {
+  process.argv = ["node", "inspect-secop-departments", "--candidates", "--json"];
+  querySecop.mockResolvedValue([{ departamento: "Santander", registros: "123" }]);
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(log).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({
+    dataset: "jbjy-vk9h",
+    consultadoEn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+    desde: "2026-01-12",
+    hastaExcluido: "2026-01-19",
+    candidatos: expect.arrayContaining([
+      { alcance: "santander", departamento: "Santander", registros: 123 },
+      { alcance: "cundinamarca", departamento: "Cundinamarca", registros: null },
+    ]),
+  });
+});
