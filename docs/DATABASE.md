@@ -139,3 +139,9 @@ Cada medición comenzó con 7.955.387 bytes y se ejecutó en una base independie
 #### Procesos vinculados de Atlántico
 
 El 12 de diciembre de 2026, la medición en `6150548` volvió a conciliar los 4.437 contratos de la misma ventana. La regla de vinculación del importador encontró 4 contratos con un proceso inequívoco de la misma entidad y 4 IDs únicos de proceso. Los contratos y sus índices crecieron 3.678.208 bytes, igual que en el ensayo anterior. La tabla de procesos y sus índices añadieron 16.384 bytes, para un delta total de 3.694.592 bytes en PGlite. El ensayo excluye las modificaciones, la ejecución y los checkpoints. [Corrida y anotación de medición](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48934964086)
+
+#### Evidencia y checkpoint de Atlántico
+
+El 12 de diciembre de 2026, el ensayo en `2fce5cb` cargó 4.437 contratos únicos, 4 procesos vinculados y evidencia de los primeros 100 contratos por firma e ID. El delta total en PGlite fue de 3.727.360 bytes. La tabla de modificaciones y sus índices añadieron 24.576 bytes para 33 filas. La consulta de ejecución devolvió cero filas en esa muestra. [Corrida y métricas](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48983817878)
+
+Un ensayo independiente con las migraciones y las funciones `getCheckpoint` y `advanceCheckpoint` simuló 45 lotes para 4.437 contratos y el cierre por agotamiento. El cursor con revisión obsoleta fue rechazado. La tabla y sus índices pasaron de 16.384 a 32.768 bytes. El checkpoint usó IDs sintéticos y una base PGlite distinta de la corrida de evidencia.
