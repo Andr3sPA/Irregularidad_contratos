@@ -1402,3 +1402,10 @@
 - **Resultado.** Se conciliaron 4.437 contratos únicos y 4 procesos. Los primeros 100 contratos produjeron 33 modificaciones y cero filas de ejecución. El delta total medido fue de 3.727.360 bytes. El ensayo separado del checkpoint completó 46 avances, rechazó una revisión obsoleta y añadió 16.384 bytes. [Detalle](docs/DATABASE.md#evidencia-y-checkpoint-de-atlántico)
 - **Siguiente paso (9.5).** Contrastar el espacio y cómputo disponibles en Neon con el costo del lote y su reserva operativa. Mantener acotada la evidencia inicial y medir otras tandas antes de presupuestar la cobertura de toda la semana.
 - **Verificación.** Pasaron 87 pruebas, ESLint, TypeScript y el build con Node 22. La auditoría de solo lectura de Neon no devolvió métricas desde Cloud. El margen real sigue pendiente.
+
+### Auditoría ligera del margen de Neon
+
+- **Punto de partida.** PR #198 fusionado en `main` (`9c3fa6a`). El ensayo de Atlántico ya medía contratos, procesos, evidencia inicial y el checkpoint por separado.
+- **Cambio.** `db:storage --budget-only` consulta solo el tamaño lógico de PostgreSQL y devuelve el margen operativo y la reserva por lote en JSON. Evita consultar los tamaños por tabla y agrupar todos los contratos.
+- **Verificación.** Con el transporte de Neon simulado se comprobó una sola llamada y el rechazo del lote cuando el margen iguala la reserva. La conexión real desde Cloud devolvió `EAI_AGAIN` (resolución DNS). No se obtuvo una cifra real ni se aplicaron escrituras.
+- **Siguiente paso (9.5).** Ejecutar la comprobación desde un entorno con conectividad a Neon y verificar las cuotas de almacenamiento y cómputo. Usar la referencia medida de Atlántico antes de decidir la carga. [Cálculo y límites](docs/DATABASE.md#comprobación-rápida-del-margen-operativo)

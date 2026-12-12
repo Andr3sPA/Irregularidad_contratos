@@ -145,3 +145,9 @@ El 12 de diciembre de 2026, la medición en `6150548` volvió a conciliar los 4.
 El 12 de diciembre de 2026, el ensayo en `2fce5cb` cargó 4.437 contratos únicos, 4 procesos vinculados y evidencia de los primeros 100 contratos por firma e ID. El delta total en PGlite fue de 3.727.360 bytes. La tabla de modificaciones y sus índices añadieron 24.576 bytes para 33 filas. La consulta de ejecución devolvió cero filas en esa muestra. [Corrida y métricas](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48983817878)
 
 Un ensayo independiente con las migraciones y las funciones `getCheckpoint` y `advanceCheckpoint` simuló 45 lotes para 4.437 contratos y el cierre por agotamiento. El cursor con revisión obsoleta fue rechazado. La tabla y sus índices pasaron de 16.384 a 32.768 bytes. El checkpoint usó IDs sintéticos y una base PGlite distinta de la corrida de evidencia.
+
+### Comprobación rápida del margen operativo
+
+Ejecuta `npm run --silent db:storage -- --budget-only` para obtener el tamaño lógico, los bytes hasta el límite operativo y si cabe la reserva del siguiente lote. Hace una sola consulta a PostgreSQL. La auditoría completa sigue disponible para revisar tamaños por tabla y cobertura.
+
+Para Atlántico, la suma de ambos deltas aislados (contratos, procesos y la muestra de evidencia más el ensayo separado del checkpoint) es 3.743.744 bytes. Con la reserva operativa de 1.000.000 bytes, esa referencia requiere más de 4.743.744 bytes de margen bajo el límite actual. El indicador `admite_lote` comprueba solo la reserva de un lote. El consumo facturable, el cómputo disponible y la evidencia fuera de la muestra requieren comprobaciones adicionales.
