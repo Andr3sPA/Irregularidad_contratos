@@ -24,7 +24,7 @@ try {
     const remaining = BigInt(databaseSizeLimit) - BigInt(bytes);
     console.log(JSON.stringify({
       bytes_logicos: bytes,
-      margen_hasta_limite_bytes: String(remaining > 0n ? remaining : 0n),
+      margen_hasta_limite_bytes: String(remaining > BigInt(0) ? remaining : BigInt(0)),
       presupuesto_operativo: budget,
     }));
   } else {
