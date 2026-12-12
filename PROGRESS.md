@@ -1368,3 +1368,10 @@
 - **Punto de partida.** PR #192 fusionado en `main` (`75ecf87`). Se ejecutaron dos corridas manuales de solo lectura sobre ese commit y se recuperaron las anotaciones de medición. Se registraron las corridas y sus deltas exactos en [la auditoría de almacenamiento](docs/DATABASE.md#medición-aislada-de-atlántico-y-santander).
 - **Resultado.** Atlántico concilió 4.437 contratos y añadió 3.678.208 bytes en PGlite. Santander concilió 4.631 contratos y añadió 4.071.424 bytes. Ambos lotes caben en el tope de 5.000 y las corridas no escribieron en Neon.
 - **Siguiente paso (9.5).** Priorizar Atlántico para ensayar el importador completo en una base aislada. Medir el costo adicional de los procesos, la evidencia y los checkpoints, y contrastar con el margen real de Neon antes de habilitar una carga pública.
+
+### Caché acotada para la primera página de contratos
+
+- **Punto de partida.** PR #193 fusionado en `main` (`4227025`). El buscador consultaba Neon en cada visita sin filtros, aunque la cobertura territorial ya se reutilizaba durante cinco minutos.
+- **Cambio.** Se reutiliza la caché pública de cinco minutos para la primera página sin filtros, con dos entradas posibles, una por orden. Las páginas con cursor, las búsquedas filtradas y el CSV conservan sus consultas directas. El buscador puede mostrar una primera página anterior a la descarga CSV mientras la caché se revalida.
+- **Verificación.** La prueba de repositorio simula la caché y comprueba una consulta por orden para dos visitas repetidas. También comprueba que los filtros, cursores y CSV consultan directamente. El impacto en Neon y Vercel aún no se midió en producción.
+- **Siguiente paso.** Comparar las lecturas de Neon y la latencia de la primera página antes y después del despliegue. En paralelo, el pendiente de la fase 9.5 sigue siendo ensayar el importador completo de Atlántico en una base aislada y medir los procesos, la evidencia y los checkpoints.

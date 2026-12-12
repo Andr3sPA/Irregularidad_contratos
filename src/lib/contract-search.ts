@@ -15,7 +15,7 @@ const cursor = z.string()
   .regex(/^(?!0000)\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,3})?\|[A-Za-z0-9_.-]{1,100}$/)
   .refine((value) => cursorTimestamp.safeParse(value.split("|", 1)[0].replace(" ", "T")).success)
   .optional();
-const searchSchema = z.object({
+export const searchSchema = z.object({
   q: text, idContrato: text.refine((value) => !value || isPublicCode(value)), entidad: text, codigoEntidad: text, proveedor: text, departamento: text, departamentoExacto: text, municipio: text, municipioExacto: text,
   modalidad: text, estado: text, categoria: text,
   desde: date, hasta: date, minimo: amount, maximo: amount,
