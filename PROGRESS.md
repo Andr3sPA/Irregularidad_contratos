@@ -1443,3 +1443,10 @@
 - **Cambio.** Los denominadores se agrupan solo para las entidades distintas de esos pares. Se conservan los contratos sin proveedor dentro de cada denominador y se mantiene el cálculo de alcance de proveedores entre todas las entidades. No se añadieron índices ni migraciones.
 - **Verificación.** La prueba de integración en PGlite cubre una entidad con dos pares destacados, un contrato sin proveedor y un proveedor presente en otras entidades. El impacto en tiempo y lecturas de Neon sigue pendiente de medición.
 - **Siguiente paso.** Comparar el plan y las lecturas de la consulta en un entorno con acceso a Neon. Para Atlántico, sigue pendiente registrar las cuotas facturables y las reservas del periodo antes de decidir una primera carga.
+
+### Resumen y serie diaria en una consulta
+
+- **Punto de partida.** PR #204 fusionado en `main` (`388afc8`). Estadísticas consultaba el total general y la serie diaria de contratos por separado.
+- **Cambio.** PostgreSQL genera ambos con `GROUPING SETS` sobre la misma lectura de contratos. El lote de estadísticas pasa de siete sentencias a seis. La suma monetaria sigue en PostgreSQL y se devuelve como texto decimal. No se añadieron índices ni migraciones.
+- **Verificación.** El ensayo en PGlite cubre una base vacía, un valor ausente, una suma decimal y la transición de enero a febrero.
+- **Siguiente paso.** Medir tiempo y lecturas del plan de estadísticas en Neon. Para Atlántico, sigue pendiente confirmar las cuotas facturables del periodo antes de decidir una primera carga.
