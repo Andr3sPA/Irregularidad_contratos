@@ -1436,3 +1436,10 @@
 - **Cambio.** La consulta de modificaciones generales repetidas cuenta todos los contratos que alcanzan el umbral y ordena los primeros 20 antes de construir sus listas JSON de IDs. Reutiliza el índice por contrato, sin agregar migraciones.
 - **Verificación.** La consulta real en PGlite conservó el total de 21 señales, el orden por frecuencia y por ID, y devolvió únicamente las 20 listas correspondientes. El ensayo también verificó que la evidencia excluye otros tipos de modificación.
 - **Siguiente paso.** Comparar los tiempos de la consulta en Neon con un plan de ejecución cuando haya acceso. Para la fase 9.5, registrar el uso facturable y la reserva del primer lote antes de decidir la carga de Atlántico.
+
+### Denominadores acotados en las relaciones del tablero
+
+- **Punto de partida.** PR #203 fusionado en `main` (`5d27b37`). La consulta de relaciones calculaba totales para todas las entidades, aunque el tablero muestra hasta diez pares destacados.
+- **Cambio.** Los denominadores se agrupan solo para las entidades distintas de esos pares. Se conservan los contratos sin proveedor dentro de cada denominador y se mantiene el cálculo de alcance de proveedores entre todas las entidades. No se añadieron índices ni migraciones.
+- **Verificación.** La prueba de integración en PGlite cubre una entidad con dos pares destacados, un contrato sin proveedor y un proveedor presente en otras entidades. El impacto en tiempo y lecturas de Neon sigue pendiente de medición.
+- **Siguiente paso.** Comparar el plan y las lecturas de la consulta en un entorno con acceso a Neon. Para Atlántico, sigue pendiente registrar las cuotas facturables y las reservas del periodo antes de decidir una primera carga.
