@@ -109,6 +109,13 @@ Para comparar los candidatos de solo lectura en la misma semana con una consulta
 
 El flujo manual **Informe regional SECOP II** de GitHub Actions conserva el mismo JSON en el resumen de la corrida, junto con el commit ejecutado, y lo publica como archivo descargable durante 14 días. La consulta usa la fuente pública y no requiere secretos.
 
+El mismo JSON queda en la anotación «Informe regional SECOP II». Desde la raíz del repositorio, sustituye `ID_CORRIDA` por el número de la ejecución para recuperarlo por API.
+
+```sh
+job_id=$(gh run view ID_CORRIDA --json jobs --jq '.jobs[] | select(.name == "report") | .databaseId')
+gh api "repos/{owner}/{repo}/check-runs/$job_id/annotations" --jq '.[] | select(.title == "Informe regional SECOP II") | .message'
+```
+
 Para planificar ventanas de hasta 5.000 filas por sede, ejecuta `npm run secop:inspect -- --scope=bogota --plan-windows`. El inspector señala los días que requieren un corte más fino. [Detalles de la consulta](docs/DATA_SOURCES.md).
 
 Estos comandos solo leen Datos.gov.co. Durante la validación territorial, reservar `--apply` para una base aislada con las migraciones aplicadas. La cobertura publicada se verifica por separado después de cargar cada ventana.
