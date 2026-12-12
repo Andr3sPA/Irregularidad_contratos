@@ -1395,3 +1395,10 @@
 - **Cambio.** La medición en PGlite admite `--with-evidence`. Reutiliza las consultas y validaciones del importador para los primeros 100 contratos por firma e ID. Guarda lotes de hasta 100 filas localmente y reporta recuentos y bytes adicionales de modificaciones y ejecución por separado. GitHub Actions expone la opción `evidencia=true`.
 - **Siguiente paso (9.5).** Tras el merge, medir Atlántico con `procesos=true` y `evidencia=true`, registrar la corrida y sus deltas, y reproducir los avances del checkpoint en PGlite. La muestra inicial sirve para caracterizar el consumo de evidencia y no equivale a una medición de toda la semana.
 - **Verificación.** El CLI cargó una modificación y una fila de ejecución simuladas en PGlite y reportó un delta positivo para ambas tablas. Se verificó la definición YAML de la opción manual.
+
+### Evidencia real y ensayo del checkpoint de Atlántico
+
+- **Punto de partida.** PR #197 fusionado en `main` (`2fce5cb`). Se ejecutó el informe con procesos y evidencia y se recuperó la anotación. [Corrida 48983817878](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48983817878)
+- **Resultado.** Se conciliaron 4.437 contratos únicos y 4 procesos. Los primeros 100 contratos produjeron 33 modificaciones y cero filas de ejecución. El delta total medido fue de 3.727.360 bytes. El ensayo separado del checkpoint completó 46 avances, rechazó una revisión obsoleta y añadió 16.384 bytes. [Detalle](docs/DATABASE.md#evidencia-y-checkpoint-de-atlántico)
+- **Siguiente paso (9.5).** Contrastar el espacio y cómputo disponibles en Neon con el costo del lote y su reserva operativa. Mantener acotada la evidencia inicial y medir otras tandas antes de presupuestar la cobertura de toda la semana.
+- **Verificación.** Pasaron 87 pruebas, ESLint, TypeScript y el build con Node 22. La auditoría de solo lectura de Neon no devolvió métricas desde Cloud. El margen real sigue pendiente.
