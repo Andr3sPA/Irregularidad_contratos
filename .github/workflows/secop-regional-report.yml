@@ -15,6 +15,10 @@ on:
         description: Incluir procesos vinculados en la medición
         type: boolean
         default: false
+      evidencia:
+        description: Medir evidencia de los primeros 100 contratos
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,6 +72,7 @@ jobs:
         env:
           MEDIR: ${{ inputs.medir }}
           PROCESOS: ${{ inputs.procesos }}
+          EVIDENCIA: ${{ inputs.evidencia }}
         shell: bash
         run: |
           report="$RUNNER_TEMP/secop-regional-report.json"
@@ -81,6 +86,7 @@ jobs:
           ' "$count"
           flags=()
           if [[ "$PROCESOS" == true ]]; then flags+=(--with-processes); fi
+          if [[ "$EVIDENCIA" == true ]]; then flags+=(--with-evidence); fi
           measurement=$(npm run --silent db:storage:territory -- --scope="$MEDIR" --expected-rows="$count" "${flags[@]}")
           compact_measurement=$(jq -c . <<< "$measurement")
           printf '::notice title=Medición regional SECOP II::%s\n' "${compact_measurement//%/%25}"
