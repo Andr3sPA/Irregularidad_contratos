@@ -41,6 +41,7 @@ try {
     options: {
       month: { type: "string" },
       scope: { type: "string" },
+      candidates: { type: "boolean" },
       from: { type: "string" },
       until: { type: "string" },
       department: { type: "string" },
@@ -50,6 +51,13 @@ try {
     },
   });
   const explicitWindow = values.from !== undefined || values.until !== undefined;
+  const candidates = values.candidates
+    ? pilotScopeName.options.map((name) => ({ name, ...resolvePilotScope(name) })).filter((scope) => "previewOnly" in scope)
+    : undefined;
+  if (candidates && [values.scope, values.month, values.department, values["by-day"], values["plan-windows"],
+    values["check-ids"], values.from, values.until].some((value) => value !== undefined)) {
+    throw new Error("Usa --candidates por separado para comparar la ventana común registrada.");
+  }
   const scopeName = pilotScopeName.optional().safeParse(values.scope);
   if (!scopeName.success) throw new Error("Valores válidos para --scope: " + pilotScopeName.options.join(", ") + ".");
   const scope = scopeName.data === undefined ? undefined : resolvePilotScope(scopeName.data);
@@ -65,7 +73,13 @@ try {
     throw new Error("--check-ids requiere --department y la ventana explícita --from y --until.");
   }
   let window;
-  if (scope) {
+  if (candidates) {
+    const [first] = candidates;
+    if (!first || candidates.some(({ from, until }) => from !== first.from || until !== first.until)) {
+      throw new Error("Los candidatos deben compartir la misma ventana de firma.");
+    }
+    window = first;
+  } else if (scope) {
     window = resolvePilotScopeWindow(scope, values);
   } else if (explicitWindow) {
     if (values.month !== undefined) throw new Error("Usa --month o el par --from y --until.");
@@ -81,7 +95,10 @@ try {
     window = { from, until: end.toISOString().slice(0, 10) };
   }
   const limit = 100;
-  const departmentFilter = department ? ` AND departamento = '${department.replaceAll("'", "''")}'` : "";
+  const candidateLabels = candidates?.map(({ department }) => "'" + department.replaceAll("'", "''") + "'");
+  const departmentFilter = candidateLabels
+    ? ` AND departamento IN (${candidateLabels.join(",")})`
+    : department ? ` AND departamento = '${department.replaceAll("'", "''")}'` : "";
   const where = `fecha_de_firma >= '${window.from}T00:00:00' AND fecha_de_firma < '${window.until}T00:00:00'${departmentFilter}`;
   if (values["check-ids"]) {
     const maxRows = 50_000;
@@ -134,8 +151,22 @@ try {
       $order: "registros desc,departamento",
       $limit: String(limit),
     }));
-    console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad${department ? ` · departamento ${department}` : ""}`);
-    console.table(rows.map(({ departamento, registros }) => ({ departamento: departamento ?? "(sin dato)", registros })));
+    if (candidates) {
+      const counts = new Map(rows.map(({ departamento, registros }) => [departamento, registros]));
+      if (counts.size !== rows.length || rows.some(({ departamento }) =>
+        !candidates.some(({ department }) => department === departamento))) {
+        throw new Error("La respuesta contiene departamentos inesperados o repetidos.");
+      }
+      console.log(`SECOP II · filas de origen de los candidatos · ${window.from} a ${window.until} (fin excluido)`);
+      console.table(candidates.map(({ name, department }) => ({
+        alcance: name,
+        departamento: department,
+        registros: counts.get(department) ?? "sin coincidencias",
+      })));
+    } else {
+      console.log(`SECOP II · firmas desde ${window.from} hasta ${window.until} (excluido) · registros por sede de la entidad${department ? ` · departamento ${department}` : ""}`);
+      console.table(rows.map(({ departamento, registros }) => ({ departamento: departamento ?? "(sin dato)", registros })));
+    }
   }
 } catch (error) {
   const message = error instanceof z.ZodError

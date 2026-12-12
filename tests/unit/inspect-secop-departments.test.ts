@@ -210,3 +210,37 @@ it("rejects a subwindow outside the scope without querying Socrata", async () =>
   expect(process.exitCode).toBe(1);
   expect(error).toHaveBeenCalledWith(expect.stringContaining("dentro del alcance"));
 });
+
+it("compares only regional candidates and shows labels absent from the source", async () => {
+  process.argv = ["node", "inspect-secop-departments", "--candidates"];
+  querySecop.mockResolvedValue([{ departamento: "Cundinamarca", registros: "3200" }]);
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(querySecop).toHaveBeenCalledExactlyOnceWith("jbjy-vk9h", expect.objectContaining({
+    $group: "departamento",
+    $where: "fecha_de_firma >= '2026-01-12T00:00:00' AND fecha_de_firma < '2026-01-19T00:00:00' AND departamento IN ('Distrito Capital de Bogotá','Valle del Cauca','Atlántico','Cundinamarca','Santander')",
+  }));
+  expect(table).toHaveBeenCalledExactlyOnceWith([
+    { alcance: "bogota", departamento: "Distrito Capital de Bogotá", registros: "sin coincidencias" },
+    { alcance: "valle", departamento: "Valle del Cauca", registros: "sin coincidencias" },
+    { alcance: "atlantico", departamento: "Atlántico", registros: "sin coincidencias" },
+    { alcance: "cundinamarca", departamento: "Cundinamarca", registros: 3200 },
+    { alcance: "santander", departamento: "Santander", registros: "sin coincidencias" },
+  ]);
+});
+
+it("rejects an unexpected department in the candidate comparison", async () => {
+  process.argv = ["node", "inspect-secop-departments", "--candidates"];
+  querySecop.mockResolvedValue([{ departamento: "Antioquia", registros: "3200" }]);
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const table = vi.spyOn(console, "table").mockImplementation(() => {});
+
+  await import("../../scripts/inspect-secop-departments.ts");
+
+  expect(table).not.toHaveBeenCalled();
+  expect(process.exitCode).toBe(1);
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("departamentos inesperados"));
+});

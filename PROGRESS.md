@@ -1321,3 +1321,8 @@
 
 - Se registraron `cundinamarca` y `santander` como alcances de solo lectura para las firmas del 12 al 18 de enero de 2026. Cundinamarca se consulta por separado de Bogotá. Ambos reutilizan el inspector, la verificación de IDs y la medición aislada de almacenamiento.
 - Pasaron 83 pruebas unitarias, ESLint, TypeScript y el build de producción con Node 22. El CLI de importación rechazó `--apply` para ambos alcances. El proxy devolvió HTTP 403 para Datos.gov.co, por lo que las etiquetas y los volúmenes de origen aún requieren verificación en vivo.
+
+### Comparación semanal de candidatos regionales
+
+- `secop:inspect --candidates` compara en una sola consulta los cinco alcances de solo lectura registrados. Usa la semana común, muestra etiquetas sin coincidencias y rechaza respuestas con departamentos ajenos o repetidos.
+- Se verificó el filtro y la salida con Socrata simulado. El proxy devolvió HTTP 403 al conectar con Datos.gov.co y los recuentos reales siguen pendientes.
