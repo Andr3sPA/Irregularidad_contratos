@@ -1,0 +1,35 @@
+name: Informe regional SECOP II
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Preparar Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Instalar dependencias
+        run: npm ci --omit=dev --no-audit --no-fund
+      - name: Consultar y registrar la comparación
+        shell: bash
+        run: |
+          report=$(npm run --silent secop:inspect -- --candidates --json)
+          {
+            echo '### Comparación semanal de candidatos'
+            echo
+            echo '~~~json'
+            printf '%s\n' "$report"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

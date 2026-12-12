@@ -107,6 +107,8 @@ npm run secop:pilot -- --scope=atlantico --limit=25 --batches=1
 
 Para comparar los candidatos de solo lectura en la misma semana con una consulta, ejecuta `npm run secop:inspect -- --candidates`. Si falta una etiqueta en la respuesta, el inspector muestra «sin coincidencias». Para guardar evidencia, usa `npm run --silent secop:inspect -- --candidates --json`. El JSON incluye el dataset, la hora UTC, las fechas de firma y los recuentos por alcance. Un valor `null` indica que el origen no devolvió ese departamento.
 
+El flujo manual **Informe regional SECOP II** de GitHub Actions conserva el mismo JSON en el resumen de la corrida, junto con el commit ejecutado. La consulta usa la fuente pública y no requiere secretos.
+
 Para planificar ventanas de hasta 5.000 filas por sede, ejecuta `npm run secop:inspect -- --scope=bogota --plan-windows`. El inspector señala los días que requieren un corte más fino. [Detalles de la consulta](docs/DATA_SOURCES.md).
 
 Estos comandos solo leen Datos.gov.co. Durante la validación territorial, reservar `--apply` para una base aislada con las migraciones aplicadas. La cobertura publicada se verifica por separado después de cargar cada ventana.
