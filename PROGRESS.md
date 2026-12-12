@@ -1382,3 +1382,9 @@
 - **Cambio.** La medición en PGlite admite `--with-processes` y el flujo manual admite `procesos=true` junto con un alcance de medición. Reutiliza la selección y el mapeo del importador, consulta por lotes de hasta 100 contratos y aplica el tope de 5.000. Informa contratos vinculados, IDs únicos de proceso y el delta de la tabla de procesos e índices.
 - **Siguiente paso (9.5).** Tras el merge, medir Atlántico con `medir=atlantico` y `procesos=true` en GitHub Actions. Registrar el delta real y luego medir evidencia y checkpoints en una base aislada antes de contrastar con el presupuesto de Neon.
 - **Verificación.** El CLI cargó un contrato y su proceso simulado en PGlite y reportó un delta de procesos positivo. Se verificó también el YAML del flujo.
+
+### Medición real de procesos de Atlántico
+
+- **Punto de partida.** PR #195 fusionado en `main` (`6150548`). Se ejecutó la medición con `medir=atlantico` y `procesos=true`, y se recuperó el resultado mediante la API de comprobaciones. [Corrida 48934964086](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48934964086)
+- **Resultado.** Se conciliaron 4.437 contratos, con 4 procesos únicos vinculados. Los procesos y sus índices añadieron 16.384 bytes en PGlite. El delta total fue de 3.694.592 bytes. La corrida no escribió en Neon. [Detalle de la medición](docs/DATABASE.md#procesos-vinculados-de-atlántico)
+- **Siguiente paso (9.5).** Medir las modificaciones y las filas de ejecución sobre una muestra acotada de Atlántico, y reproducir los avances del checkpoint en la base aislada. Registrar los deltas por tabla antes de contrastar el lote completo con el margen de Neon.
