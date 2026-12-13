@@ -1490,3 +1490,4 @@
 - **Punto de partida.** PR #210 fusionado en `main` (`06479b2`). La consulta combinada de Estadísticas ya tiene una medición real.
 - **Cambio.** El modo manual `medir-riesgos` compara la consulta anterior al PR #203 con la que construye listas JSON de evidencia solo para los 20 contratos destacados. Ejecuta dos muestras por variante en orden A, B, B, A, en solo lectura y con cinco segundos de límite por sentencia. Publica tiempos y bloques, sin el contenido contractual.
 - **Siguiente paso.** Tras el merge, ejecutar el modo en `main`, registrar las muestras y distinguir las lecturas en frío de las comparables con caché caliente. Para Atlántico sigue pendiente confirmar el margen facturable del periodo.
+- **Verificación.** El ensayo en PGlite devolvió las cuatro mediciones y confirmó que ambas variantes producen las mismas 20 filas al probar 21 contratos con señales.
