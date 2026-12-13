@@ -188,3 +188,14 @@ Solo la primera consulta leyó bloques fuera de la caché compartida, así que e
 ### Comparación del resumen de Estadísticas
 
 El modo manual `medir-estadisticas` del flujo del piloto compara las dos sentencias anteriores al PR #205 (resumen y serie diaria) con la consulta combinada mediante `GROUPING SETS`. Ejecuta ambas variantes dos veces en orden A, B, B, A, en una transacción de solo lectura con cinco segundos de límite por sentencia. La anotación conserva las métricas por sentencia. Para comparar cada variante, suma los tiempos y los bloques del resumen y la serie de la misma repetición. Interpreta por separado la primera lectura si se calentó la caché durante la corrida.
+
+La corrida del 13 de diciembre de 2026 sobre `86b6350` midió estas cuatro muestras en Neon. Cada fila de consultas separadas suma el resumen y la serie diaria de la misma repetición. [Corrida y anotación](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/49057129380)
+
+| Variante y orden | Ejecución (ms) | Accesos a bloques en caché | Bloques leídos | Bloques temporales escritos |
+| --- | ---: | ---: | ---: | ---: |
+| Separadas, primera | 139,002 | 131 | 1.128 | 0 |
+| Combinada, primera | 5,918 | 1.018 | 0 | 0 |
+| Combinada, segunda | 4,995 | 1.018 | 0 | 0 |
+| Separadas, segunda | 6,995 | 1.246 | 0 | 0 |
+
+Entre las muestras con cero bloques leídos, la consulta combinada registró un tiempo entre 15 % y 29 % menor y 228 accesos menos a bloques en caché. Se conserva el cambio del PR #205. Solo la primera repetición leyó bloques fuera de caché, así que esta corrida no compara ambas variantes en frío. Las métricas corresponden a la ejecución de PostgreSQL, sin incluir red, renderizado ni la latencia de la página. GitHub Actions omitió la sincronización.

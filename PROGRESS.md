@@ -1478,3 +1478,9 @@
 - **Cambio.** El modo manual `medir-estadisticas` reutiliza la infraestructura de medición de Neon. Compara el resumen y la serie diaria separados con la consulta combinada, en orden A, B, B, A. Publica tiempo y bloques por sentencia. La transacción es de solo lectura y cada sentencia tiene un límite de cinco segundos.
 - **Siguiente paso.** Ejecutar el modo en `main` tras el merge, registrar la corrida y comparar las muestras de caché caliente. Para Atlántico sigue pendiente confirmar las cuotas facturables del periodo.
 - **Verificación.** El ensayo en PGlite con transporte simulado ejecutó las seis sentencias medidas y confirmó dos muestras por variante en una sola transacción.
+
+### Medición real del resumen de Estadísticas en Neon
+
+- **Punto de partida.** PR #209 fusionado en `main` (`86b6350`). Se ejecutó `modo=medir-estadisticas` y se recuperaron las cuatro muestras de la anotación. [Corrida 49057129380](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/49057129380)
+- **Resultado y decisión.** Con la caché caliente, la consulta combinada del PR #205 tardó 4,995–5,918 ms frente a 6,995 ms de las dos sentencias separadas. Pasó de 1.246 a 1.018 accesos a bloques en caché. Se conserva la consulta combinada. [Tabla y límites de la comparación](docs/DATABASE.md#comparación-del-resumen-de-estadísticas)
+- **Siguiente paso.** Aplicar la medición de solo lectura a la consulta de señales repetidas del PR #203 para comprobar si la agregación acotada reduce tiempo y accesos a bloques. Para Atlántico sigue pendiente confirmar las cuotas facturables antes de decidir la primera carga.
