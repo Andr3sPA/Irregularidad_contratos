@@ -11,6 +11,7 @@ on:
           - sincronizar
           - auditar-atlantico
           - medir-cobertura
+          - medir-estadisticas
   schedule:
     - cron: '23 8 * * *'
 
@@ -61,6 +62,15 @@ jobs:
         run: |
           result=$(node --experimental-strip-types scripts/measure-coverage-query.ts)
           printf '::notice title=Medición de cobertura territorial::%s\n' "$result"
+          printf '~~~json\n%s\n~~~\n' "$result" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comparar consultas de Estadísticas
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'medir-estadisticas'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        shell: bash
+        run: |
+          result=$(node --experimental-strip-types scripts/measure-coverage-query.ts --statistics)
+          printf '::notice title=Medición del resumen de Estadísticas::%s\n' "$result"
           printf '~~~json\n%s\n~~~\n' "$result" >> "$GITHUB_STEP_SUMMARY"
       - name: Sincronizar hasta cinco lotes
         if: github.event_name == 'schedule' || inputs.modo == 'sincronizar'

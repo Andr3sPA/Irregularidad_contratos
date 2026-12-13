@@ -1471,3 +1471,10 @@
 - **Resultado.** Con cero bloques leídos fuera de la caché compartida, la consulta por día tardó 4,083 ms y la directa 4,703–6,005 ms. Solo la primera ejecución leyó bloques fuera de caché. No se escribieron bloques temporales y el paso de sincronización se omitió.
 - **Decisión.** Conservar la agrupación por día. [Muestras y condiciones](docs/DATABASE.md#comparación-de-planes-de-cobertura-territorial)
 - **Siguiente paso.** Usar el mismo enfoque para comparar el resumen de Estadísticas antes y después del PR #205. Repetir la comparación de cobertura si crece materialmente el conjunto. La verificación facturable de Neon sigue pendiente para Atlántico.
+
+### Medición del resumen de Estadísticas en Neon
+
+- **Punto de partida.** PR #208 fusionado en `main` (`1d2a180`). Quedó registrada la comparación real de cobertura. Faltaba medir el cambio del PR #205 en Estadísticas.
+- **Cambio.** El modo manual `medir-estadisticas` reutiliza la infraestructura de medición de Neon. Compara el resumen y la serie diaria separados con la consulta combinada, en orden A, B, B, A. Publica tiempo y bloques por sentencia. La transacción es de solo lectura y cada sentencia tiene un límite de cinco segundos.
+- **Siguiente paso.** Ejecutar el modo en `main` tras el merge, registrar la corrida y comparar las muestras de caché caliente. Para Atlántico sigue pendiente confirmar las cuotas facturables del periodo.
+- **Verificación.** El ensayo en PGlite con transporte simulado ejecutó las seis sentencias medidas y confirmó dos muestras por variante en una sola transacción.
