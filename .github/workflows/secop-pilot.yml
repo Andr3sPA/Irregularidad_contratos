@@ -12,6 +12,7 @@ on:
           - auditar-atlantico
           - medir-cobertura
           - medir-estadisticas
+          - medir-riesgos
   schedule:
     - cron: '23 8 * * *'
 
@@ -71,6 +72,15 @@ jobs:
         run: |
           result=$(node --experimental-strip-types scripts/measure-coverage-query.ts --statistics)
           printf '::notice title=Medición del resumen de Estadísticas::%s\n' "$result"
+          printf '~~~json\n%s\n~~~\n' "$result" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comparar consultas de señales repetidas
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'medir-riesgos'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        shell: bash
+        run: |
+          result=$(node --experimental-strip-types scripts/measure-coverage-query.ts --risks)
+          printf '::notice title=Medición de señales repetidas::%s\n' "$result"
           printf '~~~json\n%s\n~~~\n' "$result" >> "$GITHUB_STEP_SUMMARY"
       - name: Sincronizar hasta cinco lotes
         if: github.event_name == 'schedule' || inputs.modo == 'sincronizar'

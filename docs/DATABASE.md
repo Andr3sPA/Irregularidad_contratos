@@ -199,3 +199,7 @@ La corrida del 13 de diciembre de 2026 sobre `86b6350` midió estas cuatro muest
 | Separadas, segunda | 6,995 | 1.246 | 0 | 0 |
 
 Entre las muestras con cero bloques leídos, la consulta combinada registró un tiempo entre 15 % y 29 % menor y 228 accesos menos a bloques en caché. Se conserva el cambio del PR #205. Solo la primera repetición leyó bloques fuera de caché, así que esta corrida no compara ambas variantes en frío. Las métricas corresponden a la ejecución de PostgreSQL, sin incluir red, renderizado ni la latencia de la página. GitHub Actions omitió la sincronización.
+
+### Comparación de señales repetidas
+
+El modo manual `medir-riesgos` compara las consultas del PR #203. La variante anterior agrega los IDs de modificaciones generales durante la agrupación. La variante acotada selecciona primero los 20 contratos destacados y luego reúne sus IDs de evidencia. Las ejecuciones A, B, B, A comparten una transacción de solo lectura con cinco segundos de límite por sentencia. La anotación registra tiempos y bloques de PostgreSQL.

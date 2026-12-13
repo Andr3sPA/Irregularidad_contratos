@@ -1484,3 +1484,9 @@
 - **Punto de partida.** PR #209 fusionado en `main` (`86b6350`). Se ejecutó `modo=medir-estadisticas` y se recuperaron las cuatro muestras de la anotación. [Corrida 49057129380](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/49057129380)
 - **Resultado y decisión.** Con la caché caliente, la consulta combinada del PR #205 tardó 4,995–5,918 ms frente a 6,995 ms de las dos sentencias separadas. Pasó de 1.246 a 1.018 accesos a bloques en caché. Se conserva la consulta combinada. [Tabla y límites de la comparación](docs/DATABASE.md#comparación-del-resumen-de-estadísticas)
 - **Siguiente paso.** Aplicar la medición de solo lectura a la consulta de señales repetidas del PR #203 para comprobar si la agregación acotada reduce tiempo y accesos a bloques. Para Atlántico sigue pendiente confirmar las cuotas facturables antes de decidir la primera carga.
+
+### Comparación de señales repetidas en Neon
+
+- **Punto de partida.** PR #210 fusionado en `main` (`06479b2`). La consulta combinada de Estadísticas ya tiene una medición real.
+- **Cambio.** El modo manual `medir-riesgos` compara la consulta anterior al PR #203 con la que construye listas JSON de evidencia solo para los 20 contratos destacados. Ejecuta dos muestras por variante en orden A, B, B, A, en solo lectura y con cinco segundos de límite por sentencia. Publica tiempos y bloques, sin el contenido contractual.
+- **Siguiente paso.** Tras el merge, ejecutar el modo en `main`, registrar las muestras y distinguir las lecturas en frío de las comparables con caché caliente. Para Atlántico sigue pendiente confirmar el margen facturable del periodo.

@@ -30,6 +30,27 @@ const combined = sql`
   group by grouping sets ((signed_at::date), ())
   order by signed_at::date nulls first
 `;
+// Consultas de señales repetidas antes y después del PR #203.
+const repeatedBefore = sql`
+  select c.id, c.reference, json_agg(m.id order by m.id), count(*) over ()
+  from secop_ii_modifications m join secop_ii_contracts c on c.id = m.contract_id
+  where m.kind = 'Modificacion General'
+  group by c.id, c.reference having count(m.id) >= 3
+  order by count(m.id) desc, c.id limit 20
+`;
+const repeatedCurrent = sql`
+  select c.id, c.reference, (
+    select json_agg(m.id order by m.id) from secop_ii_modifications m
+    where m.contract_id = top_repeated.contract_id and m.kind = 'Modificacion General'
+  ), top_repeated.total
+  from (
+    select contract_id, count(id) as events, count(*) over () as total
+    from secop_ii_modifications where kind = 'Modificacion General'
+    group by contract_id having count(id) >= 3
+    order by events desc, contract_id limit 20
+  ) top_repeated join secop_ii_contracts c on c.id = top_repeated.contract_id
+  order by top_repeated.events desc, top_repeated.contract_id
+`;
 const planSchema = z.tuple([z.object({
   "Execution Time": z.number().nonnegative(),
   "Plan": z.object({
@@ -40,12 +61,13 @@ const planSchema = z.tuple([z.object({
 })]);
 
 try {
-  const { values } = parseArgs({ options: { statistics: { type: "boolean" } } });
+  const { values } = parseArgs({ options: { statistics: { type: "boolean" }, risks: { type: "boolean" } } });
+  if (values.statistics && values.risks) throw new Error("Selecciona una sola comparación.");
   const db = connectDatabase();
   const explain = (query: typeof byDay) =>
     db.execute<{ "QUERY PLAN": unknown }>(sql`explain (analyze, buffers, timing off, format json) ${query}`);
-  const previous = values.statistics ? [summary, daily] : [byDay];
-  const current = values.statistics ? combined : direct;
+  const previous = values.statistics ? [summary, daily] : [values.risks ? repeatedBefore : byDay];
+  const current = values.statistics ? combined : values.risks ? repeatedCurrent : direct;
   const [, , ...samples] = await db.batch([
     db.execute(sql`set transaction read only`),
     db.execute(sql`set local statement_timeout = '5s'`),
@@ -70,6 +92,9 @@ try {
       ],
       combinada: [firstCombined, secondCombined],
     }));
+  } else if (values.risks) {
+    const [firstBefore, firstCurrent, secondCurrent, secondBefore] = results;
+    console.log(JSON.stringify({ anterior: [firstBefore, secondBefore], acotada: [firstCurrent, secondCurrent] }));
   } else {
     const [firstDaily, firstDirect, secondDirect, secondDaily] = results;
     console.log(JSON.stringify({ porDia: [firstDaily, secondDaily], directa: [firstDirect, secondDirect] }));
