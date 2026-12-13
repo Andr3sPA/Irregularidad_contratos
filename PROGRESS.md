@@ -1464,3 +1464,10 @@
 - **Cambio.** El modo manual `medir-cobertura` de GitHub Actions ejecuta cada consulta dos veces en orden alternado dentro de una transacción de solo lectura. Aplica cinco segundos de límite por sentencia y publica solo tiempo de ejecución y bloques de caché, lectura y escritura temporal.
 - **Siguiente paso.** Después del merge, ejecutar este modo en `main`, registrar el enlace y evaluar los resultados teniendo en cuenta el calentamiento de caché. La cuota facturable de Neon sigue pendiente para decidir la carga de Atlántico.
 - **Verificación.** Se ejecutaron los cuatro planes en PGlite con un transporte Neon simulado y se comprobó que el cliente envía una sola transacción y devuelve las cuatro muestras.
+
+### Comparación real de cobertura en Neon
+
+- **Punto de partida.** PR #207 fusionado en `main` (`30accdd`). Se ejecutó `modo=medir-cobertura` y se recuperaron las métricas de la anotación. [Corrida 49054378582](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/49054378582)
+- **Resultado.** Con cero bloques leídos fuera de la caché compartida, la consulta por día tardó 4,083 ms y la directa 4,703–6,005 ms. Solo la primera ejecución leyó bloques fuera de caché. No se escribieron bloques temporales y el paso de sincronización se omitió.
+- **Decisión.** Conservar la agrupación por día. [Muestras y condiciones](docs/DATABASE.md#comparación-de-planes-de-cobertura-territorial)
+- **Siguiente paso.** Usar el mismo enfoque para comparar el resumen de Estadísticas antes y después del PR #205. Repetir la comparación de cobertura si crece materialmente el conjunto. La verificación facturable de Neon sigue pendiente para Atlántico.
