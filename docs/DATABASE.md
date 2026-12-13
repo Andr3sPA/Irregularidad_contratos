@@ -169,3 +169,7 @@ node scripts/check-neon-quota.mjs --desde=2026-12-01 --hasta=2027-01-01 \
 ```
 
 El comando trabaja localmente, sin claves ni llamadas de red. Devuelve JSON con el periodo (fin excluido), los valores introducidos y si caben ambas reservas. Sale con código 2 cuando alguna reserva supera el margen y con código 1 si la entrada es inválida. Guarda el resultado junto a la fecha de consulta del panel. Esto complementa la auditoría del tamaño lógico de PostgreSQL.
+
+### Comparación de planes de cobertura territorial
+
+El flujo manual del piloto ofrece `modo=medir-cobertura`. Compara la agregación por departamento y día con `COUNT(DISTINCT signed_at::date)` mediante `EXPLAIN (ANALYZE, BUFFERS)`. Ejecuta las variantes en orden A, B, B, A, en una transacción de solo lectura con cinco segundos de límite por sentencia. El resumen expone métricas agregadas y omite los planes completos y las filas. Los bloques leídos son lecturas de PostgreSQL fuera de su caché compartida. El tiempo medido corresponde al servidor, sin la latencia de red.

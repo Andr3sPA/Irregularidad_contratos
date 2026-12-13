@@ -1457,3 +1457,10 @@
 - **Ensayo.** Comparé esa estrategia con una agregación directa por departamento usando `COUNT(DISTINCT signed_at::date)`. En PGlite, sobre 50.000 filas sintéticas, 12 departamentos y hasta 365 fechas, ejecuté cinco mediciones por variante alternando el orden. La mediana fue 49,761 ms para la consulta por día y 143,764 ms para la directa. El ensayo no usó datos ni índices de producción.
 - **Decisión.** Se conserva la consulta existente. Se añadió una prueba PGlite que verifica una base vacía, días repetidos, un día sin firmas y los extremos de fecha por departamento.
 - **Siguiente paso.** Comparar planes y lecturas sobre Neon antes de modificar la agrupación. Para la carga de Atlántico sigue pendiente verificar el uso facturable de almacenamiento y cómputo del periodo.
+
+### Medición de cobertura sobre Neon
+
+- **Punto de partida.** PR #206 fusionado en `main` (`44bd741`). El ensayo sintético favoreció la agrupación por día. Faltaba medir ambas consultas con los datos e índices de Neon.
+- **Cambio.** El modo manual `medir-cobertura` de GitHub Actions ejecuta cada consulta dos veces en orden alternado dentro de una transacción de solo lectura. Aplica cinco segundos de límite por sentencia y publica solo tiempo de ejecución y bloques de caché, lectura y escritura temporal.
+- **Siguiente paso.** Después del merge, ejecutar este modo en `main`, registrar el enlace y evaluar los resultados teniendo en cuenta el calentamiento de caché. La cuota facturable de Neon sigue pendiente para decidir la carga de Atlántico.
+- **Verificación.** Se ejecutaron los cuatro planes en PGlite con un transporte Neon simulado y se comprobó que el cliente envía una sola transacción y devuelve las cuatro muestras.
