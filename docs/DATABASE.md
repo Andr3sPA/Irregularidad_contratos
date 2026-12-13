@@ -184,3 +184,7 @@ El 13 de diciembre de 2026, la corrida en `30accdd` produjo estas métricas en N
 | Por día, segunda | 4,083 | 228 | 0 | 0 |
 
 Solo la primera consulta leyó bloques fuera de la caché compartida, así que esa muestra no permite comparar ambas variantes en frío. Con cero bloques leídos, la agrupación por día tardó 4,083 ms y la directa entre 4,703 y 6,005 ms. Se conserva la consulta por día. La corrida omitió la sincronización.
+
+### Comparación del resumen de Estadísticas
+
+El modo manual `medir-estadisticas` del flujo del piloto compara las dos sentencias anteriores al PR #205 (resumen y serie diaria) con la consulta combinada mediante `GROUPING SETS`. Ejecuta ambas variantes dos veces en orden A, B, B, A, en una transacción de solo lectura con cinco segundos de límite por sentencia. La anotación conserva las métricas por sentencia. Para comparar cada variante, suma los tiempos y los bloques del resumen y la serie de la misma repetición. Interpreta por separado la primera lectura si se calentó la caché durante la corrida.
