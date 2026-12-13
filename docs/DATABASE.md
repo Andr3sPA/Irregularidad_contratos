@@ -173,3 +173,14 @@ El comando trabaja localmente, sin claves ni llamadas de red. Devuelve JSON con 
 ### Comparación de planes de cobertura territorial
 
 El flujo manual del piloto ofrece `modo=medir-cobertura`. Compara la agregación por departamento y día con `COUNT(DISTINCT signed_at::date)` mediante `EXPLAIN (ANALYZE, BUFFERS)`. Ejecuta las variantes en orden A, B, B, A, en una transacción de solo lectura con cinco segundos de límite por sentencia. El resumen expone métricas agregadas y omite los planes completos y las filas. Los bloques leídos son lecturas de PostgreSQL fuera de su caché compartida. El tiempo medido corresponde al servidor, sin la latencia de red.
+
+El 13 de diciembre de 2026, la corrida en `30accdd` produjo estas métricas en Neon, en orden de ejecución. [Corrida y anotación](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/49054378582)
+
+| Variante | Ejecución (ms) | Bloques en caché | Bloques leídos | Bloques temporales escritos |
+| --- | ---: | ---: | ---: | ---: |
+| Por día, primera | 41,912 | 93 | 148 | 0 |
+| Directa, primera | 6,005 | 231 | 0 | 0 |
+| Directa, segunda | 4,703 | 228 | 0 | 0 |
+| Por día, segunda | 4,083 | 228 | 0 | 0 |
+
+Solo la primera consulta leyó bloques fuera de la caché compartida, así que esa muestra no permite comparar ambas variantes en frío. Con cero bloques leídos, la agrupación por día tardó 4,083 ms y la directa entre 4,703 y 6,005 ms. Se conserva la consulta por día. La corrida omitió la sincronización.
