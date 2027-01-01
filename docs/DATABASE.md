@@ -167,6 +167,24 @@ La verificación de IDs para toda la ventana devolvió 3.870 filas, 3.870 IDs ú
 
 No se usó `--apply`, no se conectó a Neon ni se escribieron datos persistentes. No se avanzó cursor ni checkpoint; estas consultas no usan `nextAfter`. Norte de Santander sigue siendo un alcance de solo lectura hasta contrastar el consumo facturable y las relaciones complementarias.
 
+### Medición aislada de Tolima
+
+El 1 de enero de 2027, una consulta pública al dataset `jbjy-vk9h` contó las filas de la sede exacta `Tolima` con `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00`. Entre los departamentos no medidos excluidos de la evaluación, Tolima tuvo el mayor agregado que queda bajo el límite inicial de 5.000: 3.793 filas.
+
+| Día de firma | Filas de origen |
+| --- | ---: |
+| 12 de enero | 143 |
+| 13 de enero | 635 |
+| 14 de enero | 754 |
+| 15 de enero | 744 |
+| 16 de enero | 794 |
+| 17 de enero | 566 |
+| 18 de enero | 157 |
+
+La verificación de IDs devolvió 3.793 filas, 3.793 IDs únicos y cero IDs repetidos o filas duplicadas. El ensayo local en PGlite en memoria cargó las 3.793 filas: `pg_database_size` pasó de 7.955.387 a 11.207.611 bytes, un delta de 3.252.224 bytes. La relación de contratos y sus índices tuvo el mismo delta. `processId` quedó nulo; la medición excluye procesos, modificaciones, ejecución y checkpoint. Estos bytes lógicos locales no representan almacenamiento facturable de Neon ni garantizan el tamaño de producción.
+
+Se usaron consultas públicas sin credenciales y no se observó throttling. No se usó `--apply`, no se conectó a Neon ni se escribieron datos persistentes. No se avanzó cursor ni checkpoint; estas consultas no usan `nextAfter`. Tolima permanece como alcance de solo lectura hasta contrastar el consumo facturable y las relaciones complementarias.
+
 #### Procesos vinculados de Atlántico
 
 El 12 de diciembre de 2026, la medición en `6150548` volvió a conciliar los 4.437 contratos de la misma ventana. La regla de vinculación del importador encontró 4 contratos con un proceso inequívoco de la misma entidad y 4 IDs únicos de proceso. Los contratos y sus índices crecieron 3.678.208 bytes, igual que en el ensayo anterior. La tabla de procesos y sus índices añadieron 16.384 bytes, para un delta total de 3.694.592 bytes en PGlite. El ensayo excluye las modificaciones, la ejecución y los checkpoints. [Corrida y anotación de medición](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48934964086)
