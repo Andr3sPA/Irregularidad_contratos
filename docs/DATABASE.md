@@ -136,6 +136,19 @@ Las dos corridas del 11 de diciembre de 2026 (hora de Colombia) usaron el commit
 
 Cada medición comenzó con 7.955.387 bytes y se ejecutó en una base independiente en memoria. Los deltas corresponden a contratos SECOP II y sus índices. Los procesos, la evidencia y los checkpoints quedan fuera del ensayo. El costo y el espacio disponible en Neon requieren una comprobación independiente.
 
+### Medición aislada de Cundinamarca por ventanas
+
+El 1 de enero de 2027, el inspector consultó el dataset `jbjy-vk9h` para las firmas del 12 al 19 de enero de 2026 (fin excluido). El agregado semanal contó 5.746 filas para Cundinamarca. El desglose diario propuso dos ventanas bajo el límite de 5.000 filas:
+
+| Ventana (fin excluido) | Filas de origen | IDs únicos | Delta PGlite |
+| --- | ---: | ---: | ---: |
+| 12–16 de enero | 3.617 | 3.617 | 3.055.616 bytes |
+| 16–19 de enero | 2.129 | 2.129 | 1.818.624 bytes |
+
+Las verificaciones de IDs no encontraron repetidos ni filas duplicadas en ninguna ventana. Cada ensayo de almacenamiento partió de 7.955.387 bytes en una base PGlite independiente y cargó tantas filas como devolvió el origen. La suma aritmética de los deltas es 4.874.240 bytes; no es una medición acumulada de ambas ventanas en una sola base. Se midieron contratos e índices, con `processId` nulo; procesos, modificaciones, ejecución y checkpoint quedan fuera. No se conectó a Neon ni se escribieron datos persistentes. Los bytes locales no representan consumo facturable ni garantizan el tamaño de producción.
+
+El inspector no avanzó un checkpoint: estas lecturas por ventana no tienen cursor de ingesta ni `nextAfter`. Cundinamarca sigue siendo un alcance de solo lectura hasta contrastar almacenamiento y cómputo facturables de Neon.
+
 #### Procesos vinculados de Atlántico
 
 El 12 de diciembre de 2026, la medición en `6150548` volvió a conciliar los 4.437 contratos de la misma ventana. La regla de vinculación del importador encontró 4 contratos con un proceso inequívoco de la misma entidad y 4 IDs únicos de proceso. Los contratos y sus índices crecieron 3.678.208 bytes, igual que en el ensayo anterior. La tabla de procesos y sus índices añadieron 16.384 bytes, para un delta total de 3.694.592 bytes en PGlite. El ensayo excluye las modificaciones, la ejecución y los checkpoints. [Corrida y anotación de medición](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48934964086)

@@ -1517,3 +1517,10 @@
 - **Resultado y decisión.** Con caché caliente, la consulta acotada tardó 0,231–0,239 ms frente a 0,311 ms de la anterior y usó 39 accesos a bloques frente a 273. La primera muestra de la anterior fue la lectura en frío (23 bloques leídos). Se conserva la consulta acotada y no se cambió código. [Tabla y límites](docs/DATABASE.md#comparación-de-señales-repetidas)
 - **Estado.** El paso pendiente de `medir-riesgos` queda **cerrado**.
 - **Siguiente paso.** Sigue pendiente confirmar las cuotas facturables de Neon para decidir la primera carga de Atlántico (ver PLAN.md, tarea 10.2).
+
+### Evaluación de solo lectura de Cundinamarca
+
+- **Consulta.** El 1 de enero de 2027, `secop:inspect --candidates --json` consultó el dataset `jbjy-vk9h` para la semana del 12 al 19 de enero de 2026 (fin excluido): Bogotá 33.925, Valle del Cauca 13.958, Atlántico 4.437, Cundinamarca 5.746 y Santander 4.631 filas de origen.
+- **Ventanas e IDs.** El desglose diario de Cundinamarca propuso 12–16 de enero (3.617 filas) y 16–19 de enero (2.129). `--check-ids` confirmó igual número de IDs únicos en cada ventana, con cero IDs repetidos y cero filas duplicadas.
+- **Almacenamiento aislado.** PGlite midió deltas de 3.055.616 y 1.818.624 bytes, cada uno en una base independiente desde 7.955.387 bytes. Su suma aritmética es 4.874.240 bytes, no una medición conjunta acumulada. Los ensayos solo cubren contratos e índices; excluyen procesos, modificaciones, ejecución y checkpoint.
+- **Seguridad y estado.** No se usó `--apply`, no se conectó a Neon y no hubo escritura persistente. No se avanzó cursor ni checkpoint; `nextAfter` no aplica a estas inspecciones. Cundinamarca continúa como alcance de solo lectura; 9.5 y 10.2 siguen pendientes de contrastar almacenamiento y cómputo facturables de Neon antes de decidir una carga. [Detalle](docs/DATABASE.md#medición-aislada-de-cundinamarca-por-ventanas).
