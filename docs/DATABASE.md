@@ -167,6 +167,21 @@ La verificación de IDs para toda la ventana devolvió 3.870 filas, 3.870 IDs ú
 
 No se usó `--apply`, no se conectó a Neon ni se escribieron datos persistentes. No se avanzó cursor ni checkpoint; estas consultas no usan `nextAfter`. Norte de Santander sigue siendo un alcance de solo lectura hasta contrastar el consumo facturable y las relaciones complementarias.
 
+### Evaluaciones aisladas de Bolívar, Boyacá, Meta y Magdalena
+
+El 1 de enero de 2027 se consultó públicamente el dataset SECOP II `jbjy-vk9h` para las sedes exactas y la ventana común de firmas `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00` (fin excluido). Cada territorio quedó bajo el límite inicial de 5.000 filas.
+
+| Departamento | Filas de origen | Filas por día (12–18 de enero) | IDs únicos | IDs repetidos / filas duplicadas | PGlite antes → después | Delta de contratos e índices |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Bolívar | 3.195 | 94, 726, 786, 532, 624, 431, 2 | 3.195 | 0 / 0 | 7.955.387 → 10.716.091 bytes | 2.760.704 bytes |
+| Boyacá | 2.647 | 87, 495, 525, 533, 796, 196, 15 | 2.647 | 0 / 0 | 7.955.387 → 10.109.883 bytes | 2.154.496 bytes |
+| Meta | 2.058 | 23, 355, 428, 441, 468, 285, 58 | 2.058 | 0 / 0 | 7.955.387 → 9.667.515 bytes | 1.712.128 bytes |
+| Magdalena | 2.036 | 92, 375, 536, 235, 448, 218, 132 | 2.036 | 0 / 0 | 7.955.387 → 9.667.515 bytes | 1.712.128 bytes |
+
+Cada medición se ejecutó en una base PGlite independiente en memoria y reconcilió todas las filas e IDs cargados. Los deltas no son una carga acumulada de los cuatro territorios. Solo incluyen contratos e índices, con `processId` nulo; excluyen procesos, modificaciones, ejecución y checkpoint. Son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
+
+Las lecturas usaron el endpoint público sin credenciales. No se usó `.env` ni `--apply`, no hubo conexión o escritura a Neon ni a otro sistema, y no se avanzó cursor o checkpoint. No se observó throttling ni se ejecutaron Actions o despliegues. En el agregado semanal siguiente, Huila contó 1.846 filas y queda como candidato pendiente de validación detallada; no se midieron sus IDs ni su almacenamiento.
+
 ### Medición aislada de Tolima
 
 El 1 de enero de 2027, una consulta pública al dataset `jbjy-vk9h` contó las filas de la sede exacta `Tolima` con `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00`. Entre los departamentos no medidos excluidos de la evaluación, Tolima tuvo el mayor agregado que queda bajo el límite inicial de 5.000: 3.793 filas.
