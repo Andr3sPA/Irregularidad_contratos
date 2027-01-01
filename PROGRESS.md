@@ -1524,3 +1524,10 @@
 - **Ventanas e IDs.** El desglose diario de Cundinamarca propuso 12–16 de enero (3.617 filas) y 16–19 de enero (2.129). `--check-ids` confirmó igual número de IDs únicos en cada ventana, con cero IDs repetidos y cero filas duplicadas.
 - **Almacenamiento aislado.** PGlite midió deltas de 3.055.616 y 1.818.624 bytes, cada uno en una base independiente desde 7.955.387 bytes. Su suma aritmética es 4.874.240 bytes, no una medición conjunta acumulada. Los ensayos solo cubren contratos e índices; excluyen procesos, modificaciones, ejecución y checkpoint.
 - **Seguridad y estado.** No se usó `--apply`, no se conectó a Neon y no hubo escritura persistente. No se avanzó cursor ni checkpoint; `nextAfter` no aplica a estas inspecciones. Cundinamarca continúa como alcance de solo lectura; 9.5 y 10.2 siguen pendientes de contrastar almacenamiento y cómputo facturables de Neon antes de decidir una carga. [Detalle](docs/DATABASE.md#medición-aislada-de-cundinamarca-por-ventanas).
+
+### Evaluación de solo lectura de Norte de Santander
+
+- **Selección.** Tras evaluar los territorios del plan, se compararon agregados públicos de la semana común. Norte de Santander contó 3.870 filas, el mayor volumen entre los departamentos no medidos por debajo del límite de 5.000.
+- **Fuente y ventana.** El dataset SECOP II `jbjy-vk9h` se consultó para la sede exacta `Norte de Santander`, con `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00`. El recuento por día fue 233, 561, 563, 654, 819, 735 y 305.
+- **IDs y almacenamiento.** `--check-ids` encontró 3.870 IDs únicos, cero IDs repetidos y cero filas duplicadas. PGlite en memoria cargó 3.870 contratos y midió +3.497.984 bytes, de 7.955.387 a 11.453.371; incluye contratos e índices y excluye procesos, modificaciones, ejecución y checkpoint.
+- **Seguridad y validación.** No se usó `--apply` ni `.env`, no hubo conexión ni escritura a Neon y no se avanzó cursor o checkpoint. No se observó throttling. Pasaron 21 pruebas focalizadas del inspector y almacenamiento. [Detalle](docs/DATABASE.md#medición-aislada-de-norte-de-santander).
