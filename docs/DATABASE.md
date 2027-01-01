@@ -149,6 +149,24 @@ Las verificaciones de IDs no encontraron repetidos ni filas duplicadas en ningun
 
 El inspector no avanzó un checkpoint: estas lecturas por ventana no tienen cursor de ingesta ni `nextAfter`. Cundinamarca sigue siendo un alcance de solo lectura hasta contrastar almacenamiento y cómputo facturables de Neon.
 
+### Medición aislada de Norte de Santander
+
+El 1 de enero de 2027, el inspector consultó el dataset `jbjy-vk9h` para la sede exacta `Norte de Santander` y las firmas del 12 al 19 de enero de 2026 (fin excluido). El agregado contó 3.870 filas, por debajo del límite inicial de 5.000.
+
+| Día de firma | Filas de origen |
+| --- | ---: |
+| 12 de enero | 233 |
+| 13 de enero | 561 |
+| 14 de enero | 563 |
+| 15 de enero | 654 |
+| 16 de enero | 819 |
+| 17 de enero | 735 |
+| 18 de enero | 305 |
+
+La verificación de IDs para toda la ventana devolvió 3.870 filas, 3.870 IDs únicos y cero IDs repetidos o filas duplicadas. El ensayo local cargó esas 3.870 filas en PGlite en memoria: `pg_database_size` pasó de 7.955.387 a 11.453.371 bytes, un delta de 3.497.984 bytes. La relación de contratos y sus índices tuvo el mismo delta. `processId` quedó nulo; el ensayo excluye procesos, modificaciones, ejecución y checkpoint. Es tamaño lógico local, no almacenamiento facturable de Neon ni garantía de producción.
+
+No se usó `--apply`, no se conectó a Neon ni se escribieron datos persistentes. No se avanzó cursor ni checkpoint; estas consultas no usan `nextAfter`. Norte de Santander sigue siendo un alcance de solo lectura hasta contrastar el consumo facturable y las relaciones complementarias.
+
 #### Procesos vinculados de Atlántico
 
 El 12 de diciembre de 2026, la medición en `6150548` volvió a conciliar los 4.437 contratos de la misma ventana. La regla de vinculación del importador encontró 4 contratos con un proceso inequívoco de la misma entidad y 4 IDs únicos de proceso. Los contratos y sus índices crecieron 3.678.208 bytes, igual que en el ensayo anterior. La tabla de procesos y sus índices añadieron 16.384 bytes, para un delta total de 3.694.592 bytes en PGlite. El ensayo excluye las modificaciones, la ejecución y los checkpoints. [Corrida y anotación de medición](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/48934964086)
