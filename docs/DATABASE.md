@@ -180,7 +180,25 @@ El 1 de enero de 2027 se consultó públicamente el dataset SECOP II `jbjy-vk9h`
 
 Cada medición se ejecutó en una base PGlite independiente en memoria y reconcilió todas las filas e IDs cargados. Los deltas no son una carga acumulada de los cuatro territorios. Solo incluyen contratos e índices, con `processId` nulo; excluyen procesos, modificaciones, ejecución y checkpoint. Son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
 
-Las lecturas usaron el endpoint público sin credenciales. No se usó `.env` ni `--apply`, no hubo conexión o escritura a Neon ni a otro sistema, y no se avanzó cursor o checkpoint. No se observó throttling ni se ejecutaron Actions o despliegues. En el agregado semanal siguiente, Huila contó 1.846 filas y queda como candidato pendiente de validación detallada; no se midieron sus IDs ni su almacenamiento.
+Las lecturas usaron el endpoint público sin credenciales. No se usó `.env` ni `--apply`, no hubo conexión o escritura a Neon ni a otro sistema, y no se avanzó cursor o checkpoint. No se observó throttling ni se ejecutaron Actions o despliegues. En el agregado semanal siguiente, Huila contó 1.846 filas y se seleccionó para validación; véase la medición detallada más abajo.
+
+### Medición aislada de Huila
+
+El 1 de enero de 2027, una consulta pública al dataset SECOP II `jbjy-vk9h` verificó la sede exacta `Huila` con `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00` (fin excluido). El agregado contó 1.846 filas, por debajo del límite inicial de 5.000.
+
+| Día de firma | Filas de origen |
+| --- | ---: |
+| 12 de enero | 55 |
+| 13 de enero | 301 |
+| 14 de enero | 357 |
+| 15 de enero | 315 |
+| 16 de enero | 536 |
+| 17 de enero | 261 |
+| 18 de enero | 21 |
+
+La consulta de IDs devolvió 1.846 filas, 1.846 IDs únicos y cero IDs repetidos o filas duplicadas. La medición local cargó y reconcilió los 1.846 contratos en una base PGlite independiente en memoria: `pg_database_size` pasó de 7.955.387 a 9.593.787 bytes, un delta de 1.638.400 bytes. La relación de contratos y sus índices tuvo el mismo delta. `processId` quedó nulo; se excluyen procesos, modificaciones, ejecución y checkpoint. Es tamaño lógico local, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
+
+Las solicitudes fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no se conectó a Neon ni a otro sistema y no se escribieron datos externos. No se avanzó cursor ni checkpoint. Huila queda evaluado para esta ventana; aún no se ha seleccionado ni validado otra región.
 
 ### Medición aislada de Tolima
 
