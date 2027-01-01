@@ -1531,3 +1531,10 @@
 - **Fuente y ventana.** El dataset SECOP II `jbjy-vk9h` se consultó para la sede exacta `Norte de Santander`, con `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00`. El recuento por día fue 233, 561, 563, 654, 819, 735 y 305.
 - **IDs y almacenamiento.** `--check-ids` encontró 3.870 IDs únicos, cero IDs repetidos y cero filas duplicadas. PGlite en memoria cargó 3.870 contratos y midió +3.497.984 bytes, de 7.955.387 a 11.453.371; incluye contratos e índices y excluye procesos, modificaciones, ejecución y checkpoint.
 - **Seguridad y validación.** No se usó `--apply` ni `.env`, no hubo conexión ni escritura a Neon y no se avanzó cursor o checkpoint. No se observó throttling. Pasaron 21 pruebas focalizadas del inspector y almacenamiento. [Detalle](docs/DATABASE.md#medición-aislada-de-norte-de-santander).
+
+### Evaluación de solo lectura de Tolima
+
+- **Selección.** El agregado público de la semana común se comparó con los departamentos ya medidos excluidos. Tolima fue el mayor volumen restante bajo el límite de 5.000, con 3.793 filas; el siguiente fue Bolívar, con 3.195.
+- **Fuente y ventana.** Dataset SECOP II `jbjy-vk9h`, sede exacta `Tolima`, con `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00`. Los recuentos diarios del 12 al 18 fueron 143, 635, 754, 744, 794, 566 y 157.
+- **IDs y almacenamiento.** La verificación encontró 3.793 filas, 3.793 IDs únicos y cero IDs repetidos o filas duplicadas. El ensayo PGlite en memoria cargó 3.793 contratos y midió +3.252.224 bytes (7.955.387 → 11.207.611); incluye contratos e índices, con `processId` nulo, y excluye procesos, modificaciones, ejecución y checkpoint. No es una estimación de facturación de Neon ni garantía de producción.
+- **Seguridad y estado.** Se usaron consultas públicas sin credenciales; no se observó throttling. No se usó `--apply`, no se conectó ni escribió en Neon y no se avanzó cursor o checkpoint. [Detalle](docs/DATABASE.md#medición-aislada-de-tolima).
