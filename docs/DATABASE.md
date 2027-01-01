@@ -198,7 +198,21 @@ El 1 de enero de 2027, una consulta pública al dataset SECOP II `jbjy-vk9h` ver
 
 La consulta de IDs devolvió 1.846 filas, 1.846 IDs únicos y cero IDs repetidos o filas duplicadas. La medición local cargó y reconcilió los 1.846 contratos en una base PGlite independiente en memoria: `pg_database_size` pasó de 7.955.387 a 9.593.787 bytes, un delta de 1.638.400 bytes. La relación de contratos y sus índices tuvo el mismo delta. `processId` quedó nulo; se excluyen procesos, modificaciones, ejecución y checkpoint. Es tamaño lógico local, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
 
-Las solicitudes fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no se conectó a Neon ni a otro sistema y no se escribieron datos externos. No se avanzó cursor ni checkpoint. Huila queda evaluado para esta ventana; aún no se ha seleccionado ni validado otra región.
+Las solicitudes fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no se conectó a Neon ni a otro sistema y no se escribieron datos externos. No se avanzó cursor ni checkpoint. Huila queda evaluado para esta ventana; el agregado público posterior identifica a Cesar (1.191 filas) como próximo candidato, pendiente de validación detallada.
+
+### Evaluaciones aisladas de Cauca, Casanare y Nariño
+
+El 1 de enero de 2027 se consultó públicamente SECOP II `jbjy-vk9h` para las sedes exactas y firmas desde `2026-01-12T00:00:00` (incluido) hasta `2026-01-19T00:00:00` (excluido). Cada territorio quedó por debajo del límite inicial de 5.000 filas.
+
+| Departamento | Filas de origen | Filas por día (12–18 de enero) | IDs únicos | IDs repetidos / filas duplicadas | PGlite antes → después | Delta de contratos e índices |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Cauca | 1.715 | 43, 344, 200, 276, 338, 328, 186 | 1.715 | 0 / 0 | 7.955.387 → 9.528.251 bytes | 1.572.864 bytes |
+| Casanare | 1.602 | 11, 184, 302, 375, 407, 307, 16 | 1.602 | 0 / 0 | 7.955.387 → 9.446.331 bytes | 1.490.944 bytes |
+| Nariño | 1.420 | 65, 226, 379, 323, 263, 94, 70 | 1.420 | 0 / 0 | 7.955.387 → 9.356.219 bytes | 1.400.832 bytes |
+
+Cada corrida se ejecutó en una base PGlite independiente en memoria y reconcilió todas las filas e IDs. Los deltas no son acumulativos. Solo incluyen contratos e índices, con `processId` nulo; excluyen procesos, modificaciones, ejecución y checkpoint. Son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
+
+Las lecturas fueron públicas y sin credenciales. No se usó `.env` ni `--apply`, no hubo conexión o escritura externa ni se avanzó cursor o checkpoint; no se observó throttling ni se ejecutaron Actions o despliegues. El agregado más reciente identifica a Cesar (1.191 filas) como siguiente departamento bajo el límite; sus filas diarias, IDs y almacenamiento siguen pendientes de validación.
 
 ### Medición aislada de Tolima
 
